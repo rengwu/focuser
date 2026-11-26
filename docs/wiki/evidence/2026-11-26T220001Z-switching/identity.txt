@@ -1,0 +1,59 @@
+ProductName:		macOS
+ProductVersion:		27.0
+BuildVersion:		26A5368g
+
+swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
+Target: arm64-apple-macosx27.0.0
+
+macOS SDK 27.2
+
+arm64
+
+source manifest SHA-256 4683f02bf974293c8a28bb57cc95927ed1d5e7b74bed0ae99d86b2598539fac1
+
+signed executable SHA-256 1f955bfad63aad884393b9aa7588ab41c104568e424062ce2221d78791e9a69d
+
+Executable=~/Projects/focuser/spikes/switching/build/Focuser.app/Contents/MacOS/Focuser
+Identifier=local.focuser
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=998 flags=0x2(adhoc) hashes=25+3 location=embedded
+VersionPlatform=1
+VersionMin=1769472
+VersionSDK=1769472
+Hash type=sha256 size=32
+CandidateCDHash sha256=71097ade0073829bff88606388041a618e32a7ac
+CandidateCDHashFull sha256=71097ade0073829bff88606388041a618e32a7ac5887ff9073fec5b65c1d190f
+Hash choices=sha256
+CMSDigest=71097ade0073829bff88606388041a618e32a7ac5887ff9073fec5b65c1d190f
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=163840
+Executable Segment flags=0x1
+Page size=16384
+CDHash=71097ade0073829bff88606388041a618e32a7ac
+Signature=adhoc
+Info.plist entries=9
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=1 size=56
+Total signatures=1
+Chosen signature=1
+
+Executable=~/Projects/focuser/spikes/switching/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+
+d9a317efb521c2c2c8cea173b8929e1136b36c892111387ddab00e2374f844ef  Info.plist
+fe9d1e883faa5d5d6d944ea8543164bbb6686158576fe9f01e7d0ceaaadc9a4c  Package.swift
+e1fd53bd2e048776dd8983e8458b0bf98741aba2f44f04509827f2b6068b6454  Sources/PrivateWindowAPI/PrivateWindowAPI.c
+8020b9652366c28bebdf1cf8b0866ef1e95dce4b61f53f7ea5d6d0c56f406c9e  Sources/PrivateWindowAPI/include/PrivateWindowAPI.h
+8191def7f52dd74ee1fac1cf1ab61195b8cea97c72f3581a1ff9b6ecc601a51e  Sources/SwitchingLogic/Session.swift
+c729b6851765131fcde9731474bfe04132131fd90e8f2aefe579bc01cfefc464  Sources/SwitchingSpike/InputTap.swift
+0d1a24296e70490d8b6531c1d6b50e62f83aec3853b1d03c7dfac2f3533c134a  Sources/SwitchingSpike/Metrics.swift
+1723bf1e16f0d5202b3ea1c0838a667cc9fe649ab395d810993d6dcda80b2674  Sources/SwitchingSpike/Panel.swift
+cc01052755d49038e70e5b873c21ddff1838f114b4a6a74bed87b8c5de35404c  Sources/SwitchingSpike/Pictures.swift
+9b9efba1dbeb617b47de544b2f4223469131bbf83746c26bf9943c1409b134be  Sources/SwitchingSpike/Windows.swift
+ebc6abe1e7c0fe3b226a0ca53ce0a2206fd43ef7074471bef13fbc00970413b9  Sources/SwitchingSpike/main.swift
+e39185bb03ff91ecd42b7a0926cbc32f30fe3547269059b6ea5f90826d117fdc  Tests/SwitchingLogicTests/SessionTests.swift
+f2351261b005a7a8c2d1c57ffab903e56688338624d4f30cc8490ae5b71ccac0  Tools/watch-tap.c
+bb0c04486b522c22202fd5a3778dfb24b4acbdbca4288244bdc784b005ad3115  build.sh
+

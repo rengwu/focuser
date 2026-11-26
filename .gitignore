@@ -1,0 +1,14 @@
+.DS_Store
+/.build/
+/build/
+/.swiftpm/
+/local/
+/.agents/jstack/orchestrate/
+
+# The wiki reader is generated from the jstack asset.
+/docs/wiki/_build.mjs
+/docs/wiki/index.html
+
+/spikes/switching/.build/
+/spikes/switching/.swiftpm/
+/spikes/switching/build/

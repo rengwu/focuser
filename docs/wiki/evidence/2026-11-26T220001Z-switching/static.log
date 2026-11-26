@@ -1,0 +1,11 @@
+Passed — local git branch main
+Passed — arm64-only executable
+Passed — bundle ID, accessory app, minimum OS
+Passed — strict bundle signature and exact designated requirement
+Passed — no listed system-hotkey writes, permission requests, event posting, networking or image encoders in runtime source
+Passed — memory-only screenshot configuration and two-slot gate present
+Passed — private dynamic symbol surface matches the ID, Space and fronting paths
+Passed — persisted schema contains only numeric measurements, flags and samples
+Passed — read-only external tap-state observer compiled with warnings as errors, not executed
+Passed — no runtime measurement file produced during automated checks
+Passed — generated package artifacts and local measurements ignored

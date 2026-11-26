@@ -1,0 +1,35 @@
+Building for debugging...
+~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/PrivateWindowAPI.c:57:30: warning: 'GetProcessForPID' is deprecated: first deprecated in macOS 10.9 [-Wdeprecated-declarations]
+   57 |     if (!front || !window || GetProcessForPID(pid, &process) != noErr) return false;
+      |                              ^
+In module 'ApplicationServices' imported from ~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/include/PrivateWindowAPI.h:2:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/Headers/Processes.h:762:1: note: 'GetProcessForPID' has been explicitly marked deprecated here
+  762 | GetProcessForPID(
+      | ^
+1 warning generated.
+[9 / 13] PrivateWindowAPI
+[10 / 14] SwitchingSpike-product
+[11 / 22]
+[18 / 22] SwitchingSpike-product
+[19 / 22] SwitchingSpike-product
+[21 / 22] SwitchingSpike-product
+Build complete! (1.80 sec)
+Test Suite 'All tests' started at 2026-11-27 06:01:20.847.
+Test Suite 'All tests' passed at 2026-11-27 06:01:20.854.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.008) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test holdForwardReverseAndRelease() started.
+◇ Test quickTapsAlternateExactWindows() started.
+◇ Test cancelBeforeRevealAndReleasePassThrough() started.
+◇ Test lateTimerAndRepeatCannotReopenCanceledGesture() started.
+◇ Test dockActivationAndClosedWindows() started.
+◇ Test wrappedRowsHoverAndIndependentSessions() started.
+✔ Test dockActivationAndClosedWindows() passed after 0.001 seconds.
+✔ Test cancelBeforeRevealAndReleasePassThrough() passed after 0.001 seconds.
+✔ Test lateTimerAndRepeatCannotReopenCanceledGesture() passed after 0.001 seconds.
+✔ Test holdForwardReverseAndRelease() passed after 0.001 seconds.
+✔ Test quickTapsAlternateExactWindows() passed after 0.001 seconds.
+✔ Test wrappedRowsHoverAndIndependentSessions() passed after 0.001 seconds.
+✔ Test run with 6 tests in 0 suites passed after 0.001 seconds.

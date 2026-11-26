@@ -1,0 +1,9 @@
+In file included from docs/wiki/evidence/2026-11-26T220959Z-switching-review-1/make-key-test.c.txt:3:
+spikes/switching/Sources/PrivateWindowAPI/PrivateWindowAPI.c:94:58: warning: 'GetProcessForPID' is deprecated: first deprecated in macOS 10.9 [-Wdeprecated-declarations]
+   94 |     if (!front || (makeKey && !postRecord) || !window || GetProcessForPID(pid, &process) != noErr) return false;
+      |                                                          ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/Headers/Processes.h:762:1: note: 'GetProcessForPID' has been explicitly marked deprecated here
+  762 | GetProcessForPID(
+      | ^
+1 warning generated.
+Passed: exact target, off-content coordinates, balanced down/up records, and error propagation through the in-memory stand-in.

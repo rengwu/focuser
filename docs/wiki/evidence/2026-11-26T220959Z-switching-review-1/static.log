@@ -1,0 +1,13 @@
+Passed — local branch main
+Passed — arm64-only executable
+Passed — bundle ID, accessory app, minimum OS and initial bundle version
+Passed — strict signature and designated requirement
+Passed — no listed system shortcut mutations, permission requests, generic input posting, network or disk image encoders
+Passed — nil screenshot file URL and two-slot gate
+Passed — private symbol surface includes only the ID, Space and exact-window focus paths
+Passed — raw keyboard timestamp has a single diagnostic use; callback uptime supplies gesture time
+Passed — on-by-default flag reaches the private focus path and controls record posting
+Passed — run schema has no app/window identifiers, raw key codes, titles or images
+Passed — external tap-state observer compiled, not executed
+Passed — no live measurement file from the automated run
+Passed — generated products and local measurements ignored

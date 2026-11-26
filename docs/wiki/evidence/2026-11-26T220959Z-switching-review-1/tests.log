@@ -1,0 +1,41 @@
+Building for debugging...
+~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/PrivateWindowAPI.c:94:58: warning: 'GetProcessForPID' is deprecated: first deprecated in macOS 10.9 [-Wdeprecated-declarations]
+   94 |     if (!front || (makeKey && !postRecord) || !window || GetProcessForPID(pid, &process) != noErr) return false;
+      |                                                          ^
+In module 'ApplicationServices' imported from ~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/include/PrivateWindowAPI.h:2:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/Headers/Processes.h:762:1: note: 'GetProcessForPID' has been explicitly marked deprecated here
+  762 | GetProcessForPID(
+      | ^
+1 warning generated.
+[8 / 24] PrivateWindowAPI
+[12 / 16] SwitchingSpike-product
+[13 / 24]
+[20 / 24] SwitchingSpike-product
+[21 / 24] SwitchingSpike-product
+[23 / 24] SwitchingSpike-product
+Build complete! (1.80 sec)
+Test Suite 'All tests' started at 2026-11-27 06:11:21.853.
+Test Suite 'All tests' passed at 2026-11-27 06:11:21.860.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.007) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test wrappedRowsHoverAndIndependentSessions() started.
+◇ Test lateTimerAndRepeatCannotReopenCanceledGesture() started.
+◇ Test unassignedKeysAreSwallowedForTheWholeSession() started.
+◇ Test secureInputCancelsAtTheBoundaryAndYieldsNewKeys() started.
+◇ Test quickTapsAlternateExactWindows() started.
+◇ Test suppressedKeyUpsFollowTheirOwnPhysicalKeysAfterCancel() started.
+◇ Test holdForwardReverseAndRelease() started.
+◇ Test cancelBeforeRevealAndReleasePassThrough() started.
+◇ Test dockActivationAndClosedWindows() started.
+✔ Test secureInputCancelsAtTheBoundaryAndYieldsNewKeys() passed after 0.001 seconds.
+✔ Test wrappedRowsHoverAndIndependentSessions() passed after 0.001 seconds.
+✔ Test lateTimerAndRepeatCannotReopenCanceledGesture() passed after 0.001 seconds.
+✔ Test unassignedKeysAreSwallowedForTheWholeSession() passed after 0.001 seconds.
+✔ Test holdForwardReverseAndRelease() passed after 0.001 seconds.
+✔ Test dockActivationAndClosedWindows() passed after 0.001 seconds.
+✔ Test suppressedKeyUpsFollowTheirOwnPhysicalKeysAfterCancel() passed after 0.001 seconds.
+✔ Test cancelBeforeRevealAndReleasePassThrough() passed after 0.001 seconds.
+✔ Test quickTapsAlternateExactWindows() passed after 0.001 seconds.
+✔ Test run with 9 tests in 0 suites passed after 0.001 seconds.

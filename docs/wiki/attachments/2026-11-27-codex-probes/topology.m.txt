@@ -1,0 +1,42 @@
+#import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
+#import <ScreenCaptureKit/ScreenCaptureKit.h>
+#import <dlfcn.h>
+int main(void) {
+    @autoreleasepool {
+        void *sl = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY | RTLD_LOCAL);
+        typedef uint32_t (*Connection)(void);
+        typedef CFArrayRef (*Topology)(uint32_t);
+        typedef CFArrayRef (*Membership)(uint32_t, uint64_t, CFArrayRef);
+        Connection connection = sl ? dlsym(sl,"CGSMainConnectionID") : NULL;
+        Topology topology = sl ? dlsym(sl,"CGSCopyManagedDisplaySpaces") : NULL;
+        Membership membership = sl ? dlsym(sl,"CGSCopySpacesForWindows") : NULL;
+        printf("SCK14 image %d sample %d SCK26 screenshot %d\n",
+            [SCScreenshotManager respondsToSelector:@selector(captureImageWithFilter:configuration:completionHandler:)],
+            [SCScreenshotManager respondsToSelector:@selector(captureSampleBufferWithFilter:configuration:completionHandler:)],
+            [SCScreenshotManager respondsToSelector:@selector(captureScreenshotWithFilter:configuration:completionHandler:)]);
+        if (!connection || !topology || !membership) {puts("Missing private read-only Space query"); return 2;}
+        uint32_t cid = connection();
+        NSArray *displays = CFBridgingRelease(topology(cid));
+        NSMutableSet *current = [NSMutableSet set];
+        NSUInteger desktop = 0;
+        for (NSDictionary *display in displays) {
+            NSDictionary *space = display[@"Current Space"];
+            if ([space[@"type"] isEqual:@0]) desktop++;
+            NSNumber *sid = space[@"ManagedSpaceID"] ?: space[@"id64"];
+            if (sid) [current addObject:sid];
+        }
+        NSArray *rows = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
+        NSUInteger n = 0, matched = 0, absent = 0;
+        for (NSDictionary *row in rows) {
+            if (![row[(id)kCGWindowLayer] isEqual:@0]) continue;
+            NSNumber *wid = row[(id)kCGWindowNumber];
+            if (!wid) continue;
+            n++;
+            NSArray *spaces = CFBridgingRelease(membership(cid,7,(__bridge CFArrayRef)@[wid]));
+            if (spaces.count == 0) absent++;
+            if (spaces && [current intersectsSet:[NSSet setWithArray:spaces]]) matched++;
+        }
+        printf("Topology display entries %lu, desktop type 0 %lu, current IDs %lu, layer-0 rows %lu, membership on a current Space %lu, missing %lu\n", displays.count, desktop, current.count, n, matched, absent);
+    }
+}

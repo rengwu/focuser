@@ -1,0 +1,105 @@
+#import <AppKit/AppKit.h>
+#import <ApplicationServices/ApplicationServices.h>
+#import <dlfcn.h>
+#import <mach/mach_time.h>
+#import <unistd.h>
+#import <math.h>
+
+static double milliseconds(void) {
+    static mach_timebase_info_data_t unit;
+    if (!unit.denom) mach_timebase_info(&unit);
+    return mach_absolute_time() * (double)unit.numer / unit.denom / 1e6;
+}
+static double quantile(NSArray<NSNumber *> *samples, double p) {
+    NSArray *sorted = [samples sortedArrayUsingSelector:@selector(compare:)];
+    return [sorted[(NSUInteger)ceil(p * sorted.count) - 1] doubleValue];
+}
+int main(void) {
+    @autoreleasepool {
+        BOOL ax = AXIsProcessTrusted();
+        BOOL screen = CGPreflightScreenCaptureAccess();
+        printf("AX trusted %d, CG screen preflight %d\n", ax, screen);
+        CGDirectDisplayID displays[32];
+        uint32_t displayCount = 0;
+        CGGetActiveDisplayList(32, displays, &displayCount);
+        NSMutableArray *times = [NSMutableArray new];
+        NSMutableDictionary<NSNumber *, NSMutableSet<NSNumber *> *> *byPID = [NSMutableDictionary new];
+        for (int i = 0; i < 31; i++) {
+            @autoreleasepool {
+                [byPID removeAllObjects];
+                double start = milliseconds();
+                NSArray *windows = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
+                if (!windows) { puts("window enumeration unavailable"); return 1; }
+                for (NSDictionary *row in windows) {
+                    NSNumber *pid = row[(id)kCGWindowOwnerPID];
+                    NSNumber *wid = row[(id)kCGWindowNumber];
+                    CGRect bounds = CGRectZero;
+                    if (!pid || !wid || [pid intValue] == getpid() || [row[(id)kCGWindowLayer] integerValue] != 0 ||
+                        [row[(id)kCGWindowAlpha] doubleValue] <= 0 ||
+                        !CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)row[(id)kCGWindowBounds], &bounds) ||
+                        CGRectIsEmpty(bounds)) continue;
+                    BOOL intersects = NO;
+                    for (uint32_t d = 0; d < displayCount; d++) {
+                        if (CGRectIntersectsRect(CGDisplayBounds(displays[d]), bounds)) {intersects = YES; break;}
+                    }
+                    if (!intersects) continue;
+                    if (!byPID[pid]) byPID[pid] = [NSMutableSet set];
+                    [byPID[pid] addObject:wid];
+                }
+                double elapsed = milliseconds() - start;
+                if (i) [times addObject:@(elapsed)];
+                if (i == 0 || i == 30) {
+                    NSUInteger candidates = 0;
+                    for (NSSet *ids in byPID.allValues) candidates += ids.count;
+                    printf("CG iteration %d, displays %u, rows %lu, candidates %lu, owners %lu, %.3f ms\n", i, displayCount, windows.count, candidates, byPID.count, elapsed);
+                }
+                usleep(20000);
+            }
+        }
+        printf("CG 30 warm p50 %.3f p95 %.3f ms\n", quantile(times,.5), quantile(times,.95));
+        typedef AXError (*GetID)(AXUIElementRef, CGWindowID *);
+        GetID windowID = (GetID)dlsym(RTLD_DEFAULT, "_AXUIElementGetWindow");
+        printf("AX-to-window-ID symbol available %d\n", windowID != NULL);
+        if (!ax || !windowID) return 0;
+        [times removeAllObjects];
+        for (int i = 0; i < 6; i++) {
+            @autoreleasepool {
+                const double start = milliseconds();
+                NSUInteger joined = 0, returned = 0, normal = 0, failed = 0;
+                for (NSNumber *pid in byPID) {
+                    AXUIElementRef app = AXUIElementCreateApplication(pid.intValue);
+                    AXUIElementSetMessagingTimeout(app, .12f);
+                    CFTypeRef obj = NULL;
+                    AXError err = AXUIElementCopyAttributeValue(app, kAXWindowsAttribute, &obj);
+                    if (err != kAXErrorSuccess || !obj || CFGetTypeID(obj) != CFArrayGetTypeID()) {
+                        failed++;
+                    } else {
+                        for (id window in (__bridge NSArray *)obj) {
+                            AXUIElementRef element = (__bridge AXUIElementRef)window;
+                            if (CFGetTypeID(element) != AXUIElementGetTypeID()) continue;
+                            returned++;
+                            AXUIElementSetMessagingTimeout(element, .12f);
+                            CGWindowID wid = 0;
+                            if (windowID(element,&wid) != kAXErrorSuccess || ![byPID[pid] containsObject:@(wid)]) continue;
+                            joined++;
+                            NSArray *keys = @[(id)kAXRoleAttribute,(id)kAXSubroleAttribute,(id)kAXMinimizedAttribute,@"AXFullScreen"];
+                            CFArrayRef values = NULL;
+                            if (AXUIElementCopyMultipleAttributeValues(element, (__bridge CFArrayRef)keys, 0, &values) == kAXErrorSuccess && values) {
+                                NSArray *attrs = (__bridge NSArray *)values;
+                                if (attrs.count == 4 && [attrs[0] isEqual:(id)kAXWindowRole] && [attrs[1] isEqual:(id)kAXStandardWindowSubrole] && [attrs[2] isEqual:@NO] && [attrs[3] isEqual:@NO]) normal++;
+                            }
+                            if (values) CFRelease(values);
+                        }
+                    }
+                    if (obj) CFRelease(obj);
+                    CFRelease(app);
+                }
+                double elapsed = milliseconds() - start;
+                if (i) [times addObject:@(elapsed)];
+                if (i == 0 || i == 5) printf("AX iteration %d, returned %lu, joined %lu, strict standard %lu, unreadable owners %lu, %.3f ms\n", i, returned, joined, normal, failed, elapsed);
+                usleep(20000);
+            }
+        }
+        printf("AX 5 warm median %.3f max %.3f ms\n", quantile(times,.5), quantile(times,1.0));
+    }
+}

@@ -1,0 +1,25 @@
+import AppKit
+import ApplicationServices
+let t0 = DispatchTime.now().uptimeNanoseconds
+func ms(_ a: UInt64) -> String { String(format: "%.2f ms", Double(DispatchTime.now().uptimeNanoseconds - a) / 1e6) }
+print("AX trusted:", AXIsProcessTrusted(), " ScreenCapture preflight:", CGPreflightScreenCaptureAccess())
+var times: [Double] = []
+var info: [[String: Any]] = []
+for _ in 0..<20 {
+  let a = DispatchTime.now().uptimeNanoseconds
+  info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]
+  times.append(Double(DispatchTime.now().uptimeNanoseconds - a) / 1e6)
+}
+times.sort()
+print("CGWindowListCopyWindowInfo on-screen: rows=\(info.count) median=\(times[10]) ms p95=\(times[18]) ms")
+let regular = Set(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.map { $0.processIdentifier })
+let candidates = info.filter { ($0[kCGWindowLayer as String] as? Int) == 0 && regular.contains(($0[kCGWindowOwnerPID as String] as? Int32) ?? -1) && (($0[kCGWindowAlpha as String] as? Double) ?? 0) > 0 }
+print("layer-0 windows of regular apps (z-order, front first):")
+for w in candidates {
+  let b = w[kCGWindowBounds as String] as! [String: Any]
+  print("  ", w[kCGWindowOwnerName as String] ?? "?", "| title:", w[kCGWindowName as String] ?? "<hidden>", "|", b["Width"]!, "x", b["Height"]!, "| id", w[kCGWindowNumber as String]!)
+}
+let all = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as! [[String: Any]]
+print("all windows (every space, every layer):", all.count)
+print("screens:", NSScreen.screens.count, NSScreen.screens.map { "\($0.frame.size) scale \($0.backingScaleFactor)" })
+print("total:", ms(t0))

@@ -1,0 +1,54 @@
+import AppKit
+import ScreenCaptureKit
+// Timing only: every image is measured and discarded in memory; nothing is written to disk.
+typealias CID = UInt32
+@_silgen_name("CGSMainConnectionID") func CGSMainConnectionID() -> CID
+@_silgen_name("CGSHWCaptureWindowList") func CGSHWCaptureWindowList(_ cid: CID, _ list: UnsafeMutablePointer<CGWindowID>, _ count: UInt32, _ options: UInt32) -> Unmanaged<CFArray>?
+func now() -> UInt64 { DispatchTime.now().uptimeNanoseconds }
+func msSince(_ a: UInt64) -> Double { Double(now() - a) / 1e6 }
+func fmt(_ v: [Double]) -> String { let s = v.sorted(); return String(format: "n=%d median %.1f ms, max %.1f ms, total %.1f ms", s.count, s[s.count/2], s.last!, s.reduce(0,+)) }
+
+let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]
+let regular = Set(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.map { $0.processIdentifier })
+let ids: [CGWindowID] = info.filter { ($0[kCGWindowLayer as String] as? Int) == 0 && regular.contains(($0[kCGWindowOwnerPID as String] as? Int32) ?? -1) }.map { CGWindowID($0[kCGWindowNumber as String] as! Int) }
+print("windows:", ids.count)
+
+// 1. Private CGSHWCaptureWindowList (what AltTab used before macOS 26): synchronous, full size.
+let cid = CGSMainConnectionID()
+var hw: [Double] = []; var hwSize = ""
+for _ in 0..<3 { for var id in ids { let a = now(); let arr = CGSHWCaptureWindowList(cid, &id, 1, (1<<11)|(1<<8)|(1<<19))?.takeRetainedValue() as? [CGImage]; hw.append(msSince(a)); if let i = arr?.first { hwSize = "\(i.width)x\(i.height)" } } }
+print("CGSHWCaptureWindowList per window:", fmt(hw), "last size", hwSize)
+
+// 2. CGWindowListCreateImage, looked up at runtime (obsoleted in the macOS 15 SDK).
+typealias CreateImage = @convention(c) (CGRect, UInt32, CGWindowID, UInt32) -> Unmanaged<CGImage>?
+if let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") {
+  let f = unsafeBitCast(sym, to: CreateImage.self); var t: [Double] = []; var ok = 0
+  for _ in 0..<3 { for id in ids { let a = now(); let img = f(.null, 1 << 3, id, (1<<0)|(1<<3)); t.append(msSince(a)); if let i = img?.takeRetainedValue(), i.width > 1 { ok += 1 } } }
+  print("CGWindowListCreateImage per window:", fmt(t), "non-empty", ok)
+} else { print("CGWindowListCreateImage: symbol missing") }
+
+// 3. ScreenCaptureKit.
+let sem = DispatchSemaphore(value: 0)
+Task {
+  var disc: [Double] = []; var content: SCShareableContent?
+  for _ in 0..<5 { let a = now(); content = try? await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true); disc.append(msSince(a)) }
+  print("SCShareableContent (on-screen):", fmt(disc))
+  guard let content else { print("no SCK content"); sem.signal(); return }
+  let wins = ids.compactMap { id in content.windows.first { $0.windowID == id } }
+  // sequential, thumbnail-sized (320 px tall)
+  var seq: [Double] = []
+  for _ in 0..<2 { for w in wins {
+    let cfg = SCStreamConfiguration(); let scale = 320.0 / max(w.frame.height, 1)
+    cfg.width = Int(w.frame.width * scale); cfg.height = 320; cfg.showsCursor = false
+    let a = now(); _ = try? await SCScreenshotManager.captureImage(contentFilter: SCContentFilter(desktopIndependentWindow: w), configuration: cfg); seq.append(msSince(a)) } }
+  print("SCK captureImage sequential (320px):", fmt(seq))
+  // all at once, as a switcher would on show
+  let a = now()
+  await withTaskGroup(of: Void.self) { g in for w in wins { g.addTask {
+    let cfg = SCStreamConfiguration(); let scale = 320.0 / max(w.frame.height, 1)
+    cfg.width = Int(w.frame.width * scale); cfg.height = 320; cfg.showsCursor = false
+    _ = try? await SCScreenshotManager.captureImage(contentFilter: SCContentFilter(desktopIndependentWindow: w), configuration: cfg) } } }
+  print(String(format: "SCK captureImage all %d at once: %.1f ms until the last arrives", wins.count, msSince(a)))
+  sem.signal()
+}
+sem.wait()

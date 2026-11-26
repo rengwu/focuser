@@ -1,0 +1,43 @@
+// Compile as C with the PrivateWindowAPI source and include directories on the header path.
+// Include the implementation to exercise its internal record builder with an in-memory stand-in.
+#include "PrivateWindowAPI.c"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static unsigned calls;
+static unsigned failOnCall;
+static uint8_t edges[2][256];
+static ProcessSerialNumber expectedProcess;
+
+static CGError captureForTest(ProcessSerialNumber *process, uint8_t *bytes) {
+    assert(process == &expectedProcess && calls < 2);
+    memcpy(edges[calls++], bytes, sizeof edges[0]);
+    return calls == failOnCall ? kCGErrorFailure : kCGErrorSuccess;
+}
+
+int main(void) {
+    const CGWindowID selected = 0x11223344;
+    postRecord = captureForTest;  // No symbol resolution, AX call or OS event posting.
+    assert(makeWindowKey(&expectedProcess, selected));
+    assert(calls == 2);
+    for (unsigned i = 0; i < 2; i++) {
+        CGWindowID encoded;
+        CGPoint screenPoint, localPoint;
+        memcpy(&encoded, edges[i] + 60, sizeof encoded);
+        memcpy(&screenPoint, edges[i] + 16, sizeof screenPoint);
+        memcpy(&localPoint, edges[i] + 32, sizeof localPoint);
+        assert(encoded == selected && edges[i][4] == 248 && edges[i][58] == 16);
+        assert(screenPoint.x < 0 && screenPoint.y < 0 && CGPointEqualToPoint(screenPoint, localPoint));
+    }
+    assert(edges[0][8] == kCGEventLeftMouseDown && edges[1][8] == kCGEventLeftMouseUp);
+    edges[1][8] = edges[0][8];
+    assert(memcmp(edges[0], edges[1], sizeof edges[0]) == 0);
+    for (unsigned failure = 1; failure <= 2; failure++) {
+        calls = 0;
+        failOnCall = failure;
+        assert(!makeWindowKey(&expectedProcess, selected));
+        assert(calls == failure);
+    }
+    puts("Passed: exact target, off-content coordinates, balanced down/up records, and error propagation through the in-memory stand-in.");
+}

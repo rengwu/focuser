@@ -1,0 +1,31 @@
+import AppKit
+import ScreenCaptureKit
+func now() -> UInt64 { DispatchTime.now().uptimeNanoseconds }
+func msSince(_ a: UInt64) -> Double { Double(now() - a) / 1e6 }
+let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]
+let regular = Set(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.map { $0.processIdentifier })
+let ids: [CGWindowID] = info.filter { ($0[kCGWindowLayer as String] as? Int) == 0 && regular.contains(($0[kCGWindowOwnerPID as String] as? Int32) ?? -1) }.map { CGWindowID($0[kCGWindowNumber as String] as! Int) }
+let sem = DispatchSemaphore(value: 0)
+Task {
+  let content = try! await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+  let wins = ids.compactMap { id in content.windows.first { $0.windowID == id } }
+  for round in 0..<2 {
+    var seq: [Double] = []
+    for w in wins {
+      let cfg = SCScreenshotConfiguration(); let scale = 320.0 / max(w.frame.height, 1)
+      cfg.width = Int(w.frame.width * scale); cfg.height = 320; cfg.showsCursor = false; cfg.dynamicRange = .sdr
+      let a = now()
+      let out = try? await SCScreenshotManager.captureScreenshot(contentFilter: SCContentFilter(desktopIndependentWindow: w), configuration: cfg)
+      seq.append(msSince(a)); _ = out?.sdrImage
+    }
+    seq.sort(); print(String(format: "captureScreenshot (macOS 26) round %d: median %.1f ms, max %.1f, total %.1f", round, seq[seq.count/2], seq.last!, seq.reduce(0,+)))
+  }
+  let a = now()
+  await withTaskGroup(of: Void.self) { g in for w in wins { g.addTask {
+    let cfg = SCScreenshotConfiguration(); let scale = 320.0 / max(w.frame.height, 1)
+    cfg.width = Int(w.frame.width * scale); cfg.height = 320; cfg.showsCursor = false; cfg.dynamicRange = .sdr
+    _ = try? await SCScreenshotManager.captureScreenshot(contentFilter: SCContentFilter(desktopIndependentWindow: w), configuration: cfg) } } }
+  print(String(format: "captureScreenshot all %d at once: %.1f ms", wins.count, msSince(a)))
+  sem.signal()
+}
+sem.wait()

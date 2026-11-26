@@ -1,0 +1,21 @@
+Building for production...
+[3 / 13]
+~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/PrivateWindowAPI.c:57:30: warning: 'GetProcessForPID' is deprecated: first deprecated in macOS 10.9 [-Wdeprecated-declarations]
+   57 |     if (!front || !window || GetProcessForPID(pid, &process) != noErr) return false;
+      |                              ^
+In module 'ApplicationServices' imported from ~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/include/PrivateWindowAPI.h:2:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/Headers/Processes.h:762:1: note: 'GetProcessForPID' has been explicitly marked deprecated here
+  762 | GetProcessForPID(
+      | ^
+1 warning generated.
+[8 / 15] PrivateWindowAPI
+[9 / 15] SwitchingLogic
+[12 / 15] SwitchingSpike-product
+[13 / 17]
+[14 / 17] SwitchingSpike-product
+[16 / 17] SwitchingSpike-product
+[17 / 17] SwitchingSpike-product
+Build complete! (4.77 sec)
+build/Focuser.app: replacing existing signature
+Executable=~/Projects/focuser/spikes/switching/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
