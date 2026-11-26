@@ -5,7 +5,7 @@ updated: 2026-11-27
 ---
 # Switching on macOS 27
 
-**Automated outcome.** The revised arm64 bundle builds and passes strict signature verification. Nine keyboard and recency sequence tests passed. A C unit test checked the make-key records in memory. Dock interception, make-key behavior on real windows, and the other interactive scenarios remain Untested. [Spike brief](../build/spike.md) · [Decisions](../decisions.md)
+**Outcome.** With the Command shortcut and session tap, the user observed exact same-title window switching, cross-display switching and native fallback after a forced exit on macOS 27. Nine sequence tests and the in-memory C record test passed. [Spike brief](../build/spike.md) · [Decisions](../decisions.md)
 
 ## Scope
 
@@ -13,7 +13,7 @@ The standalone package is `spikes/switching/`. Its app owns a process-local even
 
 ## Build identity
 
-Both runs used branch `main` before the first commit, macOS 27.0 build `26A5368g`, Swift 6.4.2 and SDK 27.2. The current bundle is `spikes/switching/build/Focuser.app`, version 1, with identifier `local.focuser` and designated requirement `identifier "local.focuser"`.
+Both runs used branch `main` before the first commit, macOS 27.0 build `26A5368g`, Swift 6.4.2 and SDK 27.2. The supervised bundle was `spikes/switching/build/Focuser.app`, version 1, with identifier `local.focuser` and designated requirement `identifier "local.focuser"`.
 
 | Run | Signed executable SHA-256 |
 | --- | --- |
@@ -42,32 +42,32 @@ The enabled focus path resolves the private posting function before fronting the
 
 ## Supervised results
 
-Claude and the user fill in these rows after running the recipe. Use Passed, Failed or Untested. Record the build number, tap location and the relevant process-run JSON filename and session number with each observation. A missing observation stays Untested.
+The user observed these results on 2026-11-27, build 1, Command, session tap, make-key on, Stage Manager off. The built-in display was 3456 × 2234 and the external display was 2560 × 1440. The original files were `local/switching/AB2CC251-9D9F-4FC9-BD06-85822C26B89A.json` and `local/switching/B7B93723-D2B6-4B7E-B585-D0C9E651B983.json`. The observer did not mark individual session numbers. [Session measurements](../evidence/2026-11-26T233049Z-switching-selftest/supervised.json) · [Relaunch](../evidence/2026-11-26T233049Z-switching-selftest/relaunch.json)
 
-| Scenario | Expected observation | Outcome |
+| Supervised scenario | Outcome | Observation |
 | --- | --- | --- |
-| Command at session, HID and annotated-session locations | Test each independently in both directions. Record whether the tap installs, the spike alone appears, Dock appears, both appear or neither appears. Identify the first reliable location. | Untested at all three |
-| Option alternative | ⌥Tab and ⇧⌥Tab switch windows. Outside an active session native ⌘Tab and ordinary typing pass through. | Untested |
-| Force-kill | Native switcher on the very next ⌘Tab press after the process exits | Untested |
-| Stopped process, then continued | Measure typing delay and time to tap disable, observe native ⌘Tab after disable, verify tap recovery and both directions after continue. | Untested |
-| Busy main thread and secure entry | Ordinary typing continues while AppKit is busy. In a secure field, normal secure typing continues and the spike yields. Leaving the field restores switching. | Untested |
-| Keyboard quick/hold/cancel | Quick release produces one verified choice, zero panel frames and zero discovery/shot requests. Hold reveals after 80 ms. Shift-up alone keeps the session alive. Esc cancels before or after reveal. Two quick taps alternate A→B→A. | Untested |
-| Unassigned keys during a switch | During a hold, an unassigned key or Tab with an extra modifier neither changes selection nor operates the front app. Its matching release stays consumed. Normal typing resumes after the gesture. | Untested |
-| Panel and pointer | Overflow wraps. A resting pointer has no effect on reveal. Actual motion selects. Arrows, Return and clicking act on the selected target. | Untested |
-| Recency after Dock activation | Return to the previously focused window even if Dock brought a sibling forward with the app. | Untested |
-| Exact focus, identical same-app titles | User sees the selected content and it receives keyboard focus. Sample has `focusVerified=true`. Record release-to-verified ms. | Untested |
-| Make-key comparison, same two windows | Repeat the identical-title case with `--make-key=on` and `--make-key=off`. Record both modes' verified and rejected counts, latency and observed recipient. Check for unintended content clicks. | Untested / Untested |
-| Exact focus, other app | Same visual and measured checks, with a different owner PID | Untested |
-| Exact focus, second display | Same checks, target stays on its display, one panel stays on the invocation display even if pointer is elsewhere. Compare All displays with This display only. | Untested |
-| Closed target during hold | Releasing has no effect on a sibling and never reports verified focus for the vanished ID. | Untested |
-| Pictures, 10 windows cold / warm | Record discovery, selected/first, first five and all-fresh ms, cache hits, peak outstanding ≤2 and cache bytes ≤16 MiB. | Untested / Untested |
-| Pictures, 20–30 windows cold / warm | Same measures with the exact admitted count and all rows visible. | Untested / Untested |
-| Capture indicator | User records presence and duration for quick tap, held session, repeated held session, pictures off and after dismissal. | Untested |
-| Memory | Record idle bytes, largest sampled footprint during a session, dismissal footprint and idle bytes after 100 sessions. | Untested |
-| Missing AX / missing Screen Recording | Without AX the shortcut stays native. With AX alone the switcher shows titles and icons and performs zero discovery and shots. | Untested / Untested |
-| Grant continuity | After installing changed bundle version 2 at the same path, both grants and the functioning shortcut/pictures survive. | Untested |
+| Missing Accessibility | Passed | Command-Tab opened the system switcher. |
+| Holding Command-Tab | Passed | Only Focuser's panel appeared. HID and annotated-session locations remain Untested. |
+| Eight quick switches | Passed | The last two windows alternated without a panel frame. |
+| Tab, Shift-Tab, Q and Esc | Passed by observation | Tab and Shift-Tab cycled, Q did not quit the front app, and Esc closed without switching. The file contains zero canceled samples. |
+| Identical-title Finder windows | Passed | The two windows alternated exactly. |
+| Recency after a Dock click | Passed | A quick switch returned to the previously focused window. |
+| Two displays | Passed | The panel appeared on the focused window's display. The selected window on the other display took focus and stayed in place. |
+| Forced exit | Passed | The native switcher handled the first Command-Tab after SIGKILL. |
+| Eight-second freeze | Untested during supervision | The user skipped it. |
 
-For each window-set case below, compare the cards on the current desktops against the switcher while keeping the fixture windows in the same state. Record numeric counts for **expected / missing / extra** for that case. A matching total can conceal one missing window and one extra. The Window list shows the surface ID and exclusion reason locally. Leave titles and window IDs out of the evidence.
+The session notes report 16 exact verifications, three choices without a focus request, warm listing around 20–50 ms, warm panels at 119–161 ms, quick focus at 37–175 ms and callback minus raw key-down time at 0.13–1.2 ms. The saved file continued to 52 sessions. Its first 16 had 16 exact verifications, **five** choices without a request, nine sessions without a panel, a 276.87 ms cold listing and a 371.05 ms cold panel. The eight observed quick switches cannot be mapped to specific samples. All 52 verified, 47 requested focus, and none requested a picture. The relaunch recorded one more verified switch. The timestamp differences support uptime nanoseconds on this machine.
+
+| Full 52-session run | Count | Minimum | p50 | p95 | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Warm listing, ms | 51 | 16.73 | 24.96 | 47.48 | 50.43 |
+| Panel after key-down, ms, including the 80 ms delay and the cold panel | 15 | 112.46 | 121.01 | 371.05 | 371.05 |
+| Quick release to exact verification, ms | 37 | 14.14 | 52.73 | 149.39 | 175.34 |
+| Callback minus raw key-down time, ms | 52 | 0.13 | 0.20 | 1.36 | 4.29 |
+
+Percentiles use nearest rank. The supervised run had Accessibility and no Screen Recording. Pictures, their indicator, Stage Manager on, secure typing, the Option shortcut, private make-key off, memory after 100 sessions and grant continuity were Untested during supervision.
+
+For manual window-set checks, compare the cards on the current desktops against the switcher while keeping the fixture windows in the same state. Record numeric counts for **expected / missing / extra** for that case. A matching total can conceal one missing window and one extra. The Window list shows the surface ID and exclusion reason locally. Leave titles and window IDs out of the evidence.
 
 | Case | Expected membership | Expected / missing / extra | Outcome |
 | --- | --- | --- | --- |
@@ -81,6 +81,57 @@ For each window-set case below, compare the cards on the current desktops agains
 | Other desktop / fullscreen Space | Zero cards from inactive desktops and fullscreen Spaces. A maximized normal window remains eligible. | — / — / — | Untested |
 | Stage Manager off | Compare the ordinary desktop, including obscured windows. | — / — / — | Untested |
 | Stage Manager on | Compare active and shelved groups individually against Mission Control. Record any missing or extra card. | — / — / — | Untested |
+
+## Guarded self-test
+
+From the repository root run `spikes/switching/selftest.sh`. The script builds and signs both arm64 bundles, launches Focuser through Launch Services, rebuilds version 2 at the same path during the run, and prints the report location under `local/switching/`. A Failed case or interrupted run returns a nonzero status. Each case in the JSON includes an outcome, a reason and its measurements. [Self-test brief](../build/spike-selftest.md)
+
+The signed driver installs a HID input guard before opening Mission Control or starting the fixtures. The tested switcher receives its own tagged HID events through its usual session tap. During testing its candidate list contains only windows from its two child fixture processes. Window IDs, Dock accessibility elements, tile locations and recipient IDs stay in memory or on private pipes. Command, Option, Shift, Tab, Esc, arrows and Return are available to the test. Q also requires a confirmed session with the regular fixture frontmost. A click requires the panel to be the topmost surface at that tile.
+
+The guard stays live throughout the eight-second stop and the rebuild. Untagged keyboard or mouse input aborts the run, closes the children and releases held test modifiers. A separate process of the same signed executable keeps a modifier-release ledger and handles driver pipe closure. During secure entry the fixture reports its state, input posting stops and the driver checks hardware input counters. The driver checks the exact original focus at exit and respects a nonfixture focus chosen during an interruption. Physical interruption and an actual crash of the test driver were not induced in this run.
+
+### Recorded run on 2026-11-27
+
+Run `2026-11-26T233049Z-switching-selftest` completed with **34 Passed, 1 Failed and 9 Untested**. The driver restored the original exact focused window. The failed case was delivery of the first plain key during an eight-second process stop. [All 44 cases](../evidence/2026-11-26T233049Z-switching-selftest/selftest.json) · [Build and run output](../evidence/2026-11-26T233049Z-switching-selftest/build-and-run.log)
+
+| Group | Outcome | Measurement or observation |
+| --- | --- | --- |
+| Command, Option and native calibration | Passed | Two native holds exposed the same Dock surface at layer 20. Focuser's Command hold showed only its panel. Option switched forward and back and left native Command switching available. |
+| Quick, held and canceled gestures | Passed | Two quick choices verified in 63.69 and 118.16 ms with zero panel frames or capture requests. Tab, Shift-Tab, Shift release, arrows, Return and Q behaved as expected. Esc recorded a canceled sample both before reveal and after the panel appeared at 128.48 ms. |
+| Pointer and vanished target | Passed | A resting pointer preserved selection, movement selected a different tile, and a click committed it. Closing a selected fixture during a hold rejected that exact target and preserved focus on its sibling. |
+| Identical-title windows and make-key | Passed | On and off each made five requests, verified five exact focus and keyboard recipients, and recorded zero rejected requests and zero clicks delivered to content views. On took 49.04–91.16 ms and generated five app-local mouse-down events. Off took 27.48–139.85 ms and generated zero. |
+| Fixture membership | Passed | Both identical windows, the remaining nonminimized window, both independent parents with one sheet, and the accessory Settings window had zero missing or extra IDs. The hidden fixture had no admitted windows, the tab group had one, the fullscreen window was excluded and the second-display window stayed focused on that display. An earlier run missed the accessory window immediately after focus. The final check records the immediate count and a second sample after 250 ms. [Earlier run](../evidence/2026-11-26T233049Z-switching-selftest/prior-selftest.json) |
+| Busy AppKit thread | Passed | A tagged plain Tab took 1.31 ms at baseline and 1.27 ms during the two-second main-thread stall. |
+| First plain key during SIGSTOP | **Failed** | The stop lasted 8,010.21 ms. The first plain Tab reached the fixture after 8,013.43 ms. A second plain key, posted at 5,510.73 ms, arrived in 12.11 ms. |
+| Tap disable, native fallback and recovery | Passed | The external monitor first sampled the tap disabled at 5,524.93 ms. The calibrated native switcher appeared during a disabled-tap probe at 5,533.55 ms. After SIGCONT the monitor observed the tap enabled at 31.40 ms. Forward and reverse switching verified in 31.68 and 12.85 ms. Disable timing is a sampled observation under this two-key sequence. |
+| Memory | Passed | All 100 quick sessions verified exact focus. Idle footprint was 15,647,488 bytes before and 17,597,184 after. Sampled peak during the sessions was 17,744,640 bytes. |
+| Secure entry | Passed for fixture state and recovery · Untested for typing | The fixture enabled secure input and normal switching worked again afterwards. The test sent no key into the secure field. |
+| Mission Control card identity | Untested on both desktops | The Dock tree exposed one group, one list, no buttons, no children of the overview group, and no card identities. There were 17 other-role elements on the original desktop and 18 with fixtures. Expected, missing and extra counts cannot be established from this tree. |
+| Pictures and recording indicator | Untested | Screen Recording was off. The 10-window and 24-window cold and warm cases and the indicator diff had no captures to measure. |
+| Build-2 grant continuity | Passed for existing statuses and the shortcut | The same-path rebuild changed the code hash. Accessibility remained on, Screen Recording remained off, and the relaunched shortcut verified exact focus in 29.30 ms. Continuity of a granted Screen Recording permission remains Untested. |
+| Stage Manager on | Untested | Stage Manager remained off. |
+
+The arm64 builds and strict signature checks passed. All nine Swift tests passed, the C make-key test passed using an in-memory posting substitute, and the external tap observer compiled with warnings treated as errors. The packaged switcher retains its designated requirement. [Tests](../evidence/2026-11-26T233049Z-switching-selftest/tests.log) · [Identity](../evidence/2026-11-26T233049Z-switching-selftest/identity.txt) · [Checks](../evidence/2026-11-26T233049Z-switching-selftest/checks.log)
+
+### Self-test review round 1 — fixture admission and live desktops
+
+The reviewer's run timed out in `fixtureFocus`. Its last inventory count was zero. Later AX calls saw the fixture frontmost with the expected window focused. Those observations were taken at different times, and the old report did not retain the Window list reasons. The exact exclusion in that historical run is unknown. [Reviewer’s checkpoint](../evidence/2026-11-26T234854Z-selftest-review-1/review-timeout.json)
+
+An instrumented run reproduced a startup race. Both newly ordered fixtures already reported AppKit visibility and active-Space membership while WindowServer still described them as off screen. In the first revised run, the next snapshot found their surfaces but no matching AX window IDs. At 326 ms, both passed inventory admission and the requested slot had exact AX focus. Their admission required no change of desktop. [Instrumented run](../evidence/2026-11-26T234854Z-selftest-review-1/diagnostic-run.json) · [First revised run](../evidence/2026-11-26T234854Z-selftest-review-1/run-1.json)
+
+The driver waits for the Dock overview to close, then starts the regular fixture and checks both windows before launching the accessory instance. Readiness requires the expected front process, the requested exact focused window and admission of the expected windows in a single inventory pass. A timeout retains that pass's per-window Window list reasons, keyed by the fixture's zero-based slots. The report also includes the fixture's own visibility, active-Space and key-window flags sampled immediately afterwards. The same diagnostics accompany the membership tests, including the sheet.
+
+**Live desktop state.** Before AppKit application initialization, the signed process read the separate-Spaces flag as false while WindowServer reported two distinct current desktops. After initialization the flag read true and both live desktops remained normal. A standalone probe reproduced the flag change simply by accessing `NSApplication.shared`. The observations require no assumption about a previous settings change or logout. Inventory and pre-focus validation now use WindowServer's records exclusively. A shared `Main` record spans the displays. With per-display records, the selected display must have one matching current normal desktop and the exact window must belong to it. Missing, ambiguous, fullscreen and other-desktop states have distinct exclusion reasons. The second-display fixture qualified and the fullscreen fixture was excluded. Mission Control’s card identities remain Untested, so these results establish fixture behavior only. [Topology and fixture states](../evidence/2026-11-26T234854Z-selftest-review-1/run-1.json) · [12 passing unit tests](../evidence/2026-11-26T234854Z-selftest-review-1/tests.log)
+
+Two consecutive fresh launches of `spikes/switching/selftest.sh` completed with **34 Passed, 1 Failed and 9 Untested** each. Both runs observed the regular fixtures progress through off-screen, missing AX matches, and exact admission. The second run reached readiness at 316 ms. The existing freeze failure remained measurable at 8,012.43 and 8,013.19 ms for the first plain key. Both runs restored the original exact focus, and the final check found no remaining spike or fixture process. The two signed build hashes were identical across reruns. [First report](../evidence/2026-11-26T234854Z-selftest-review-1/run-1.json) · [Second report](../evidence/2026-11-26T234854Z-selftest-review-1/run-2.json) · [First build](../evidence/2026-11-26T234854Z-selftest-review-1/run-1.log) · [Second build](../evidence/2026-11-26T234854Z-selftest-review-1/run-2.log) · [Checks](../evidence/2026-11-26T234854Z-selftest-review-1/checks.log)
+
+### Self-test review round 2 — keyboard acknowledgements
+
+The reviewer completed all 44 cases and saw an arrow mismatch. The original checkpoint had no selection measurements for that failure. A key could already have been posted while its selection change was still queued on the worker's AppKit thread. [Reviewer's run](../evidence/2026-11-26T235416Z-selftest-review-2/review-arrows.json)
+
+In self-test mode the tap queues one receipt for each tagged key release and modifier change, behind the gesture that edge generated. The keyboard group waits for the worker to apply all receipts due before reading selection. Quick switches and early Esc keep their original input timing by sending the whole burst before waiting. The four arrow observations use zero-based panel indices. The report includes the initial index, the result of forward Tab, the panel's columns and window count, and the expected down-arrow index. A missing observation has value −1.
+
+Three consecutive fresh launches completed all 44 cases and restored the original focus. Each had **34 Passed, 1 Failed and 9 Untested**. The first selection was index 1, forward Tab selected 0, and right, left, down and up selected 0, 1, 1 and 1. With two windows in two columns, a vertical move wraps to the same tile. All three arrow checks passed. The first plain key during the process freeze remained the sole failure. All 12 Swift tests passed and both bundles passed strict signature verification. [First run](../evidence/2026-11-26T235416Z-selftest-review-2/run-1.json) · [Second run](../evidence/2026-11-26T235416Z-selftest-review-2/run-2.json) · [Third run](../evidence/2026-11-26T235416Z-selftest-review-2/run-3.json) · [Checks](../evidence/2026-11-26T235416Z-selftest-review-2/checks.log)
 
 ## Supervised recipe
 
@@ -104,7 +155,7 @@ For each window-set case below, compare the cards on the current desktops agains
 
 ## Limits
 
-The automated run did not start the spike or observer, invoke the private runtime calls, change a grant or touch a user's window. Signature verification establishes build identity only. The C bridge uses the deprecated `GetProcessForPID` to obtain the process serial number required by private window fronting. The build emits one deprecation warning for that call.
+The initial pre-supervision automated run did not start the spike or observer, invoke the private runtime calls, change a grant or touch a user's window. Signature verification establishes build identity only. The C bridge uses the deprecated `GetProcessForPID` to obtain the process serial number required by private window fronting. The build emits one deprecation warning for that call.
 
 The filter intentionally omits windows with an unknown desktop, missing or ambiguous exact AX IDs, or a nonstandard AX subrole. Mission Control comparisons determine whether those rules omit legitimate cards. A focus request can change OS state before the verification read returns. An unverified attempt is recorded as rejected and has no alternate-window fallback.
 

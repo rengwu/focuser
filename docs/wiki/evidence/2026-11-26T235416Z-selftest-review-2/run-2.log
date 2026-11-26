@@ -1,0 +1,15 @@
+Building for production...
+Build complete! (0.25 sec)
+build/Focuser.app: replacing existing signature
+Executable=~/Projects/focuser/spikes/switching/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+Build 1 CDHash=5aeb2dbcbcf572925381bb477088163998e38fa9
+Building for production...
+[1 / 4]
+Build complete! (0.37 sec)
+build/FocuserFixture.app: replacing existing signature
+Build 2 CDHash=4e78f078678940a5281c6cfb042e36942ce647ec
+../../local/switching/selftest-435824AF-021B-40EB-A7C9-5F9413983962.json
+{'Passed': 34, 'Failed': 1, 'Untested': 9}
+Failed freeze {'deliveredWhileStopped': 0, 'deliveryMs': 8010.1015, 'secondKeyPostedAfterStopMs': 5506.712917, 'secondPlainKeyMs': 5.890625, 'stopMs': 8006.806625}
+Termination: completed

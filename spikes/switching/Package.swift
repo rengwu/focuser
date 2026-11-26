@@ -8,6 +8,7 @@ let package = Package(
         .target(name: "SwitchingLogic"),
         .target(name: "PrivateWindowAPI"),
         .executableTarget(name: "SwitchingSpike", dependencies: ["SwitchingLogic", "PrivateWindowAPI"]),
+        .executableTarget(name: "SwitchingFixture"),
         .testTarget(name: "SwitchingLogicTests", dependencies: ["SwitchingLogic"])
     ]
 )

@@ -1,0 +1,334 @@
+{
+  "cases" : {
+    "accessory" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "arrows" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "busy" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "closeDuringHold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "commandInterception" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "continuity" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "cycle" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "escapeEarly" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "escapeVisible" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "freeze" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "freezeDisable" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "freezeNative" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "fullscreen" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "guard" : {
+      "numbers" : {
+        "accessibility" : 1,
+        "postAccess" : 1,
+        "screenRecording" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "hidden" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "identical" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "indicator" : {
+      "numbers" : {
+        "captureOnlyCandidates" : 0,
+        "captureRuns" : 0,
+        "picturesOffCandidates" : 0,
+        "repeatableSurfaces" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "makeKeyOff" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "makeKeyOn" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "memory" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "minimized" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "missionControlDesktop" : {
+      "numbers" : {
+        "buttons" : 0,
+        "cards" : 0,
+        "displayGroups" : 0,
+        "groups" : 1,
+        "identified" : 0,
+        "lists" : 1,
+        "otherRoles" : 17,
+        "overview" : 1,
+        "overviewChildren" : 0,
+        "windowGroup" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "dockCardIdentityUnavailable"
+    },
+    "missionControlFixtures" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "nativeCalibration" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "nativeTabs" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "option" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "optionNative" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "pictures10Cold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pictures10Warm" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pictures24Cold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pictures24Warm" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pointerClick" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "pointerMove" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "pointerRest" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "quick" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "recovery" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "return" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "secondDisplay" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "secureInput" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "secureTyping" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "noKeysDuringSecureInput"
+    },
+    "sheet" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "shiftRelease" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    },
+    "stageManagerOn" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "settingsUnchanged"
+    },
+    "unassigned" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "timeout"
+    }
+  },
+  "diagnostics" : {
+    "admittedFixtureWindows" : 0,
+    "fixtureHasExpectedFocus" : 1,
+    "fixtureIsFront" : 1,
+    "originalFocusAtExit" : 1
+  },
+  "phase" : "fixtureFocus",
+  "termination" : "timeout"
+}

@@ -4,12 +4,14 @@ import SwitchingLogic
 
 enum TapNotice: Sendable {
     case gesture(Gesture, callbackUptime: UInt64, callbackMinusRawEvent: Double?)
+    case testInputHandled
     case ready(Bool), disabledByTimeout, disabledByUser, accessLost
 }
 
 // The tap thread never waits for the AppKit thread. The lock protects only the gesture and port bookkeeping.
 final class InputTap: @unchecked Sendable {
     let location: CGEventTapLocation
+    var testTag: Int64?
     let trigger: CGEventFlags
     private let report: @Sendable (TapNotice) -> Void
     private let lock = NSLock()
@@ -95,6 +97,11 @@ final class InputTap: @unchecked Sendable {
             if AXIsProcessTrusted(), let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             else { report(.accessLost) }
             return false
+        }
+        if let testTag, event.getIntegerValueField(.eventSourceUserData) != testTag { return false }
+        defer {
+            // Enqueue the receipt behind the corresponding gesture on the AppKit queue.
+            if testTag != nil && (type == .keyUp || type == .flagsChanged) { report(.testInputHandled) }
         }
         func reportGesture(_ gesture: Gesture?) {
             guard let gesture else { return }

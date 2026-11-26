@@ -1,0 +1,393 @@
+{
+  "cases" : {
+    "accessory" : {
+      "numbers" : {
+        "expected" : 1,
+        "extra" : 0,
+        "missing" : 1
+      },
+      "outcome" : "Failed",
+      "reason" : "expectationMismatch"
+    },
+    "arrows" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "busy" : {
+      "numbers" : {
+        "baselineMs" : 2.743458,
+        "busyMs" : 1.053125
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "closeDuringHold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "commandInterception" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "continuity" : {
+      "numbers" : {
+        "axAfter" : 1,
+        "axBefore" : 1,
+        "freshPicture" : 0,
+        "releaseToFocusMs" : 25.111,
+        "screenAfter" : 0,
+        "screenBefore" : 0,
+        "versionAfter" : 2,
+        "versionBefore" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "cycle" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "escapeEarly" : {
+      "numbers" : {
+        "canceled" : 1,
+        "panelMs" : -1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "escapeVisible" : {
+      "numbers" : {
+        "canceled" : 1,
+        "panelMs" : 103.330167
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "freeze" : {
+      "numbers" : {
+        "deliveredWhileStopped" : 0,
+        "deliveryMs" : 8003.395333,
+        "secondKeyPostedAfterStopMs" : 5503.610334,
+        "secondPlainKeyMs" : 2.882708,
+        "stopMs" : 8001.469375
+      },
+      "outcome" : "Failed",
+      "reason" : "expectationMismatch"
+    },
+    "freezeDisable" : {
+      "numbers" : {
+        "enabledBeforeStop" : 1,
+        "keyToDisableMs" : 6051.006458,
+        "readableTapSamples" : 598,
+        "stopToDisableMs" : 6051.031792,
+        "timeoutNotifications" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "freezeNative" : {
+      "numbers" : {
+        "probeAfterStopMs" : 5505.483084,
+        "tapObservedDisabledBeforeProbe" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "fullscreen" : {
+      "numbers" : {
+        "fixtureFullscreen" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "guard" : {
+      "numbers" : {
+        "accessibility" : 1,
+        "postAccess" : 1,
+        "screenRecording" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "hidden" : {
+      "numbers" : {
+        "expected" : 0,
+        "extra" : 0,
+        "missing" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "identical" : {
+      "numbers" : {
+        "expected" : 2,
+        "extra" : 0,
+        "missing" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "indicator" : {
+      "numbers" : {
+        "captureOnlyCandidates" : 0,
+        "captureRuns" : 0,
+        "picturesOffCandidates" : 0,
+        "repeatableSurfaces" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "makeKeyOff" : {
+      "numbers" : {
+        "contentClicks" : 0,
+        "keyRecipientMatches" : 5,
+        "localMouseDownEvents" : 0,
+        "maxMs" : 91.427791,
+        "minMs" : 40.121166,
+        "rejected" : 0,
+        "requested" : 5,
+        "verified" : 5
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "makeKeyOn" : {
+      "numbers" : {
+        "contentClicks" : 0,
+        "keyRecipientMatches" : 5,
+        "localMouseDownEvents" : 5,
+        "maxMs" : 67.49425,
+        "minMs" : 29.97975,
+        "rejected" : 0,
+        "requested" : 5,
+        "verified" : 5
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "memory" : {
+      "numbers" : {
+        "idleAfterBytes" : 17810200,
+        "idleBeforeBytes" : 14418712,
+        "sampledPeakBytes" : 17892120,
+        "sessions" : 100,
+        "verified" : 100
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "minimized" : {
+      "numbers" : {
+        "expected" : 1,
+        "extra" : 0,
+        "missing" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "missionControlDesktop" : {
+      "numbers" : {
+        "buttons" : 0,
+        "cards" : 0,
+        "displayGroups" : 0,
+        "groups" : 1,
+        "identified" : 0,
+        "lists" : 1,
+        "otherRoles" : 17,
+        "overview" : 1,
+        "overviewChildren" : 0,
+        "windowGroup" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "dockCardIdentityUnavailable"
+    },
+    "missionControlFixtures" : {
+      "numbers" : {
+        "buttons" : 0,
+        "cards" : 0,
+        "displayGroups" : 0,
+        "groups" : 1,
+        "identified" : 0,
+        "lists" : 1,
+        "otherRoles" : 18,
+        "overview" : 1,
+        "overviewChildren" : 0,
+        "windowGroup" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "dockCardIdentityUnavailable"
+    },
+    "nativeCalibration" : {
+      "numbers" : {
+        "repeats" : 2,
+        "surfaceLayer" : 20
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "nativeTabs" : {
+      "numbers" : {
+        "actual" : 1,
+        "expected" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "option" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "optionNative" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "pictures10Cold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pictures10Warm" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pictures24Cold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pictures24Warm" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pointerClick" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "pointerMove" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "pointerRest" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "quick" : {
+      "numbers" : {
+        "firstMs" : 63.215,
+        "secondMs" : 61.033584,
+        "sessions" : 2
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "recovery" : {
+      "numbers" : {
+        "forwardFocusMs" : 46.305958,
+        "resumeToEnabledObservationMs" : -1,
+        "reverseFocusMs" : 10.954208
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "return" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "secondDisplay" : {
+      "numbers" : {
+        "displays" : 2
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "secureInput" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "secureTyping" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "noKeysDuringSecureInput"
+    },
+    "sheet" : {
+      "numbers" : {
+        "expected" : 2,
+        "extra" : 0,
+        "missing" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "shiftRelease" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "stageManagerOn" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "settingsUnchanged"
+    },
+    "unassigned" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    }
+  },
+  "diagnostics" : {
+    "originalFocusAtExit" : 1
+  },
+  "phase" : "closedTarget",
+  "termination" : "completed"
+}

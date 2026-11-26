@@ -112,6 +112,13 @@ import AppKit
         window.displayIfNeeded()
         return true
     }
+    func testPoint(_ key: WindowKey) -> CGPoint? {
+        guard window.isVisible, let tile = tiles[key], let primary = NSScreen.screens.first else { return nil }
+        let p = window.convertPoint(toScreen: tile.convert(NSPoint(x: tile.bounds.midX, y: tile.bounds.midY), to: nil))
+        return CGPoint(x: p.x, y: primary.frame.maxY - p.y)
+    }
+    var surfaceNumber: Int { window.windowNumber }
+
     func select(_ key: WindowKey?) {
         for (id, tile) in tiles {
             tile.layer?.borderColor = NSColor.controlAccentColor.cgColor

@@ -10,6 +10,7 @@ A lean, native and fast window switcher for macOS. Planning notes, research, dec
 
 - [Requirements](requirements.md) — what the user asked for.
 - [Decisions](decisions.md) — accepted choices, the performance budgets, and what is still open.
+- [Implementation plan](plan.md) — draft milestones from core to release, how the build runs, and when the user is asked.
 
 ## Research
 

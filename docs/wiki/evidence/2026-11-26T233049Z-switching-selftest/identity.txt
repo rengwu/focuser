@@ -1,0 +1,53 @@
+ProductName:		macOS
+ProductVersion:		27.0
+BuildVersion:		26A5368g
+
+swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
+Target: arm64-apple-macosx27.0.0
+
+SDK 27.2
+
+Parent commit 473e89235d71ca77a21fdfcd0159864f5da2651e
+
+Recorded source manifest SHA-256 6177dd601705fbd7d794007c50830310c74721010e564c2299e346b7c25bb22c
+
+61508e27e0e0d2d3c962fed111e0f1ce6af84689ee27379dd2c8c93e4a2baec0  Sources/PrivateWindowAPI/PrivateWindowAPI.c
+04aa19d4438e749140fed61678dbae39ca0200116d7345b326446ea206343a6b  Sources/PrivateWindowAPI/include/PrivateWindowAPI.h
+285d441a69fb554d70e7ae9c629bfe726e5358945fc59a84325d17676d367d8e  Sources/SwitchingFixture/main.swift
+0b9ddaba865691f36e68f8269df9da32bd57febad26883b84e45ff3b6050c44e  Sources/SwitchingLogic/Session.swift
+dbd19dc2034e143c085087be18fb80bb9a30d01bfa8ab8a3147691eaeb503d88  Sources/SwitchingSpike/InputTap.swift
+50f4675bf93a8b08a13052608ec5f820516820b1f2fbb07e91cc3d949ce07722  Sources/SwitchingSpike/Metrics.swift
+83806940e5cae6e3f53f56ec567af9a4deea7128a1cd673169a5d8a85e291541  Sources/SwitchingSpike/Panel.swift
+cc01052755d49038e70e5b873c21ddff1838f114b4a6a74bed87b8c5de35404c  Sources/SwitchingSpike/Pictures.swift
+e186a4661c66ffad61318f97cadfcf4732a4035052e70c608815c4f84a7ebe01  Sources/SwitchingSpike/SelfTest.swift
+b2cd947ce685bbf8d633e1892e42bb4f4d93fd67c5d453ed9feafce04c695905  Sources/SwitchingSpike/TestControl.swift
+abbc5a21b1044b2899523b4cf85e24ebddc86ebb4ef53644f67890952d745732  Sources/SwitchingSpike/TestDesktop.swift
+01a9e66abdb3a3a504ae858e73104939ce35c57649fae7600386cb6558de1a6a  Sources/SwitchingSpike/Windows.swift
+7cef27cb6192695c4a995b9655f52188419d3fc299f1168aae029cdffce38878  Sources/SwitchingSpike/main.swift
+c93bb7138448f81445885ef3cad195ecb7c7cb3d06e1c05a763f4b20733ac22b  Tests/SwitchingLogicTests/SessionTests.swift
+61f8c172a337652ccf1acfe5b02a51d5a4a8d7529bec447480efc33b03696eb9  Package.swift
+d9a317efb521c2c2c8cea173b8929e1136b36c892111387ddab00e2374f844ef  Info.plist
+bb0c04486b522c22202fd5a3778dfb24b4acbdbca4288244bdc784b005ad3115  build.sh
+20b46d2bfa799e4b1e43971e84867ee1b0580fb17efc3902eba6f4885ae95d79  selftest.sh
+
+Executable=~/Projects/focuser/spikes/switching/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+
+arm64
+
+Version 2
+
+Signed executable SHA-256 e96c04635e93d9e42aa1e4a3852eee9dbe08b8a4efb804e884436c4659d158f0
+
+Executable=~/Projects/focuser/spikes/switching/build/FocuserFixture.app/Contents/MacOS/FocuserFixture
+# designated => cdhash H"96af95d614ca17c79f843dca7bb0c0fe1a7a71e8"
+
+arm64
+
+Version 1
+
+Signed executable SHA-256 21ef29c2da3ac2153cc89101018445afa241cb3f31ac712559ebb9df62cb8af8
+
+Build 1 CDHash=d59940d169bcecec48f3850e08d0c977e3256395
+
+Build 2 CDHash=44dc72a89e2c07e17a3282b85f809b431e08a425

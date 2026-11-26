@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import PrivateWindowAPI
+import SwitchingLogic
 
 struct WindowKey: Hashable, Sendable {
     let pid: pid_t
@@ -45,30 +46,38 @@ func focusedKey(_ pid: pid_t) -> WindowKey? {
     return id == 0 ? nil : WindowKey(pid: pid, id: id)
 }
 
-@MainActor private struct Desktops {
-    private let records = FSCopyDisplaysAndSpaces() as? [[String: Any]] ?? []
-
-    func contains(_ id: CGWindowID, on screen: NSScreen?) -> Bool {
+@MainActor struct Desktops {
+    private let topology: DesktopTopology
+    init() {
+        let records = FSCopyDisplaysAndSpaces() as? [[String: Any]] ?? []
+        topology = DesktopTopology(records.map { record in
+            let current = record["Current Space"] as? [String: Any]
+            let id = (current?["ManagedSpaceID"] ?? current?["id64"]) as? NSNumber
+            return ManagedDisplay(record["Display Identifier"] as? String ?? "", currentSpace: id?.uint64Value,
+                                  currentType: current?["type"] as? Int)
+        })
+    }
+    var diagnostics: [String: Int] {
+        let records = topology.displays
+        let active = Set(records.compactMap(\.currentSpace))
+        return ["screens": NSScreen.screens.count, "appKitSeparateSpaces": NSScreen.screensHaveSeparateSpaces ? 1 : 0,
+                "managedDisplayRecords": records.count, "distinctCurrentSpaces": active.count,
+                "currentRegularDesktops": records.filter { $0.currentType == 0 }.count,
+                "separateDespiteAppKit": !NSScreen.screensHaveSeparateSpaces && active.count > 1 ? 1 : 0]
+    }
+    func admission(_ id: CGWindowID, on screen: NSScreen?) -> DesktopAdmission {
         guard let screen, let number = screen.deviceDescription[.init("NSScreenNumber")] as? NSNumber,
-              let uuid = CGDisplayCreateUUIDFromDisplayID(number.uint32Value)?.takeRetainedValue() else { return false }
-        let identifier = CFUUIDCreateString(nil, uuid) as String
-        let display: [String: Any]?
-        if records.count == 1 && (!NSScreen.screensHaveSeparateSpaces ||
-            (NSScreen.screens.count == 1 && records.first?["Display Identifier"] as? String == "Main")) {
-            display = records.first
-        } else {
-            display = records.first { ($0["Display Identifier"] as? String)?.caseInsensitiveCompare(identifier) == .orderedSame }
-        }
-        guard let current = display?["Current Space"] as? [String: Any], current["type"] as? Int == 0,
-              let desktop = (current["ManagedSpaceID"] ?? current["id64"]) as? NSNumber,
-              let spaces = FSCopyWindowSpaces(id) as? [NSNumber] else { return false }
-        return spaces.contains(desktop)
+              let uuid = CGDisplayCreateUUIDFromDisplayID(number.uint32Value)?.takeRetainedValue() else { return .unknownDisplay }
+        let spaces = FSCopyWindowSpaces(id) as? [NSNumber]
+        return topology.admission(on: CFUUIDCreateString(nil, uuid) as String, primary: number.uint32Value == CGMainDisplayID(),
+                                  memberships: spaces?.map(\.uint64Value))
     }
 }
 
 @MainActor struct WindowInventory {
     var targets: [Target] = []
     var auditRows: [(key: WindowKey, label: String, reason: String)] = []
+    var front: pid_t?
     var focused: WindowKey?
     var screen: NSScreen?
 
@@ -85,7 +94,7 @@ func focusedKey(_ pid: pid_t) -> WindowKey? {
         return nil
     }
 
-    static func read(audit: Bool = false) -> WindowInventory {
+    static func read(audit: Bool = false, onlyOwner: pid_t? = nil) -> WindowInventory {
         let trusted = AXIsProcessTrusted()
         let pid = trusted ? frontPID() : nil
         let current = pid.flatMap(focusedKey)
@@ -93,11 +102,13 @@ func focusedKey(_ pid: pid_t) -> WindowKey? {
         let rows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
         let desktops = Desktops()
         var result = WindowInventory()
+        result.front = pid
         result.focused = current
         var focusedBounds: CGRect?
         var byOwner: [pid_t: [CGWindowID: [AXUIElement]]] = [:]
         for row in rows {
             guard let owner = (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value,
+                  onlyOwner == nil || onlyOwner == owner,
                   let id = (row[kCGWindowNumber as String] as? NSNumber)?.uint32Value,
                   let rawBounds = row[kCGWindowBounds as String] as? NSDictionary,
                   let bounds = CGRect(dictionaryRepresentation: rawBounds) else { continue }
@@ -113,24 +124,28 @@ func focusedKey(_ pid: pid_t) -> WindowKey? {
             else if row[kCGWindowIsOnscreen as String] as? Bool != true { reason = "Off screen (includes minimized and other desktops)" }
             else if bounds.isEmpty || (row[kCGWindowAlpha as String] as? Double ?? 0) <= 0 { reason = "Empty or transparent" }
             else if !trusted { reason = "Accessibility unavailable" }
-            else if let app, let screen = display(for: bounds), desktops.contains(id, on: screen) {
-                if byOwner[owner] == nil {
-                    let windows = axValue(appElement(owner), kAXWindowsAttribute) as? [AXUIElement] ?? []
-                    byOwner[owner] = Dictionary(grouping: windows, by: FSWindowID)
-                }
-                let matches = byOwner[owner]?[id] ?? []
-                if matches.count == 1, id != 0 {
-                    let element = matches[0]
-                    AXUIElementSetMessagingTimeout(element, 0.08)
-                    reason = exclusion(element)
-                    if reason.isEmpty {
-                        title = axValue(element, kAXTitleAttribute) as? String ?? title
-                        result.targets.append(Target(key: key, element: element, app: app, title: title, screen: screen))
+            else if let app, let screen = display(for: bounds) {
+                let desktop = desktops.admission(id, on: screen)
+                if desktop != .included { reason = desktop.rawValue }
+                else {
+                    if byOwner[owner] == nil {
+                        let windows = axValue(appElement(owner), kAXWindowsAttribute) as? [AXUIElement] ?? []
+                        byOwner[owner] = Dictionary(grouping: windows, by: FSWindowID)
                     }
-                } else {
-                    reason = matches.isEmpty ? "No exact AX ID" : "Ambiguous AX ID"
+                    let matches = byOwner[owner]?[id] ?? []
+                    if matches.count == 1, id != 0 {
+                        let element = matches[0]
+                        AXUIElementSetMessagingTimeout(element, 0.08)
+                        reason = exclusion(element)
+                        if reason.isEmpty {
+                            title = axValue(element, kAXTitleAttribute) as? String ?? title
+                            result.targets.append(Target(key: key, element: element, app: app, title: title, screen: screen))
+                        }
+                    } else {
+                        reason = matches.isEmpty ? "No exact AX ID" : "Ambiguous AX ID"
+                    }
                 }
-            } else { reason = "Outside current desktop or unknown membership" }
+            } else { reason = "No display intersects window bounds" }
             if audit {
                 let label = [app?.localizedName, title].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " — ")
                 result.auditRows.append((key, label, reason))
@@ -167,7 +182,7 @@ func focusedKey(_ pid: pid_t) -> WindowKey? {
               row[kCGWindowOwnerPID as String] as? Int32 == pid, row[kCGWindowIsOnscreen as String] as? Bool == true,
               row[kCGWindowLayer as String] as? Int == 0, (row[kCGWindowAlpha as String] as? Double ?? 0) > 0,
               let raw = row[kCGWindowBounds as String] as? NSDictionary, let bounds = CGRect(dictionaryRepresentation: raw),
-              Desktops().contains(target.key.id, on: display(for: bounds)) else { return false }
+              Desktops().admission(target.key.id, on: display(for: bounds)) == .included else { return false }
         return true
     }
 

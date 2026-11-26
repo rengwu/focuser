@@ -1,0 +1,22 @@
+Passed · run 1 completed all 44 cases
+Passed · run 1 restored original exact focus
+Passed · run 1 recorded live topology before and after AppKit initialization
+Passed · run 1 per-window observations only contain fixture ordinals, fixed reason text and state bits
+Passed · run 1 observed exact fixture readiness
+Passed · run 1 included the visible second-display fixture and excluded fullscreen
+Passed · run 2 completed all 44 cases
+Passed · run 2 restored original exact focus
+Passed · run 2 recorded live topology before and after AppKit initialization
+Passed · run 2 per-window observations only contain fixture ordinals, fixed reason text and state bits
+Passed · run 2 observed exact fixture readiness
+Passed · run 2 included the visible second-display fixture and excluded fullscreen
+Passed · no residual Focuser process
+Passed · Focuser strict bundle verification
+Passed · Focuser arm64
+Passed · no residual FocuserFixture process
+Passed · FocuserFixture strict bundle verification
+Passed · FocuserFixture arm64
+Passed · 12 Swift tests including three topology tests
+Passed · in-memory make-key record check
+Passed · observer built with -Wall -Wextra -Werror
+Passed · shell syntax

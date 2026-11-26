@@ -1,0 +1,36 @@
+Building for production...
+[Planning deferred tasks]
+[3 / 13]
+~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/PrivateWindowAPI.c:94:58: warning: 'GetProcessForPID' is deprecated: first deprecated in macOS 10.9 [-Wdeprecated-declarations]
+   94 |     if (!front || (makeKey && !postRecord) || !window || GetProcessForPID(pid, &process) != noErr) return false;
+      |                                                          ^
+In module 'ApplicationServices' imported from ~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/include/PrivateWindowAPI.h:2:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/Headers/Processes.h:762:1: note: 'GetProcessForPID' has been explicitly marked deprecated here
+  762 | GetProcessForPID(
+      | ^
+1 warning generated.
+[8 / 15] PrivateWindowAPI
+[9 / 15] SwitchingLogic
+[14 / 15] SwitchingSpike-product
+[15 / 17]
+[16 / 17] SwitchingSpike-product
+[19 / 21] SwitchingSpike-product
+[20 / 21] SwitchingSpike-product
+Build complete! (10.43 sec)
+build/Focuser.app: replacing existing signature
+Executable=~/Projects/focuser/spikes/switching/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+Build 1 CDHash=5aeb2dbcbcf572925381bb477088163998e38fa9
+Building for production...
+[Planning deferred tasks]
+[2 / 5] SwitchingFixture-product
+[3 / 6] SwitchingFixture-product
+[5 / 6] SwitchingFixture-product
+[8 / 8] SwitchingFixture-product
+Build complete! (2.05 sec)
+build/FocuserFixture.app: replacing existing signature
+Build 2 CDHash=4e78f078678940a5281c6cfb042e36942ce647ec
+../../local/switching/selftest-8C3D5743-3053-400F-8283-F4450D6E947F.json
+{'Passed': 34, 'Failed': 1, 'Untested': 9}
+Failed freeze {'deliveredWhileStopped': 0, 'deliveryMs': 8002.185792, 'secondKeyPostedAfterStopMs': 5509.096125, 'secondPlainKeyMs': 6.248125, 'stopMs': 8000.218667}
+Termination: completed

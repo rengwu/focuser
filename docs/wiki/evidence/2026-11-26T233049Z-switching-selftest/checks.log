@@ -1,0 +1,14 @@
+Passed · supervised.json contains numeric and boolean measurements only
+Passed · relaunch.json contains numeric and boolean measurements only
+Passed · selftest.json has a measured outcome or explicit reason for each of 44 cases, with numeric measurements only
+Passed · selftest.json does not persist window identities, titles, typed keys or pointer coordinates
+Passed · prior-selftest.json has a measured outcome or explicit reason for each of 44 cases, with numeric measurements only
+Passed · prior-selftest.json does not persist window identities, titles, typed keys or pointer coordinates
+Passed · shell reporter handles completed from the saved checkpoint
+Passed · shell reporter handles starting from the saved checkpoint
+Passed · selftest.sh shell syntax
+Passed · in-memory C make-key builder and failure return
+Passed · external read-only observer compiled with -Wall -Wextra -Werror
+Passed · no Focuser process remains after the run
+Passed · no FocuserFixture process remains after the run
+Passed · original exact focused window confirmed at exit

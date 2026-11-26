@@ -24,6 +24,7 @@ import SwitchingLogic
     var screen: NSScreen?
     var targets: [WindowKey: Target] = [:]
     var selection = Selection<WindowKey>(order: [], current: nil, direction: .next)
+    var testWorker: WorkerControl?
     var safetyTimer: Timer?
     var workspaceTokens: [NSObjectProtocol] = []
     var lockToken: NSObjectProtocol?
@@ -44,6 +45,12 @@ import SwitchingLogic
         }
         tap = InputTap(location: tapLocation, trigger: shortcut == "command" ? .maskCommand : .maskAlternate) { [weak self] notice in
             DispatchQueue.main.async { self?.handle(notice) }
+        }
+        if args.contains("--selftest-worker") {
+            guard let control = WorkerControl() else { NSApp.terminate(nil); return }
+            testWorker = control
+            tap.testTag = control.tag
+            usePictures = false
         }
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status.button?.title = "Focuser"
@@ -87,6 +94,7 @@ import SwitchingLogic
             _ = recency.reconcile(WindowInventory.read().targets.map(\.key))
             tracker.sync()
         }
+        testWorker?.listen(self)
         metrics.run.idleFootprint = footprint()
         metrics.save()
     }
@@ -149,6 +157,7 @@ import SwitchingLogic
 
     func handle(_ notice: TapNotice) {
         switch notice {
+        case .testInputHandled: testWorker?.inputReceipts += 1
         case let .ready(installed):
             metrics.run.tapInstalled = installed
             textStatus = installed ? "Shortcut ready" : "Tap unavailable"
@@ -182,7 +191,7 @@ import SwitchingLogic
         let inventory = WindowInventory.read()
         sample = Sample(session: id)
         sample?.listingMs = elapsed(start)
-        let scoped = inventory.scopedTargets(thisDisplay: thisDisplay)
+        let scoped = inventory.scopedTargets(thisDisplay: thisDisplay).filter { testWorker?.owns($0.key.pid) ?? true }
         sample?.windowCount = scoped.count
         if let current = inventory.focused { recency.focused(current) }
         targets = Dictionary(scoped.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
@@ -263,6 +272,7 @@ import SwitchingLogic
         metrics.save()
     }
     func verifyFocus(_ target: Target, _ released: UInt64) {
+        if let testWorker, !testWorker.owns(frontPID()) { sample?.focusRejected = true; return }
         guard WindowInventory.validate(target) else { sample?.focusRejected = true; return }
         func matches() -> Bool {
             frontPID() == target.key.pid && focusedKey(target.key.pid) == target.key && frontPID() == target.key.pid
@@ -283,6 +293,11 @@ import SwitchingLogic
     }
 }
 
+if CommandLine.arguments.contains("--selftest-custodian") { runCustodian(); exit(0) }
+if let arg = CommandLine.arguments.first(where: { $0.hasPrefix("--selftest=") }),
+   let id = UUID(uuidString: String(arg.dropFirst("--selftest=".count))) {
+    exit(runSelfTest(id))
+}
 let application = NSApplication.shared
 let delegate = Spike()
 application.delegate = delegate

@@ -1,0 +1,710 @@
+{
+  "cases" : {
+    "accessory" : {
+      "numbers" : {
+        "expected" : 1,
+        "extra" : 0,
+        "missing" : 0,
+        "missingAtReady" : 0,
+        "settleMs" : 250
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "arrows" : {
+      "numbers" : {
+        "columns" : 2,
+        "down" : 1,
+        "expectedDown" : 1,
+        "firstSelection" : 1,
+        "left" : 1,
+        "next" : 0,
+        "right" : 0,
+        "up" : 1,
+        "windowCount" : 2
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "busy" : {
+      "numbers" : {
+        "baselineMs" : 3.886459,
+        "busyMs" : 4.375958
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "closeDuringHold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "commandInterception" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "continuity" : {
+      "numbers" : {
+        "axAfter" : 1,
+        "axBefore" : 1,
+        "freshPicture" : 0,
+        "releaseToFocusMs" : 24.991125,
+        "screenAfter" : 0,
+        "screenBefore" : 0,
+        "versionAfter" : 2,
+        "versionBefore" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "cycle" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "escapeEarly" : {
+      "numbers" : {
+        "canceled" : 1,
+        "panelMs" : -1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "escapeVisible" : {
+      "numbers" : {
+        "canceled" : 1,
+        "panelMs" : 104.640666
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "freeze" : {
+      "numbers" : {
+        "deliveredWhileStopped" : 0,
+        "deliveryMs" : 8002.185792,
+        "secondKeyPostedAfterStopMs" : 5509.096125,
+        "secondPlainKeyMs" : 6.248125,
+        "stopMs" : 8000.218667
+      },
+      "outcome" : "Failed",
+      "reason" : "expectationMismatch"
+    },
+    "freezeDisable" : {
+      "numbers" : {
+        "enabledBeforeStop" : 1,
+        "keyToDisableMs" : 5525.317833,
+        "readableTapSamples" : 613,
+        "stopToDisableMs" : 5525.369958,
+        "timeoutNotifications" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "freezeNative" : {
+      "numbers" : {
+        "probeAfterStopMs" : 5535.1045,
+        "systemSwitcherDetected" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "fullscreen" : {
+      "numbers" : {
+        "fixtureFullscreen" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "guard" : {
+      "numbers" : {
+        "accessibility" : 1,
+        "postAccess" : 1,
+        "screenRecording" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "hidden" : {
+      "numbers" : {
+        "expected" : 0,
+        "extra" : 0,
+        "missing" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "identical" : {
+      "numbers" : {
+        "expected" : 2,
+        "extra" : 0,
+        "missing" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "indicator" : {
+      "numbers" : {
+        "captureOnlyCandidates" : 0,
+        "captureRuns" : 0,
+        "picturesOffCandidates" : 0,
+        "repeatableSurfaces" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "makeKeyOff" : {
+      "numbers" : {
+        "contentClicks" : 0,
+        "keyRecipientMatches" : 5,
+        "localMouseDownEvents" : 0,
+        "maxMs" : 142.212583,
+        "minMs" : 32.383584,
+        "rejected" : 0,
+        "requested" : 5,
+        "verified" : 5
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "makeKeyOn" : {
+      "numbers" : {
+        "contentClicks" : 0,
+        "keyRecipientMatches" : 5,
+        "localMouseDownEvents" : 5,
+        "maxMs" : 127.317458,
+        "minMs" : 50.475458,
+        "rejected" : 0,
+        "requested" : 5,
+        "verified" : 5
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "memory" : {
+      "numbers" : {
+        "idleAfterBytes" : 18285360,
+        "idleBeforeBytes" : 15926064,
+        "sampledPeakBytes" : 18318128,
+        "sessions" : 100,
+        "verified" : 100
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "minimized" : {
+      "numbers" : {
+        "expected" : 1,
+        "extra" : 0,
+        "missing" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "missionControlDesktop" : {
+      "numbers" : {
+        "buttons" : 0,
+        "cards" : 0,
+        "displayGroups" : 0,
+        "groups" : 1,
+        "identified" : 0,
+        "lists" : 1,
+        "otherRoles" : 17,
+        "overview" : 1,
+        "overviewChildren" : 0,
+        "windowGroup" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "dockCardIdentityUnavailable"
+    },
+    "missionControlFixtures" : {
+      "numbers" : {
+        "buttons" : 0,
+        "cards" : 0,
+        "displayGroups" : 0,
+        "groups" : 1,
+        "identified" : 0,
+        "lists" : 1,
+        "otherRoles" : 18,
+        "overview" : 1,
+        "overviewChildren" : 0,
+        "windowGroup" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "dockCardIdentityUnavailable"
+    },
+    "nativeCalibration" : {
+      "numbers" : {
+        "repeats" : 2,
+        "surfaceLayer" : 20
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "nativeTabs" : {
+      "numbers" : {
+        "actual" : 1,
+        "expected" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "option" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "optionNative" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "pictures10Cold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pictures10Warm" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pictures24Cold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pictures24Warm" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "screenRecordingDenied"
+    },
+    "pointerClick" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "pointerMove" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "pointerRest" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "quick" : {
+      "numbers" : {
+        "firstMs" : 61.781542,
+        "secondMs" : 79.033208,
+        "sessions" : 2
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "recovery" : {
+      "numbers" : {
+        "forwardFocusMs" : 24.09475,
+        "resumeToEnabledObservationMs" : 34.699541,
+        "reverseFocusMs" : 68.989375
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "return" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "secondDisplay" : {
+      "numbers" : {
+        "displays" : 2
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "secureInput" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "secureTyping" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "noKeysDuringSecureInput"
+    },
+    "sheet" : {
+      "numbers" : {
+        "expected" : 2,
+        "extra" : 0,
+        "missing" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "shiftRelease" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "stageManagerOn" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "settingsUnchanged"
+    },
+    "unassigned" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    }
+  },
+  "desktops" : {
+    "appKitSeparateSpaces" : 1,
+    "appKitSeparateSpacesBeforeAppInit" : 0,
+    "currentRegularDesktops" : 2,
+    "distinctCurrentSpaces" : 2,
+    "distinctCurrentSpacesBeforeAppInit" : 2,
+    "managedDisplayRecords" : 2,
+    "screens" : 2,
+    "separateDespiteAppKit" : 0,
+    "separateDespiteAppKitBeforeAppInit" : 1
+  },
+  "diagnostics" : {
+    "missionControlDesktopCloseMs" : 0.041,
+    "missionControlFixturesCloseMs" : 17.04625,
+    "originalFocusAtExit" : 1
+  },
+  "fixtureObservations" : [
+    {
+      "front" : false,
+      "instance" : "regular",
+      "stage" : "created",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Off screen (includes minimized and other desktops)",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Off screen (includes minimized and other desktops)",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 323.586708,
+      "focusedSlot" : 1,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 1,
+      "stage" : "focusPending",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "No exact AX ID",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "No exact AX ID",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 402.018708,
+      "focusedSlot" : 1,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 1,
+      "stage" : "fixtureReady",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "identical",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 32.367083,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "accessory",
+      "requestedSlot" : 0,
+      "stage" : "focusPending",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Off screen (includes minimized and other desktops)",
+          "slot" : 0,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 90.506541,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "accessory",
+      "requestedSlot" : 0,
+      "stage" : "fixtureReady",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "accessory",
+      "stage" : "accessoryReady",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "accessory",
+      "stage" : "accessorySettled",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "front" : false,
+      "instance" : "regular",
+      "stage" : "hidden",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Hidden owner",
+          "slot" : 0,
+          "visible" : false
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Hidden owner",
+          "slot" : 1,
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "front" : false,
+      "instance" : "regular",
+      "stage" : "minimized",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Other AX role or subrole",
+          "slot" : 1,
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "focusedSlot" : 2,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "sheet",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "No exact AX ID",
+          "slot" : 2,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "nativeTabs",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Off screen (includes minimized and other desktops)",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "focusedSlot" : 1,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "secondDisplay",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "focusedSlot" : 1,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "fullscreen",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Current Space is not a regular desktop",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    }
+  ],
+  "phase" : "closedTarget",
+  "termination" : "completed"
+}

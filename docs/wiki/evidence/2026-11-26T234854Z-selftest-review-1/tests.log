@@ -1,0 +1,53 @@
+Building for debugging...
+[Pre-planning 1 / 154]
+[Planning deferred tasks]
+[12 / 41] SwitchingLogic
+[15 / 43] SwitchingLogic
+~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/PrivateWindowAPI.c:94:58: warning: 'GetProcessForPID' is deprecated: first deprecated in macOS 10.9 [-Wdeprecated-declarations]
+   94 |     if (!front || (makeKey && !postRecord) || !window || GetProcessForPID(pid, &process) != noErr) return false;
+      |                                                          ^
+In module 'ApplicationServices' imported from ~/Projects/focuser/spikes/switching/Sources/PrivateWindowAPI/include/PrivateWindowAPI.h:2:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/Headers/Processes.h:762:1: note: 'GetProcessForPID' has been explicitly marked deprecated here
+  762 | GetProcessForPID(
+      | ^
+1 warning generated.
+[28 / 42] SwitchingLogicTests-product
+[31 / 45] SwitchingSpike-product
+[43 / 55] SwitchingSpike-product
+[45 / 55] SwitchingSpike-product
+[52 / 56] SwitchingSpike-product
+[54 / 56] SwitchingLogicTests-product
+[54 / 56] SwitchingSpike-product
+[56 / 58] SwitchingSpike-product
+Build complete! (2.61 sec)
+Test Suite 'All tests' started at 2026-11-27 07:48:17.617.
+Test Suite 'All tests' passed at 2026-11-27 07:48:17.624.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.007) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test quickTapsAlternateExactWindows() started.
+◇ Test suppressedKeyUpsFollowTheirOwnPhysicalKeysAfterCancel() started.
+◇ Test cancelBeforeRevealAndReleasePassThrough() started.
+◇ Test unassignedKeysAreSwallowedForTheWholeSession() started.
+◇ Test mainRecordRepresentsASharedDesktopOrThePrimaryDisplay() started.
+◇ Test uncertainOrFullscreenDesktopsExplainTheirExclusions() started.
+◇ Test secureInputCancelsAtTheBoundaryAndYieldsNewKeys() started.
+◇ Test holdForwardReverseAndRelease() started.
+◇ Test lateTimerAndRepeatCannotReopenCanceledGesture() started.
+◇ Test wrappedRowsHoverAndIndependentSessions() started.
+◇ Test twoLiveDesktopsUseTheirDisplayIdentities() started.
+◇ Test dockActivationAndClosedWindows() started.
+✔ Test mainRecordRepresentsASharedDesktopOrThePrimaryDisplay() passed after 0.001 seconds.
+✔ Test secureInputCancelsAtTheBoundaryAndYieldsNewKeys() passed after 0.001 seconds.
+✔ Test unassignedKeysAreSwallowedForTheWholeSession() passed after 0.001 seconds.
+✔ Test suppressedKeyUpsFollowTheirOwnPhysicalKeysAfterCancel() passed after 0.001 seconds.
+✔ Test lateTimerAndRepeatCannotReopenCanceledGesture() passed after 0.001 seconds.
+✔ Test wrappedRowsHoverAndIndependentSessions() passed after 0.001 seconds.
+✔ Test holdForwardReverseAndRelease() passed after 0.001 seconds.
+✔ Test uncertainOrFullscreenDesktopsExplainTheirExclusions() passed after 0.001 seconds.
+✔ Test twoLiveDesktopsUseTheirDisplayIdentities() passed after 0.001 seconds.
+✔ Test cancelBeforeRevealAndReleasePassThrough() passed after 0.001 seconds.
+✔ Test dockActivationAndClosedWindows() passed after 0.001 seconds.
+✔ Test quickTapsAlternateExactWindows() passed after 0.001 seconds.
+✔ Test run with 12 tests in 0 suites passed after 0.001 seconds.

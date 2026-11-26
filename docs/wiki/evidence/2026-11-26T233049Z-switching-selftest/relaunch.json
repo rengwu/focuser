@@ -1,0 +1,40 @@
+{
+  "axGranted" : true,
+  "idleCheckpoints" : [
+
+  ],
+  "idleFootprint" : 11961064,
+  "makeKeyEnabled" : true,
+  "samples" : [
+    {
+      "beginCallbackMinusRawEvent" : 312125,
+      "cacheBytes" : 0,
+      "cacheHits" : 0,
+      "callbackIntervalNs" : 1435009167,
+      "canceled" : false,
+      "captureErrors" : 0,
+      "captureRequests" : 0,
+      "discoveries" : 0,
+      "endCallbackMinusRawEvent" : 156417,
+      "endFootprint" : 20677448,
+      "focusRejected" : false,
+      "focusRequested" : false,
+      "focusVerified" : true,
+      "freshPictures" : 0,
+      "listingMs" : 26.73275,
+      "panelMs" : 213.041375,
+      "peakFootprint" : 19465032,
+      "peakOutstandingShots" : 0,
+      "picturesEnabled" : false,
+      "releaseToVerifiedMs" : 10.73,
+      "session" : 1,
+      "windowCount" : 11
+    }
+  ],
+  "screenGranted" : false,
+  "tapInstalled" : true,
+  "tapLocation" : 1,
+  "tapTimeouts" : 0,
+  "tapUserDisables" : 0,
+  "usesOption" : false
+}

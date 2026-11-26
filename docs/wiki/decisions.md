@@ -33,6 +33,10 @@ Source: the user's submitted grill form ("Focuser — round 1"), asked after the
 | DEC-018 | Next: a spike proves the risky parts, then the plan, then the build. | User choice. Claude had suggested writing the plan during the spike; the user chose the plan after it. |
 | DEC-019 | The spike runs on the user's own login, with the user watching. | User choice; Claude's position. Codex had recommended a separate test login or a VM. |
 
+## Corrections
+
+- **2026-11-27, DEC-001.** The round-1 form said that if Focuser "quits, crashes or hangs, the system's ⌘Tab works again on the next press". The [spike](spikes/2026-11-27-switching.md) measured it: a quit or `kill -9` gives the system ⌘Tab back at once, and a busy main thread doesn't delay typing, because the tap has its own thread. But while the *whole process* is stopped, macOS holds keyboard input for about 5.5 s until it disables the tap; then typing and the system ⌘Tab work again, and the first held key arrives late. The build keeps the tap callback light on its own thread and adds an in-process watchdog that turns the tap off if that thread stops responding; a process stopped by a debugger can still cause the pause. The decision stands; this corrects its basis.
+
 ## Open questions
 
 - **Settings tabs.** How the ten settings split into tabs. Claude will propose a grouping with a preview.

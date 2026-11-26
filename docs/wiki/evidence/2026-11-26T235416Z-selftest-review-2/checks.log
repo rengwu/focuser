@@ -1,0 +1,10 @@
+Passed: exact target, off-content coordinates, balanced down/up records, and error propagation through the in-memory stand-in.
+Run 1 completed, arrows Passed, original focus restored. {'Passed': 34, 'Failed': 1, 'Untested': 9}
+Panel indices and dimensions {'columns': 2, 'down': 1, 'expectedDown': 1, 'firstSelection': 1, 'left': 1, 'next': 0, 'right': 0, 'up': 1, 'windowCount': 2}
+Run 2 completed, arrows Passed, original focus restored. {'Passed': 34, 'Failed': 1, 'Untested': 9}
+Panel indices and dimensions {'columns': 2, 'down': 1, 'expectedDown': 1, 'firstSelection': 1, 'left': 1, 'next': 0, 'right': 0, 'up': 1, 'windowCount': 2}
+Run 3 completed, arrows Passed, original focus restored. {'Passed': 34, 'Failed': 1, 'Untested': 9}
+Panel indices and dimensions {'columns': 2, 'down': 1, 'expectedDown': 1, 'firstSelection': 1, 'left': 1, 'next': 0, 'right': 0, 'up': 1, 'windowCount': 2}
+Focuser strict signature, arm64, no residual process.
+FocuserFixture strict signature, arm64, no residual process.
+12 Swift tests passed and read-only tap observer compiled.
