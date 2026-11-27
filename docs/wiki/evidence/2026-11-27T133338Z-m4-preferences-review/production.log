@@ -1,0 +1,49 @@
+Building for production...
+[Planning deferred tasks]
+[26 / 41]
+[28 / 42] FocuserCore
+[40 / 110]
+[49 / 110]
+[59 / 110]
+[61 / 110]
+[68 / 110]
+[74 / 110]
+[76 / 110]
+[82 / 110]
+/private/var/folders/6p/<temporary-directory>/T/focuser-m4-build-de7p7udi/Sources/PrivateWindowAPI/PrivateWindowAPI.c:94:58: warning: 'GetProcessForPID' is deprecated: first deprecated in macOS 10.9 [-Wdeprecated-declarations]
+   94 |     if (!front || (makeKey && !postRecord) || !window || GetProcessForPID(pid, &process) != noErr) return false;
+      |                                                          ^
+In module 'ApplicationServices' imported from /private/var/folders/6p/<temporary-directory>/T/focuser-m4-build-de7p7udi/Sources/PrivateWindowAPI/include/PrivateWindowAPI.h:2:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/Headers/Processes.h:762:1: note: 'GetProcessForPID' has been explicitly marked deprecated here
+  762 | GetProcessForPID(
+      | ^
+1 warning generated.
+[85 / 110] PrivateWindowAPI
+[88 / 110]
+[91 / 110]
+[94 / 110]
+[97 / 110]
+[98 / 110]
+[99 / 110] FocuserCore
+[106 / 111] Focuser-product
+[118 / 152]
+[127 / 152]
+[131 / 152]
+[135 / 152]
+[138 / 152]
+[142 / 152]
+[145 / 152]
+[146 / 152]
+[147 / 152]
+[148 / 152] Focuser-product
+[150 / 152] Focuser-product
+[151 / 152] Focuser-product
+Build complete! (12.83 sec)
+build/Focuser.app: replacing existing signature
+Executable=/private/var/folders/6p/<temporary-directory>/T/focuser-m4-build-de7p7udi/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+/var/folders/6p/<temporary-directory>/T/focuser-m4-build-de7p7udi/build/Focuser.app: valid on disk
+/var/folders/6p/<temporary-directory>/T/focuser-m4-build-de7p7udi/build/Focuser.app: satisfies its Designated Requirement
+/var/folders/6p/<temporary-directory>/T/focuser-m4-build-de7p7udi/build/Focuser.app: explicit requirement satisfied
+Executable bytes 827408
+Production contains only Focuser.app; fixture services, preference test commands and renderer excluded.

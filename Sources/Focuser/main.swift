@@ -2,6 +2,12 @@ import AppKit
 
 #if FOCUSER_TESTING
 import FocuserCore
+if Bundle.main.bundleIdentifier == "local.focuser.preferences-fixture", !CommandLine.arguments.contains("--selftest-worker") { exit(2) }
+if let arg = CommandLine.arguments.first(where: { $0.hasPrefix("--settings-renders=") }),
+   let id = UUID(uuidString: String(arg.dropFirst("--settings-renders=".count))) {
+    do { try renderSettings(id); exit(0) }
+    catch { FileHandle.standardError.write(Data("Settings render failed: \(error)\n".utf8)); exit(1) }
+}
 if CommandLine.arguments.contains("--inventory") {
     guard isatty(STDOUT_FILENO) == 1, AXIsProcessTrusted() else {
         FileHandle.standardError.write(Data("Inventory requires Accessibility and a terminal.\n".utf8)); exit(2)

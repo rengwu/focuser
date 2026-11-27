@@ -121,10 +121,18 @@ final class BlockedMainControl: @unchecked Sendable {
     let tag: Int64
     let pids: Set<pid_t>
     let defaults: UserDefaults
+    let preferencesOnly: Bool
     static func suite(_ tag: Int64) -> String { "local.focuser.selftest." + String(tag) }
     init?() {
         let env = ProcessInfo.processInfo.environment
-        guard isTestChild(), let tag = env["FOCUSER_TEST_TAG"].flatMap(Int64.init), tag > 0,
+        preferencesOnly = Bundle.main.bundleIdentifier == "local.focuser.preferences-fixture"
+        if preferencesOnly {
+            let root = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            guard Bundle.main.bundleURL.standardizedFileURL.path == root.appendingPathComponent("local/m4/FocuserPreferencesFixture.app").path,
+                  binaryPath(getppid()) == root.appendingPathComponent("build/Focuser.app/Contents/MacOS/Focuser").path,
+                  isatty(0) == 0 else { return nil }
+        } else if !isTestChild() { return nil }
+        guard let tag = env["FOCUSER_TEST_TAG"].flatMap(Int64.init), tag > 0,
               let owners = env["FOCUSER_FIXTURES"] else { return nil }
         guard let defaults = UserDefaults(suiteName: Self.suite(tag)) else { return nil }
         self.defaults = defaults
@@ -158,6 +166,8 @@ final class BlockedMainControl: @unchecked Sendable {
         }
     }
     private func command(_ op: String, _ app: Switcher) -> [Double] {
+        if op.hasPrefix("preferences-") { return settingsCommand(String(op.dropFirst("preferences-".count)), app) }
+        if preferencesOnly { return [] }
         if op.hasPrefix("render-style ") {
             let parts = op.split(separator: " ")
             guard parts.count == 5, let material = PanelMaterial(rawValue: String(parts[1])),

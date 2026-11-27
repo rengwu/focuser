@@ -875,6 +875,7 @@ struct SwitchState {
             report.cases = report.cases.filter { $0.key == "guard" }
             try fixtures(); try startWorker()
             if CommandLine.arguments.contains("--panel-renders") { try panelRenders(); try livePanelRenders() }
+            else if CommandLine.arguments.contains("--settings") { try settingsChecks() }
             else if CommandLine.arguments.contains("--panel-level") { try panelLevelChecks() }
             else if CommandLine.arguments.contains("--picture-display-memory") { try displayMemory() }
             else if let cleanupExercise { try exerciseCleanup(cleanupExercise) }
@@ -932,6 +933,7 @@ struct SwitchState {
         try group("panelLevel", ["panelLevel","fullscreenPanel"]) { try panelLevelChecks() }
         try group("performance", ["performance"]) { try performance() }
         try group("pictures", SelfTest.pictureCases) { try pictureChecks() }
+        try group("settings", SelfTest.settingsCases) { try settingsChecks() }
         report.termination = "completed"
     }
     func exerciseCleanup(_ path: String) throws {
@@ -995,7 +997,7 @@ struct SwitchState {
     _ = NSApplication.shared
     let root = (0..<2).reduce(Bundle.main.bundleURL) { p, _ in p.deletingLastPathComponent() }
     let test = SelfTest(root.appendingPathComponent("local/m3/selftest-\(id.uuidString).json"))
-    test.pictureOnly = ["--pictures","--pictures-memory-first","--picture-display-memory","--panel-level","--panel-renders","--indicator"].contains(where: CommandLine.arguments.contains)
+    test.pictureOnly = ["--settings","--pictures","--pictures-memory-first","--picture-display-memory","--panel-level","--panel-renders","--indicator"].contains(where: CommandLine.arguments.contains)
     if CommandLine.arguments.contains("--indicator") { test.indicatorID = id }
     let cleanupModes = ["focus-loss", "custodian-crash","coordinator-crash","interruption"]
     test.cleanupExercise = cleanupModes.first { CommandLine.arguments.contains("--cleanup-" + $0) }

@@ -1,0 +1,54 @@
+{
+  "images": {
+    "appearance-dark.png": {
+      "height": 616,
+      "matchesReviewedRender": true,
+      "sha256": "be1cf64e541bb2c513c2f4aad306da3ce977fb3a0a756a4df5da104cf80abdac",
+      "width": 960
+    },
+    "appearance-light.png": {
+      "height": 616,
+      "matchesReviewedRender": true,
+      "sha256": "febe4cb550115561fd15dff22de1eec921b459444f6e175db29ab96e66943624",
+      "width": 960
+    },
+    "apps-dark.png": {
+      "height": 658,
+      "matchesReviewedRender": true,
+      "sha256": "a9f48931fa335fceec8680a5119c4be42918105009ec5d2999073e303b5fc417",
+      "width": 960
+    },
+    "apps-light.png": {
+      "height": 658,
+      "matchesReviewedRender": true,
+      "sha256": "1835509b8887b6a09f1ed22fcc8ce425778a6a0169bed5fec4bf8d198cdf0593",
+      "width": 960
+    },
+    "general-dark.png": {
+      "height": 878,
+      "matchesReviewedRender": true,
+      "sha256": "51752656841763c71a28f85fcde7abfc172cb672d5f4f8a896fbf2f1f2a052c6",
+      "width": 960
+    },
+    "general-light.png": {
+      "height": 878,
+      "matchesReviewedRender": true,
+      "sha256": "0ba05443e81b4edcd727cd330c32a764e6b04194d621981e7232699f6fb05f84",
+      "width": 960
+    },
+    "setup-dark.png": {
+      "height": 438,
+      "matchesReviewedRender": true,
+      "sha256": "027e2750afc43a7c05e93dca3fb49d307f49d86b96ea9a67f728fa8b6301f295",
+      "width": 980
+    },
+    "setup-light.png": {
+      "height": 438,
+      "matchesReviewedRender": true,
+      "sha256": "e1e8e9e6133d28d2f7f327018abde43a845eca09c0aa2ef777516645b2a6f9c6",
+      "width": 980
+    }
+  },
+  "permissionRequests": 0,
+  "run": "8BBFC2DE-AE18-4E51-80EE-5F0CCC04606A"
+}

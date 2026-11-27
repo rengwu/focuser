@@ -6,12 +6,29 @@ if pgrep -x Focuser >/dev/null || pgrep -x FocuserFixture >/dev/null; then
   exit 1
 fi
 mode="${1:-}"
-case "$mode" in ""|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-focus-loss|--cleanup-custodian-crash|--cleanup-coordinator-crash|--cleanup-interruption) ;; *) echo "Usage: ./selftest.sh [--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-{focus-loss,interruption,custodian-crash,coordinator-crash}]" >&2; exit 2 ;; esac
+case "$mode" in ""|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-focus-loss|--cleanup-custodian-crash|--cleanup-coordinator-crash|--cleanup-interruption) ;; *) echo "Usage: ./selftest.sh [--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-{focus-loss,interruption,custodian-crash,coordinator-crash}]" >&2; exit 2 ;; esac
+if [[ "$mode" == "--settings-renders" ]]; then
+  FOCUSER_BUILD_TESTING=1 ./build.sh
+  exec build/Focuser.app/Contents/MacOS/Focuser "--settings-renders=$(uuidgen)"
+fi
 mkdir -p local/m3
 deadline=$(( $(date +%s) + 1800 ))
 for attempt in 1 2 3 4; do
   FOCUSER_BUILD_TESTING=1 FOCUSER_BUILD_NUMBER=1 ./build.sh
   codesign -dv --verbose=4 build/Focuser.app 2>&1 | sed -n 's/^CDHash=/Build 1 CDHash=/p'
+  if [[ -z "$mode" || "$mode" == "--settings" ]]; then
+    # Launch Services resolves running apps by bundle identifier. The signed
+    # coordinator already uses local.focuser, so give its UI-only child one
+    # distinct identity. Both run the same testing executable.
+    ui="local/m4/FocuserPreferencesFixture.app/Contents"
+    mkdir -p "$ui/MacOS"
+    install -m 755 build/Focuser.app/Contents/MacOS/Focuser "$ui/MacOS/Focuser.new"
+    mv -f "$ui/MacOS/Focuser.new" "$ui/MacOS/Focuser"
+    cp build/Focuser.app/Contents/Info.plist "$ui/Info.plist"
+    plutil -replace CFBundleIdentifier -string local.focuser.preferences-fixture "$ui/Info.plist"
+    codesign --force --sign - "${ui%/Contents}"
+    codesign --verify --deep --strict "${ui%/Contents}"
+  fi
   id="$(uuidgen)"
   report="local/m3/selftest-$id.json"
   launch_status=0

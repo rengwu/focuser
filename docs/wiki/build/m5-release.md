@@ -62,6 +62,14 @@ Add the archive checksum once built.
 
 **7. Clean-install check**, recorded as a run: unzip the archive into a fresh folder, verify the signature and requirement, launch it, confirm it takes the shortcut with the existing grants, switch once, and quit. Record the result.
 
+**8. Carried from M3 and M4.** Measure these with the rest and fix them where the cause is clear:
+
+- Warm window listing missed its target in M3.
+- The panel's first frame after the delay: the target is 16 ms and the limit is 50 ms. M3 measured 22.60 ms with 24 windows cold. On a fresh worker with a 140 ms delay, M4 measured 42.57 ms in the orchestrator's run and 24.32–26.43 ms in Codex's.
+- The `GetProcessForPID` deprecation warning in the build: remove it if a supported call does the same job, or record why it stays.
+
+The caption backings added in M3 are a visible change to the agreed design. The user judges them in the finished app, so the README demo image shows them as built.
+
 ## Checks
 
 All of the above, plus `swift test`, both builds and the self-test once more on the final build.

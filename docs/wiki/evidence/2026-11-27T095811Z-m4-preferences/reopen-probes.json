@@ -1,0 +1,524 @@
+[
+  {
+    "cases": {
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 3,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "guard": {
+        "numbers": {
+          "accessibility": 1,
+          "postAccess": 1,
+          "screenRecording": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "identical": {
+        "numbers": {
+          "expected": 2,
+          "extra": 0,
+          "missing": 0,
+          "precondition": 1,
+          "waitMs": 19.782125
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsConfirmation": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "timeout"
+      },
+      "settingsExclusions": {
+        "numbers": {
+          "focusUnchanged": 1,
+          "restoredTargets": 2
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsLive": {
+        "numbers": {
+          "displays": 2,
+          "heightPt": 96,
+          "picturesRequested": 0,
+          "requestedDelayMs": 140,
+          "revealMs": 161.103375,
+          "windowCount": 2
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsMenu": {
+        "numbers": {},
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsReopen": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "timeout"
+      },
+      "settingsSetup": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "timeout"
+      }
+    },
+    "diagnostics": {
+      "idleGateWaitMs": 0.225292,
+      "originalFocusAtExit": 1
+    },
+    "phase": "reopenSettings",
+    "run": "D444B46E-0638-4FEA-9C3C-309E13A6CA77",
+    "termination": "timeout"
+  },
+  {
+    "cases": {
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 3,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "guard": {
+        "numbers": {
+          "accessibility": 1,
+          "postAccess": 1,
+          "screenRecording": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "identical": {
+        "numbers": {
+          "expected": 2,
+          "extra": 0,
+          "missing": 0,
+          "precondition": 1,
+          "waitMs": 23.976083
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsConfirmation": {
+        "numbers": {
+          "failedCapture": 1,
+          "observedRevocation": 1,
+          "successfulRetry": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsExclusions": {
+        "numbers": {
+          "focusUnchanged": 1,
+          "restoredTargets": 2
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsLive": {
+        "numbers": {
+          "displays": 2,
+          "heightPt": 96,
+          "picturesRequested": 0,
+          "requestedDelayMs": 140,
+          "revealMs": 162.464709,
+          "windowCount": 2
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsMenu": {
+        "numbers": {},
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsReopen": {
+        "numbers": {
+          "hiddenStatusItem": 1,
+          "nativeReopenEvent": 1,
+          "settingsKeyWindow": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsSetup": {
+        "numbers": {},
+        "outcome": "Passed",
+        "reason": "observed"
+      }
+    },
+    "diagnostics": {
+      "iconVisible": 0,
+      "idleGateWaitMs": 174168.119209,
+      "originalFocusAtExit": 1,
+      "settingsKey": 1,
+      "settingsVisible": 1,
+      "workerActive": 1
+    },
+    "phase": "setupPermissions",
+    "run": "33C94F9D-BE01-45D7-B8A2-871C498F5929",
+    "termination": "completed"
+  },
+  {
+    "cases": {
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 3,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "guard": {
+        "numbers": {
+          "accessibility": 1,
+          "postAccess": 1,
+          "screenRecording": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "identical": {
+        "numbers": {
+          "expected": 2,
+          "extra": 0,
+          "missing": 0,
+          "precondition": 1,
+          "waitMs": 11.706
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsConfirmation": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "timeout"
+      },
+      "settingsExclusions": {
+        "numbers": {
+          "focusUnchanged": 1,
+          "restoredTargets": 2
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsLive": {
+        "numbers": {
+          "displays": 2,
+          "heightPt": 96,
+          "picturesRequested": 0,
+          "requestedDelayMs": 140,
+          "revealMs": 162.423208,
+          "windowCount": 2
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsMenu": {
+        "numbers": {},
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "settingsReopen": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "timeout"
+      },
+      "settingsSetup": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "timeout"
+      }
+    },
+    "diagnostics": {
+      "iconVisible": 0,
+      "idleGateWaitMs": 180180.057792,
+      "originalFocusAtExit": 1,
+      "settingsKey": 0,
+      "settingsVisible": 1,
+      "workerActive": 0
+    },
+    "phase": "settingsReopenEvent",
+    "run": "8D7D3A54-C913-4ED5-9FE9-339E6126632E",
+    "termination": "timeout"
+  },
+  {
+    "cases": {
+      "accessory": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "arrows": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "busy": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 0,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "closeDuringHold": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "commandInterception": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "continuity": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "cycle": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "escapeEarly": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "escapeVisible": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "freeze": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "freezeDisable": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "freezeNative": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "fullscreen": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "guard": {
+        "numbers": {
+          "accessibility": 1,
+          "postAccess": 1,
+          "screenRecording": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "hidden": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "identical": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "indicator": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "listingDeadline": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "liveShortcut": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "makeKeyOff": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "makeKeyOn": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "memory": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "minimized": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "missionControlDesktop": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "missionControlFixtures": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "nativeCalibration": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "nativeTabs": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "option": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "optionNative": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "performance": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "pictures10Cold": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "pictures10Warm": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "pictures24Cold": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "pictures24Warm": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "pointerClick": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "pointerMove": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "pointerRest": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "quick": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "recovery": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "return": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "secondDisplay": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "secureInput": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "secureTyping": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "sheet": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "shiftRelease": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "stageManagerOn": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "unassigned": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      },
+      "watchdog": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "unsafeBaseline"
+      }
+    },
+    "diagnostics": {
+      "baselineFocusedWindowKnown": 1,
+      "baselineFrontKnown": 1,
+      "baselineIncludedCount": 8,
+      "idleGateWaitMs": 6005.710375
+    },
+    "phase": "waitingForIdle",
+    "run": "ED25AC7B-046B-4663-8B67-C1E9CCC91BEE",
+    "termination": "unsafeBaseline"
+  }
+]

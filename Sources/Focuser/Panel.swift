@@ -259,6 +259,7 @@ import FocuserCore
         }
         return rects.flatMap { [$0.minX, $0.minY, $0.width, $0.height] }
     }
+    var usesRequestedBlur: Bool { backdrop == (NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency ? "opaque" : "blurred") }
     var testGeometry: [Double] {
         [Double(visibleByPriority.count), document.visibleRect.width, document.visibleRect.height,
          Double(layout?.tiles.last?.row ?? -1) + 1, scroll.frame.width, scroll.frame.height,

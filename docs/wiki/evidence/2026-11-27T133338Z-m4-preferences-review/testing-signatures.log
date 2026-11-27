@@ -1,0 +1,9 @@
+build/Focuser.app: valid on disk
+build/Focuser.app: satisfies its Designated Requirement
+build/Focuser.app: explicit requirement satisfied
+build/FocuserFixture.app: valid on disk
+build/FocuserFixture.app: satisfies its Designated Requirement
+build/FocuserFixture.app: explicit requirement satisfied
+local/m4/FocuserPreferencesFixture.app: valid on disk
+local/m4/FocuserPreferencesFixture.app: satisfies its Designated Requirement
+local/m4/FocuserPreferencesFixture.app: explicit requirement satisfied

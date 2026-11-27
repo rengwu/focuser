@@ -10,7 +10,7 @@ import FocuserCore
     private var recency = Recency<WindowKey>()
     private var defaults = UserDefaults.standard
     private var settings = Settings()
-    private var status: NSStatusItem?
+    private(set) var preferences: Preferences?
     private var nonce: UInt64 = 0
     private var ticket: UInt64 = 0
     private var permit = WorkPermit()
@@ -45,12 +45,15 @@ import FocuserCore
             defaults = control.defaults
         }
         #endif
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.title = "Focuser"
-        let menu = NSMenu()
-        menu.addItem(withTitle: "Quit Focuser", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
-        item.menu = menu
-        status = item
+        #if FOCUSER_TESTING
+        if worker != nil || idleRun != nil {
+            preferences = Preferences(defaults: defaults, services: FixturePreferenceServices())
+        } else {
+            preferences = Preferences(defaults: defaults, services: SystemPreferenceServices())
+        }
+        #else
+        preferences = Preferences(defaults: defaults, services: SystemPreferenceServices())
+        #endif
         tracker.onOwnerChange = { [weak self] owner in
             guard let self, let origin, owner != origin.owner else { return }
             interrupt()
@@ -107,13 +110,26 @@ import FocuserCore
             MainActor.assumeIsolated { self?.interrupt(); self?.pictures.clear() }
         })
         tokens.append(distributed.addObserver(forName: .init("com.apple.accessibility.api"), object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.configure() }
+            MainActor.assumeIsolated { self?.configure(); self?.preferences?.steps.refresh() }
         })
         configure()
         #if FOCUSER_TESTING
         worker?.listen(self)
         if let idleRun { measureIdle(idleRun) }
+        if worker != nil || idleRun != nil { return }
         #endif
+        preferences?.firstLaunch()
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        // Returning from Privacy & Security can deliver activation before
+        // its distributed notification. Install the tap with the current grant.
+        if preferences != nil { configure() }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        preferences?.showSettings()
+        return false
     }
 
     nonisolated override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
@@ -124,7 +140,10 @@ import FocuserCore
         let previousExclusions = settings.excludedBundleIDs
         settings = Settings(defaults: defaults)
         if !settings.showPictures { pictures.clear() }
-        status?.isVisible = !settings.hideMenuBarIcon
+        preferences?.item.isVisible = !settings.hideMenuBarIcon
+        #if FOCUSER_TESTING
+        if worker?.preferencesOnly == true { return }
+        #endif
         let trigger: CGEventFlags = settings.shortcut == .commandTab ? .maskCommand : .maskAlternate
         let granted = AXIsProcessTrusted()
         if !granted || tap?.trigger != trigger || previousExclusions != settings.excludedBundleIDs {

@@ -38,6 +38,7 @@ import Carbon
     private var plainTab = (count: 0, at: UInt64(0))
     private var plainArrow = (count: 0, at: UInt64(0))
     private let tag = ProcessInfo.processInfo.environment["FOCUSER_TEST_TAG"].flatMap(Int64.init)
+    private var openedSettingsPID = 0
     private var clicks = 0
     private var recipient = 0
     let accessory = CommandLine.arguments.contains("--accessory")
@@ -179,9 +180,23 @@ import Carbon
             while windows.count < index { _ = newWindow() }
             for window in windows { window.orderFront(nil) }
         case "ids": return windows.map(\.windowNumber)
+        case "active-key": return [NSApp.isActive ? (NSApp.keyWindow?.windowNumber ?? 0) : 0]
         case "audit-ids": return (windows + [sheet].compactMap { $0 }).map(\.windowNumber)
         case "visibility":
             return (windows + [sheet].compactMap { $0 }).flatMap { w in [w.isVisible ? 1 : 0, w.isOnActiveSpace ? 1 : 0, w.isKeyWindow ? 1 : 0] }
+        case "open-settings":
+            let url = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("local/m4/FocuserPreferencesFixture.app")
+            guard NSApp.isActive, let app = NSRunningApplication(processIdentifier: pid_t(index)),
+                  app.bundleIdentifier == "local.focuser.preferences-fixture", app.bundleURL?.standardizedFileURL.path == url.standardizedFileURL.path else { return [0] }
+            openedSettingsPID = 0
+            let config = NSWorkspace.OpenConfiguration()
+            config.activates = true; config.createsNewApplicationInstance = false
+            NSWorkspace.shared.openApplication(at: url, configuration: config) { opened, _ in
+                let pid = opened.map { Int($0.processIdentifier) } ?? -1
+                DispatchQueue.main.async { self.openedSettingsPID = pid }
+            }
+        case "opened-settings": return [openedSettingsPID]
         case "focus":
             guard let w else { return [0] }
             NSApp.unhide(nil)

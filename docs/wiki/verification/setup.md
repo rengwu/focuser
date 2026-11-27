@@ -89,3 +89,16 @@ These modes use the same guarded desktop and signed child fixtures. Run them sep
 The panel-level test opens a floating palette and an app-modal alert in the disposable fixture. It checks the held switcher’s actual WindowServer order and bounds, then enters a fullscreen fixture Space on the second display and checks the panel there.
 
 For the indicator, the observer samples both menu bars independently. Align the samples with `local/m3/indicator-<UUID>.txt`. The first field is monotonic uptime in nanoseconds. Phase markers include wall-clock time. The timeline contains fixture tile ordinals and covers quick switches, one hold, repeated holds and a final quiet interval. [M3 picture verification](runs/2026-11-27T012718Z-m3-pictures.md)
+
+## M4 settings, setup and menu
+
+Run the hidden renderer first. It uses AppKit with activation prohibited, an isolated defaults suite and a fixture permission and login provider. It captures the actual app-owned window frame and toolbar with view caching. The eight PNGs appear in the printed `local/m4/renders-<UUID>/` folder.
+
+```sh
+./selftest.sh --settings-renders
+./selftest.sh --settings
+```
+
+The second command uses the existing idle-gated signed driver. Its JSON is at the printed `local/m3/selftest-<UUID>.json` path. It changes native controls, checks the next held switch and restores a left-out fixture. It presses the status item and **Settings…** through Accessibility, checks the previous fixture window regains focus after the close button and setup Done, and verifies a subsequent held switch. Both displays are needed to observe the display filter across displays.
+
+For the hidden-icon reopen check, the script stages a signed copy of the testing executable at `local/m4/FocuserPreferencesFixture.app`. Its distinct bundle identifier lets the frontmost fixture call `NSWorkspace.openApplication` and check the returned PID. The fixture keeps activation until Launch Services opens the running copy. This preferences worker uses the fixture permission provider and skips the switcher’s input tap. The driver exercises ⌘W through AppKit’s local menu dispatch, capture ownership across two windows, cancellation, late completion, retry and revocation. Inspect the eight `settings` cases, original focus at exit, and the guard and key cleanup. [Original M4 run](runs/2026-11-27T095811Z-m4-preferences.md) · [Review verification](runs/2026-11-27T133338Z-m4-preferences-review.md)
