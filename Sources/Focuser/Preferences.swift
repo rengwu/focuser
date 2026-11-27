@@ -1,6 +1,7 @@
 import AppKit
 
 @MainActor final class Preferences: NSObject {
+    var recordingChanged: ((Bool) -> Void)?
     let steps: PermissionSteps
     let item: NSStatusItem
     private(set) var settings: SettingsWindow?
@@ -30,6 +31,7 @@ import AppKit
         if let settings { return settings }
         steps.refresh()
         let result = SettingsWindow(steps, presentationAllowed: true)
+        result.shortcut.editingChanged = { [weak self] in self?.recordingChanged?($0) }
         observeClosing(result.window)
         settings = result; return result
     }
@@ -40,7 +42,8 @@ import AppKit
         observeClosing(result.window)
         setup = result; return result
     }
-    private func observeClosing(_ window: NSWindow) {
+    private func observeClosing(_ window: PreferencesNativeWindow) {
+        OwnWindows.shared.register(window)
         NotificationCenter.default.addObserver(self, selector: #selector(willClose(_:)), name: NSWindow.willCloseNotification, object: window)
     }
     @objc private func willClose(_ notification: Notification) {

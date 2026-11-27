@@ -5,7 +5,7 @@ updated: 2026-11-27
 ---
 # Windows on the current desktop
 
-**FEAT-window-set.** The panel lists the windows shown by Mission Control on the current regular desktops. The default scope covers all displays. The narrower scope uses the focused window's display, with a pointer-display fallback. The panel opens on that same display. WindowServer reports desktop membership. Quartz and Accessibility must identify the same standard window of a running, visible, permitted owner. [Decisions](../decisions.md) · [M2 brief](../build/m2-switching.md)
+**FEAT-window-set.** The panel lists the windows shown by Mission Control on the current regular desktops. The default scope covers all displays. Active display only uses the display selected for the panel. When the panel is mirrored everywhere, the list uses the focused window’s display, with the cursor display as fallback. WindowServer reports desktop membership. For another app, Quartz and Accessibility must identify the same standard window of a running, visible, permitted owner. Focuser admits its own Settings and setup windows by their exact AppKit window numbers. It tracks their key-window notifications and activates them through AppKit. The switcher panels, menus and status item stay out of the list. [Decisions](../decisions.md) · [M2 brief](../build/m2-switching.md)
 
 Hidden and minimized windows, background windows of native tab groups, sheets, fullscreen Spaces and apps on the left-out list are excluded. Missing or ambiguous facts exclude a window until an exact match is available. A settings window belonging to an accessory app can qualify.
 
@@ -20,3 +20,5 @@ The Dock can expose its overview without exposing exact card IDs. That limits th
 ## Verification history
 
 [M2 switching verification](../verification/runs/2026-11-27T002004Z-m2-switching.md) on the M2 worktree based on `78f63cb`.
+
+[M6 verification](../verification/runs/2026-11-27T143821Z-m6-settings.md) covers both ordinary Focuser windows and the active-display filter.

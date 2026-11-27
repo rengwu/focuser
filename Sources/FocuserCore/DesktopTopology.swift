@@ -39,3 +39,17 @@ public struct DesktopTopology: Sendable {
         return memberships.contains(current) ? .included : .otherDesktop
     }
 }
+
+/// The first display provides the reference layout for keyboard navigation and display filtering.
+public extension PanelPlacement {
+    func panels(available: [UInt32], focused: UInt32?, cursor: UInt32?) -> [UInt32] {
+        guard let first = available.first else { return [] }
+        let pointer = cursor.flatMap { available.contains($0) ? $0 : nil } ?? first
+        let active = focused.flatMap { available.contains($0) ? $0 : nil } ?? pointer
+        switch self {
+        case .active: return [active]
+        case .cursor: return [pointer]
+        case .allDisplays: return [active] + available.filter { $0 != active }
+        }
+    }
+}

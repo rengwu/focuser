@@ -115,3 +115,17 @@ For the hidden-icon reopen check, the script stages a signed copy of the testing
 Run the signed Glass comparison on an available desktop. It captures the three strengths on gradient, white and black fixture backdrops in each appearance. Each capture includes 20 pt of surrounding wallpaper. Inspect the title contrast measured against nearby pixels in the same frame. The hidden renderer exercises the native Settings tabs and setup. The production build writes the local draft archive to `build/Focuser.zip` and prints its SHA-256. Test builds preserve that archive.
 
 [Glass comparison](runs/2026-11-27T135946Z-m5-glass.md) · [Release preparation](runs/2026-11-27T134831Z-m5-release.md) · [Clean-install calibration](runs/2026-11-27T135628Z-m5-clean-install.md) · [Privacy inventory](runs/2026-11-27T134831Z-m5-privacy.md)
+
+## M6 Settings and display checks
+
+Run `swift test`, `swift test -c release`, then the two signed checks below. The hidden renderer writes fourteen PNGs under the printed `local/m6/renders-<UUID>/` path. They cover General, Appearance, Apps, Permissions, setup, recording and a rejected shortcut in each appearance.
+
+```sh
+./selftest.sh --settings-renders
+./selftest.sh --settings
+./build.sh
+```
+
+The live run requires the existing grants, an idle desktop and two displays for the placement cases. It changes controls in a disposable suite. When the driver posts input to Settings, it requires the registered worker process and the exact key window number. The permission and login actions use the fixture provider. Picture checks use real ScreenCaptureKit on owned surfaces.
+
+Inspect the run’s exact focus, key cleanup and pointer restoration. Each custom shortcut records whether the host has that symbolic binding enabled, how many key-down events reached the fixture, and whether the chosen window gained focus. The mirrored run records the number of displays, captures and displayed pictures. An outside click must reach the fixture. For F13, the empty-list and stalled-inventory cases check that the original fixture receives both halves of a plain Space press. They also check that a late inventory cannot reopen the panel. [M6 verification](runs/2026-11-27T143821Z-m6-settings.md)

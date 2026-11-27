@@ -35,6 +35,7 @@ import Carbon
     private var secure = false
     private var received = 0
     private var receivedAt: UInt64 = 0
+    private var spacesDown = 0, spacesUp = 0
     private var plainTab = (count: 0, at: UInt64(0))
     private var plainArrow = (count: 0, at: UInt64(0))
     private let tag = ProcessInfo.processInfo.environment["FOCUSER_TEST_TAG"].flatMap(Int64.init)
@@ -45,14 +46,20 @@ import Carbon
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
-        _ = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown]) { event in
+        _ = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .leftMouseDown]) { event in
             MainActor.assumeIsolated {
                 // Record counts, receipt time and fixture recipient only. Never inspect text.
-                if event.type == .keyDown {
+                if event.type == .keyUp {
+                    if let tag = self.tag, event.cgEvent?.getIntegerValueField(.eventSourceUserData) == tag,
+                       event.keyCode == 49, event.modifierFlags.intersection([.command,.option,.shift,.control]).isEmpty {
+                        self.spacesUp += 1
+                    }
+                } else if event.type == .keyDown {
                     guard let tag = self.tag, event.cgEvent?.getIntegerValueField(.eventSourceUserData) == tag else { return }
                     self.received += 1
                     self.receivedAt = DispatchTime.now().uptimeNanoseconds
                     if event.modifierFlags.intersection([.command,.option,.shift,.control]).isEmpty {
+                        if event.keyCode == 49 { self.spacesDown += 1 }
                         if event.keyCode == 48 { self.plainTab = (self.plainTab.count + 1, self.receivedAt) }
                         if event.keyCode == 124 { self.plainArrow = (self.plainArrow.count + 1, self.receivedAt) }
                     }
@@ -243,6 +250,7 @@ import Carbon
             w?.makeFirstResponder(nil)
             if secure { DisableSecureEventInput(); secure = false }
         case "close": w?.close()
+        case "plain-space": return [spacesDown, spacesUp]
         case "plain": return [plainTab.count, Int(plainTab.at), plainArrow.count, Int(plainArrow.at)]
         case "events": return [received, Int(receivedAt), recipient, windows.reduce(0) { $0 + (($1.contentView as? FixtureContent)?.clicks ?? 0) }, clicks]
         default: return [0]

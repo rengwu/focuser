@@ -7,7 +7,7 @@ updated: 2026-11-27
 
 **FEAT-exact-focus.** Choosing a window brings that exact window forward. A target that closed, left the current desktop, became ineligible or could no longer be identified is rejected. Focus and recency use the owner and window identity. Several windows can have the same title. [Decisions](../decisions.md) · [M2 brief](../build/m2-switching.md)
 
-Key-down starts the inventory on a background queue. On release, an inventory completed within 150 ms is eligible. If the UI thread receives that inventory late, the focus request also requires the original exact window to remain current. The front process comes from NSWorkspace, and Accessibility supplies that app’s exact focused window. A background operation revalidates the selected window, requests activation, raises it and checks the front process and its focused window. One retry may target the same window before the deadline. A new switch or an interruption invalidates outstanding work.
+Key-down starts the inventory on a background queue. On release, an inventory completed within 150 ms is eligible. If the UI thread receives that inventory late, the focus request also requires the original exact window to remain current. The front process comes from NSWorkspace, and Accessibility supplies the exact focused window of another app. For Focuser’s own Settings and setup, AppKit key-window notifications supply the identity and AppKit performs activation. A background operation revalidates the selected window, requests activation, raises it and checks the front process and its focused window. One retry may target the same window before the deadline. A new switch or an interruption invalidates outstanding work.
 
 ## Verify
 

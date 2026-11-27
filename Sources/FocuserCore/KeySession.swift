@@ -20,25 +20,36 @@ public struct KeyResponse: Sendable {
 
 public struct KeySession: Sendable {
     public static let revealDelay = UInt64(Settings.defaultPanelDelay) * 1_000_000
+    private static let navigation: Set<ControlKey> = [.tab, .left, .right, .up, .down, .enter, .keypadEnter, .escape]
     public private(set) var active: UInt64?
+    private var presented: UInt64?
     private var sequence: UInt64 = 0
     private var ownedDowns = Set<ControlKey>()
-    public init() {}
+    public let shortcut: Shortcut
+    public init(shortcut: Shortcut = .commandTab) { self.shortcut = shortcut }
 
     public mutating func key(_ key: ControlKey, down: Bool, held: Bool, shift: Bool, extra: Bool,
                              repeatKey: Bool = false, secureInput: Bool = false) -> KeyResponse {
+        let pendingPanel = shortcut.staysOpen && active != nil && presented != active
         if !down {
             let owned = ownedDowns.remove(key) != nil
-            return KeyResponse(consume: owned || active != nil, gesture: nil)
+            return KeyResponse(consume: owned || (active != nil && !pendingPanel), gesture: nil)
         }
+        let modifiersSatisfied = shortcut.staysOpen || held
         let direction: Move = shift ? .previous : .next
         let event: Gesture?
         if let id = active {
+            if pendingPanel, key != shortcut.key, !Self.navigation.contains(key) {
+                if repeatKey && ownedDowns.contains(key) { return KeyResponse(consume: true, gesture: nil) }
+                ownedDowns.remove(key)
+                return KeyResponse(consume: false, gesture: cancel())
+            }
             ownedDowns.insert(key)
             if secureInput { return KeyResponse(consume: true, gesture: cancel()) }
-            guard held, !extra else { return KeyResponse(consume: true, gesture: nil) }
+            guard modifiersSatisfied, !extra else { return KeyResponse(consume: true, gesture: nil) }
             switch key {
-            case .tab: event = .move(id, direction)
+            case shortcut.key where shortcut.staysOpen && repeatKey: event = nil
+            case shortcut.key, .tab: event = .move(id, direction)
             case .left: event = .move(id, .previous)
             case .right: event = .move(id, .next)
             case .up: event = .move(id, .above)
@@ -48,7 +59,7 @@ public struct KeySession: Sendable {
             default: event = nil
             }
         } else {
-            guard key == .tab, held, !extra, !repeatKey, !secureInput else {
+            guard key == shortcut.key, modifiersSatisfied, !extra, !repeatKey, !secureInput else {
                 if !repeatKey { ownedDowns.remove(key) }
                 return KeyResponse(consume: repeatKey && ownedDowns.contains(key), gesture: nil)
             }
@@ -61,9 +72,13 @@ public struct KeySession: Sendable {
     }
 
     public mutating func flags(held: Bool) -> Gesture? {
-        guard !held, let id = active else { return nil }
+        guard !shortcut.staysOpen, !held, let id = active else { return nil }
         active = nil
         return .choose(id)
+    }
+
+    public mutating func panelVisible(_ visible: Bool, for id: UInt64) {
+        if active == id { presented = visible ? id : nil }
     }
 
     public mutating func end(_ id: UInt64) {
@@ -81,6 +96,6 @@ public struct KeySession: Sendable {
     }
 
     public func canReveal(_ id: UInt64, began: UInt64, now: UInt64, delay: UInt64 = Self.revealDelay) -> Bool {
-        active == id && now >= began && now - began >= delay
+        active == id && now >= began && (shortcut.staysOpen || now - began >= delay)
     }
 }

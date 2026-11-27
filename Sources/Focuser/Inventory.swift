@@ -9,7 +9,7 @@ struct WindowKey: Hashable, Sendable {
 
 struct Target: @unchecked Sendable {
     let key: WindowKey
-    let element: AXUIElement
+    let element: AXUIElement?
     let app: NSRunningApplication
     let title: String
     let displayID: CGDirectDisplayID
@@ -139,7 +139,13 @@ private final class WindowOwner: @unchecked Sendable {
             facts.ownerRunning = running; facts.ownerHidden = hidden; facts.ownerBundle = bundle
             var title = surface.title
             var exact: AXUIElement?
-            if facts.admission(ownPID: getpid(), excludedBundleIDs: excluded) == .excluded(.unknown(.exactAXMatches)) {
+            if pid == getpid(), let own = OwnWindows.shared.state(id) {
+                facts.ownPreferenceWindow = id
+                facts.desktop = desktops.membership(id, on: surface.display)
+                facts.role = "AXWindow"; facts.subrole = "AXStandardWindow"
+                facts.minimized = own.minimized; facts.fullscreen = own.fullscreen
+                title = own.title
+            } else if facts.admission(ownPID: getpid(), excludedBundleIDs: excluded) == .excluded(.unknown(.exactAXMatches)) {
                 let stale = validating && roots[id]?.first.map(FSWindowID) != id
                 if !refreshed && (roots[id] == nil || stale) {
                     let children = axValue(appElement(pid), kAXWindowsAttribute) as? [AXUIElement] ?? []
@@ -164,7 +170,7 @@ private final class WindowOwner: @unchecked Sendable {
             }
             let decision = facts.admission(ownPID: getpid(), excludedBundleIDs: excluded)
             var target: Target?
-            if decision == .included, let app, let exact, let display = surface.display, let size = facts.bounds?.size {
+            if decision == .included, let app, let display = surface.display, let size = facts.bounds?.size {
                 target = Target(key: surface.key, element: exact, app: app, title: title, displayID: display, size: size)
             }
             guard audit || target != nil else { return nil }
@@ -223,13 +229,13 @@ final class InventoryReader: @unchecked Sendable {
             facts.ownerPID = owner; facts.windowNumber = id
             facts.layer = row[kCGWindowLayer as String] as? Int
             facts.onScreen = row[kCGWindowIsOnscreen as String] as? Bool ?? false
-            if !audit && inventory.focused != key && (owner == getpid() || facts.layer != 0 || facts.onScreen != true) { continue }
+            if !audit && inventory.focused != key && (facts.layer != 0 || facts.onScreen != true) { continue }
             facts.bounds = (row[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
             facts.alpha = row[kCGWindowAlpha as String] as? Double
             facts.accessibilityGranted = trusted
             let display = desktops.display(for: facts.bounds)
             if inventory.focused == key { inventory.focusedDisplay = display }
-            if !audit && (owner == getpid() || facts.layer != 0 || facts.onScreen != true) { continue }
+            if !audit && (facts.layer != 0 || facts.onScreen != true) { continue }
             groups[owner, default: []].append(Surface(index: index, key: key, facts: facts, display: display,
                 title: row[kCGWindowName as String] as? String ?? "", ownerName: row[kCGWindowOwnerName as String] as? String ?? ""))
         }
@@ -271,7 +277,7 @@ final class InventoryReader: @unchecked Sendable {
             if requested && matches() { return (true,true,.verified) }
             #if FOCUSER_TESTING
             permit.requestGate?.arrive()
-            if let allowedFront = permit.allowedFront, !allowedFront.contains(frontPID() ?? 0) { return (false,requested,.outsideFixture) }
+            if let allowedFront = permit.allowedFront, !allowedFront.contains(frontPID() ?? 0), !(frontPID() == getpid() && OwnWindows.shared.focusedKey != nil) { return (false,requested,.outsideFixture) }
             #endif
             if let requiredOrigin {
                 guard requiredOrigin.isCurrent() else { return (false,requested,.superseded) }
@@ -280,13 +286,20 @@ final class InventoryReader: @unchecked Sendable {
             guard permit.active else { return (false,requested,.superseded) }
             guard now() < deadline else { return (false,requested,requested ? .verificationDeadline : .admissionDeadline) }
             requested = true
-            guard FSFrontWindow(fresh.key.pid, fresh.key.id, makeKey) else { return (false,true,.requestDenied) }
-            guard permit.active else { return (false,true,.superseded) }
-            if now() < deadline { _ = AXUIElementPerformAction(fresh.element, kAXRaiseAction as CFString) }
-            var writable = DarwinBoolean(false)
-            if permit.active, now() < deadline, AXUIElementIsAttributeSettable(fresh.element, kAXMainAttribute as CFString, &writable) == .success,
-               writable.boolValue, permit.active, now() < deadline {
-                _ = AXUIElementSetAttributeValue(fresh.element,kAXMainAttribute as CFString,kCFBooleanTrue)
+            if fresh.key.pid == getpid() {
+                DispatchQueue.main.async {
+                    guard permit.active, now() < deadline, requiredOrigin?.isCurrent() != false else { return }
+                    OwnWindows.shared.focus(fresh.key.id)
+                }
+            } else {
+                guard let element = fresh.element, FSFrontWindow(fresh.key.pid, fresh.key.id, makeKey) else { return (false,true,.requestDenied) }
+                guard permit.active else { return (false,true,.superseded) }
+                if now() < deadline { _ = AXUIElementPerformAction(element, kAXRaiseAction as CFString) }
+                var writable = DarwinBoolean(false)
+                if permit.active, now() < deadline, AXUIElementIsAttributeSettable(element, kAXMainAttribute as CFString, &writable) == .success,
+                   writable.boolValue, permit.active, now() < deadline {
+                    _ = AXUIElementSetAttributeValue(element,kAXMainAttribute as CFString,kCFBooleanTrue)
+                }
             }
             let until = attempt == 0 ? min(deadline, now() + 65_000_000) : deadline
             repeat {

@@ -9,6 +9,12 @@ updated: 2026-11-27
 
 While holding the modifier, Tab and ⇧Tab cycle in reading order. Left and right move one tile. Up and down choose the nearest tile in the adjacent row. Return, a click or releasing the modifier chooses the selection. Escape cancels. Moving the pointer selects the tile underneath it. A stationary pointer preserves the keyboard selection. If another app or window gains focus during a hold, Focuser cancels the switch. The release path checks the original app and exact window again before bringing the selection forward.
 
+A recorded shortcut with several modifiers chooses the selection as soon as any required modifier is released. A lone F1–F20 opens the panel immediately and leaves it open. Press the key again, Tab or an arrow to move. Return or clicking a tile chooses. Escape, a click outside, or another window taking focus cancels. An outside click reaches its original destination.
+
+While a lone-key shortcut is opening, an ordinary typing key cancels the switch and reaches the current app. The shortcut key, Tab and the arrows still move the pending selection. Escape cancels, and Return chooses as soon as the inventory is ready within the quick-switch deadline. An empty window list or a panel that cannot open ends the session automatically. An unanswered inventory expires after one second. Once the panel appears, it owns the keyboard until the session ends.
+
+With the panel on all displays, each display lays out the same sequence of windows. Selection and pictures are shared. Vertical arrows follow the rows on the focused window’s display, with the cursor display as fallback. Hovering or clicking on any copy acts on the shared selection. [Settings](settings.md)
+
 Glass uses one 46% backing around all the tiles. Titles sit directly on it. The lowest caption contrast measured over gradient, white and black wallpaper was 7.27:1. [Glass comparison](../verification/runs/2026-11-27T135946Z-m5-glass.md)
 
 Each tile starts with its app icon and title or a picture cached from an earlier switch. Once the panel appears, ScreenCaptureKit refreshes the selected window first and then the visible tiles nearest the selection. The caption and placeholder share an app icon rasterized for the panel’s display. The picture is centred and fitted to the same rectangle as the placeholder. Turning off window pictures or losing Screen Recording returns the tiles to icons. A quick switch ends before discovery and capture. [Pictures brief](../build/m3-pictures.md)

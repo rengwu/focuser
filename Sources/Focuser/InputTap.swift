@@ -44,19 +44,22 @@ final class InputTap: @unchecked Sendable {
     private let watchdog = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "Focuser.tap-watchdog", qos: .userInteractive))
     private var callbackStart: UInt64?
     private var suspendedByWatchdog = false
-    let trigger: CGEventFlags
+    let trigger: Shortcut
     private let report: @Sendable (TapNotice) -> Void
     private let lock = NSLock()
     private var session = KeySession()
+    private var recording = false
+    func setRecording(_ value: Bool) { lock.withLock { recording = value } }
     private var running = false
     private var responsiveness: NSObjectProtocol?
     private var epoch = 0
     private var loop: CFRunLoop?
     private var port: CFMachPort?
 
-    init(location: CGEventTapLocation, trigger: CGEventFlags, report: @escaping @Sendable (TapNotice) -> Void) {
+    init(location: CGEventTapLocation, trigger: Shortcut, report: @escaping @Sendable (TapNotice) -> Void) {
         self.location = location
         self.trigger = trigger
+        self.session = KeySession(shortcut: trigger)
         self.report = report
         watchdog.setEventHandler { [weak self] in self?.checkCallback() }
         watchdog.schedule(deadline: .distantFuture)
@@ -116,7 +119,14 @@ final class InputTap: @unchecked Sendable {
     func canReveal(_ id: UInt64, began: UInt64, delay: UInt64) -> Bool {
         lock.withLock { session.canReveal(id, began: began, now: now(), delay: delay) }
     }
-    func end(_ id: UInt64) { lock.withLock { session.end(id) } }
+    func panelVisible(_ visible: Bool, for id: UInt64) { lock.withLock { session.panelVisible(visible, for: id) } }
+    @discardableResult func end(_ id: UInt64) -> Bool {
+        lock.withLock {
+            guard session.active == id else { return false }
+            session.end(id)
+            return true
+        }
+    }
 
     private func install(_ token: Int) {
         let mask = [CGEventType.keyDown, .keyUp, .flagsChanged].reduce(UInt64(0)) { $0 | (1 << $1.rawValue) }
@@ -204,13 +214,14 @@ final class InputTap: @unchecked Sendable {
         let stall = lock.withLock { let value = forceStall; forceStall = false; return value }
         if stall { Thread.sleep(forTimeInterval: 0.85) }
         #endif
-        if lock.withLock({ suspendedByWatchdog }) { return false }
+        if lock.withLock({ suspendedByWatchdog || recording }) { return false }
         func reportGesture(_ gesture: Gesture?) {
             guard let gesture else { return }
             let difference = Double(time) - Double(event.timestamp)
             report(.gesture(gesture, callbackUptime: time, callbackMinusRawEvent: difference))
         }
-        let held = event.flags.contains(trigger)
+        let primary = event.flags.intersection(Shortcut.primary)
+        let held = primary.contains(trigger.modifiers)
         if type == .flagsChanged {
             let secure = IsSecureEventInputEnabled()
             let result: Gesture? = lock.withLock {
@@ -222,13 +233,13 @@ final class InputTap: @unchecked Sendable {
             return false
         }
         let key = ControlKey(code: event.getIntegerValueField(.keyboardEventKeycode))
-        let other: CGEventFlags = trigger == .maskCommand ? .maskAlternate : .maskCommand
-        let extra = !event.flags.intersection([other, .maskControl]).isEmpty || (key == .tab && event.flags.contains(.maskSecondaryFn))
-        if type == .keyDown && key == .tab && held && !extra && !AXIsProcessTrusted() {
+        let extra = primary != trigger.modifiers || (key == trigger.key && event.flags.contains(.maskSecondaryFn) && Shortcut.functionNumber(key) == nil)
+        if type == .keyDown && key == trigger.key && held && !extra && !AXIsProcessTrusted() {
             report(.accessLost)
             return false
         }
-        let secureInput = type == .keyDown && held && IsSecureEventInputEnabled()
+        let mayHandle = key == trigger.key && held && !extra
+        let secureInput = type == .keyDown && (mayHandle || lock.withLock { session.active != nil }) && IsSecureEventInputEnabled()
         let response = lock.withLock {
             guard !suspendedByWatchdog else { return KeyResponse(consume: false, gesture: nil) }
             return session.key(key, down: type == .keyDown, held: held, shift: event.flags.contains(.maskShift),

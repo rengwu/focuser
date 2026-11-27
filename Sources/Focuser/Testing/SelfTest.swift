@@ -961,11 +961,10 @@ struct SwitchState {
     }
     func cleanup() {
         if openedOverview, let tree = try? dockCards({}), tree.overview { try? toggleMissionControl() }
-        worker?.stop()
         gate.releaseHeld()
         if let original {
             let front = frontPID()
-            let ownsFront = front != nil && (front == fixture?.pid || front == accessory?.pid)
+            let ownsFront = front != nil && (front == fixture?.pid || front == accessory?.pid || (front == worker?.pid && gate.foregroundIsFixture()))
             if ownsFront && !gate.interrupted {
                 if pointerMoved, let originalPoint { try? gate.pointer(originalPoint, click: false) }
                 if !gate.interrupted { _ = WindowInventory.requestFocus(original, makeKey: false) }
@@ -977,6 +976,7 @@ struct SwitchState {
             }
             report.diagnostics["originalFocusAtExit"] = frontPID() == original.key.pid && focusedKey(original.key.pid) == original.key ? 1 : 0
         }
+        worker?.stop()
         let audit = gate.close()
         let clean = audit["remainingCount"] == 0 && audit["repairCount"] == 0
         report.cases["cleanup"] = Outcome(clean ? "Passed" : "Failed", clean ? "hidReleaseVerified" : "hidReleaseNeededRepair", audit)

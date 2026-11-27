@@ -24,6 +24,7 @@ func frontPID() -> pid_t? {
 }
 
 func focusedKey(_ pid: pid_t) -> WindowKey? {
+    if pid == getpid() { return OwnWindows.shared.focusedKey }
     guard let element = axElement(appElement(pid), kAXFocusedWindowAttribute) else { return nil }
     let id = FSWindowID(element)
     return id == 0 ? nil : WindowKey(pid: pid, id: id)
@@ -57,6 +58,7 @@ private struct ObserverHandle: @unchecked Sendable {
 
     func start() {
         if notification == nil {
+            OwnWindows.shared.focusChanged = { [weak self] in self?.sync() }
             notification = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification,
                 object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.sync() }
@@ -73,6 +75,7 @@ private struct ObserverHandle: @unchecked Sendable {
     func stop() {
         if let notification { NSWorkspace.shared.notificationCenter.removeObserver(notification) }
         notification = nil
+        OwnWindows.shared.focusChanged = nil
         detach()
     }
     private func sync() {
@@ -82,6 +85,7 @@ private struct ObserverHandle: @unchecked Sendable {
         detach()
         guard let front else { return }
         observedPID = front
+        if front == getpid() { readFocus(); return }
         let token = generation
         queue.async { [self] in
             var new: AXObserver?

@@ -34,7 +34,7 @@ import ServiceManagement
 @MainActor func renderSettings(_ run: UUID) throws {
     NSApplication.shared.setActivationPolicy(.prohibited)
     let root = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
-    let folder = root.appendingPathComponent("local/m4/renders-\(run.uuidString)")
+    let folder = root.appendingPathComponent("local/m6/renders-\(run.uuidString)")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let suite = "local.focuser.render." + run.uuidString
     guard let defaults = UserDefaults(suiteName: suite) else { throw TestIssue.preflight }
@@ -55,6 +55,13 @@ import ServiceManagement
             settings.select(tab)
             try render(settings.window, to: folder.appendingPathComponent("\(tab.rawValue.lowercased())-\(name).png"))
         }
+        settings.select(.general)
+        settings.shortcut.startRecording()
+        try render(settings.window, to: folder.appendingPathComponent("recording-\(name).png"))
+        settings.shortcut.receive(.tab, flags: [.maskCommand,.maskShift])
+        guard settings.shortcut.detail == Shortcut.Rejection.shift.rawValue else { throw TestIssue.missingSignal }
+        try render(settings.window, to: folder.appendingPathComponent("rejected-\(name).png"))
+        settings.shortcut.receive(.escape, flags: [])
         try render(setup.window, to: folder.appendingPathComponent("setup-\(name).png"))
     }
     let settings = SettingsWindow(steps, presentationAllowed: false)
@@ -73,7 +80,7 @@ import ServiceManagement
     settings.apps.removeSelected()
     guard !Settings(defaults: defaults).excludedBundleIDs.contains(missing), !settings.window.isVisible, !NSApp.isActive,
           system.requested.isEmpty, !system.awaitingCapture else { throw TestIssue.unsafeBaseline }
-    print("Passed eight hidden native-window renders, login readback and change actions, missing-app fallback and removal. Zero permission requests.")
+    print("Passed fourteen hidden native-window renders, login readback and change actions, missing-app fallback and removal. Zero permission requests.")
     print(folder.path)
 }
 
@@ -84,8 +91,45 @@ extension WorkerControl {
         func send(_ control: NSControl) { _ = control.sendAction(control.action, to: control.target) }
         let fixtureID = "local.focuser.fixture"
         switch op {
+        case "window-id": return window.window.isKeyWindow ? [Double(window.window.windowNumber)] : []
+        case "record":
+            window.select(.general)
+            window.shortcut.performClick(nil)
+            return [window.shortcut.recording && window.window.isKeyWindow ? 1 : 0]
+        case "shortcut":
+            guard installed, let trigger = app.tap?.trigger, trigger == Settings(defaults: defaults).shortcut,
+                  !window.shortcut.recording else { return [] }
+            return [Double(trigger.key.code), Double(trigger.modifiers.rawValue)]
+        case "permission-rows":
+            window.select(.permissions)
+            func rowTitles(_ view: NSView) -> [String] {
+                if let row = view as? PreferencesRow { return [row.title.stringValue] }
+                return view.subviews.flatMap { rowTitles($0) }
+            }
+            return [window.window.contentView.map(rowTitles) == ["Accessibility", "Screen Recording"] && service.requested.isEmpty ? 1 : 0]
+        case "place-active", "place-cursor", "place-all":
+            window.select(.general)
+            let index = ["place-active", "place-cursor", "place-all"].firstIndex(of: op)!
+            window.placement.selectItem(at: index); send(window.placement)
+            return [Settings(defaults: defaults).panelPlacement == PanelPlacement.allCases[index] ? 1 : 0]
+        case "scope-active", "scope-all":
+            window.select(.general); window.scope.selectedSegment = op == "scope-active" ? 0 : 1; send(window.scope)
+            return [1]
+        case "own-picture":
+            let key = WindowKey(pid: getpid(), id: CGWindowID(window.window.windowNumber))
+            return [app.pictures.image(key) != nil ? 1 : 0]
+        case "mirror-pictures": return [Double(app.sessionPanels.reduce(0) { $0 + $1.pictureCount })]
+        case "mirrors":
+            return app.sessionPanels.filter(\.isVisible).flatMap { surface in
+                [surface.testDisplay.first ?? -1, Double(surface.selectedWindow?.id ?? 0), Double(surface.surfaceNumber)]
+            }
+        case "mirror-point":
+            guard let surface = app.sessionPanels.last, let key = app.selection.order.first(where: { $0 != app.selection.selected }),
+                  let point = surface.testPoint(key) else { return [] }
+            return [point.x, point.y, Double(key.id), Double(surface.surfaceNumber)]
+        case "order": return app.selection.order.map { Double($0.id) }
         case "edit":
-            window.shortcut.selectedSegment = 1; send(window.shortcut)
+            window.select(.general); window.shortcut.startRecording(); window.shortcut.receive(.tab, flags: .maskAlternate)
             window.scope.selectedSegment = 0; send(window.scope)
             window.select(.appearance)
             window.pictures.state = .off; send(window.pictures)
@@ -95,7 +139,7 @@ extension WorkerControl {
             let saved = Settings(defaults: defaults)
             return [saved.shortcut == .optionTab && saved.displayScope == .thisDisplay && !saved.showPictures &&
                     saved.panelMaterial == .blurred && saved.pictureHeight == 96 && saved.panelDelayMilliseconds == 140 ? 1 : 0]
-        case "option-ready": return [installed && app.tap?.trigger == .maskAlternate ? 1 : 0]
+        case "option-ready": return [installed && app.tap?.trigger == .optionTab ? 1 : 0]
         case "panel": return [Double(app.panel.layout?.pictureHeight ?? 0), app.panel.usesRequestedBlur ? 1 : 0, current.panelMs]
         case "exclude":
             window.select(.apps)
@@ -119,6 +163,7 @@ extension WorkerControl {
         case "setup":
             preferences.firstLaunch()
             return [preferences.setup?.window.isVisible == true ? 1 : 0]
+        case "setup-id": return preferences.setup.map { $0.window.isKeyWindow ? [Double($0.window.windowNumber)] : [] } ?? []
         case "setup-ready": return [preferences.setup?.window.isKeyWindow == true && NSApp.isActive ? 1 : 0]
         case "requests":
             guard let setup = preferences.setup, setup.window.isKeyWindow else { return [] }
@@ -137,7 +182,7 @@ extension WorkerControl {
         case "settings-open": preferences.showSettings(); return [1]
         case "settings-request":
             guard window.window.isKeyWindow && preferences.setup?.window.isVisible != true else { return [] }
-            window.allowRecording()
+            window.select(.permissions); window.allowRecording()
             return [service.requested.last == .screenRecording && steps.recording == .needsGrant ? 1 : 0]
         case "grant": service.recording = true; return [1]
         case "settings-capturing": return [service.awaitingCapture && steps.recording == .confirming &&
@@ -168,7 +213,7 @@ extension WorkerControl {
 }
 
 extension SelfTest {
-    static let settingsCases = ["settingsLive","settingsExclusions","settingsMenu","settingsClose","settingsCloseShortcut","settingsReopen","settingsSetup","settingsConfirmation"]
+    static let settingsCases = ["settingsLive","settingsExclusions","settingsMenu","settingsClose","settingsCloseShortcut","settingsReopen","settingsSetup","settingsConfirmation"] + SelfTest.revisionCases
     func settingsChecks() throws {
         for name in Self.settingsCases { try untested(name, "pending") }
         func action(_ name: String) throws -> Bool { try worker.ask("preferences-" + name) == [1] }
@@ -235,6 +280,7 @@ extension SelfTest {
             report.diagnostics["verifiedWorkspaceReopens", default: 0] += 1
         }
 
+        try revisionChecks()
         try phase("statusMenuEntry")
         try focus()
         try fixtureReturned()
@@ -248,6 +294,7 @@ extension SelfTest {
         try record("settingsClose", next.visible, ["previousExactWindow":1, "nextSwitchVisible":next.visible ? 1 : 0])
         try phase("setupDone")
         try expect("setup"); try ready("setup-ready")
+        try verifySetupSelection()
         try expect("requests"); try fixtureReturned()
         try record("settingsSetup", true, ["doneReturnedExactWindow":1])
         // The switcher and coordinator above share the product identity. Run

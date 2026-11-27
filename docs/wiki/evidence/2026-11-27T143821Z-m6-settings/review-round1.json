@@ -1,0 +1,254 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 10,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "customShortcutGrave": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 0,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "customShortcutSpace": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 0,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "enabledShortcutGrave": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 1,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "enabledShortcutSpace": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 1,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionFocusChange": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionOutsideClick": {
+      "numbers": {
+        "fixtureReceivedClick": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionSession": {
+      "numbers": {
+        "configuredDelayMs": 140,
+        "exactFocus": 1,
+        "revealMs": 2.773583
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 10.354375
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "mirroredPanels": {
+      "numbers": {
+        "displayCount": 2,
+        "picturesAcrossPanels": 6,
+        "picturesRequested": 3,
+        "sharedKeyboardAndHover": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "ownPreferenceWindow": {
+      "numbers": {
+        "exactSettingsFocus": 1,
+        "originSettings": 1,
+        "ownPicture": 1,
+        "panelAbsent": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "ownSetupWindow": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "ownWindowBusyMain": {
+      "numbers": {
+        "listingMs": 25.7525
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "panelPlacement": {
+      "numbers": {
+        "activeCount": 2,
+        "cursorCount": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "permissionsTab": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsClose": {
+      "numbers": {
+        "nextSwitchVisible": 1,
+        "previousExactWindow": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsCloseShortcut": {
+      "numbers": {
+        "closedSettings": 1,
+        "closedSetup": 1,
+        "otherCapturePreserved": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsConfirmation": {
+      "numbers": {
+        "capturedSettingsOnly": 1,
+        "closedPendingCapture": 1,
+        "failedCapture": 1,
+        "lateResultIgnored": 1,
+        "observedRevocation": 1,
+        "successfulRetry": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsExclusions": {
+      "numbers": {
+        "focusUnchanged": 1,
+        "restoredTargets": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsLive": {
+      "numbers": {
+        "displays": 2,
+        "heightPt": 96,
+        "picturesRequested": 0,
+        "requestedDelayMs": 140,
+        "revealMs": 173.325042,
+        "windowCount": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsMenu": {
+      "numbers": {
+        "settingsItemAXPress": 1,
+        "settingsKey": 1,
+        "statusItemAXPress": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsReopen": {
+      "numbers": {
+        "hiddenStatusItem": 1,
+        "settingsKeyWindow": 1,
+        "workspaceOpenedWorker": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsSetup": {
+      "numbers": {
+        "doneReturnedExactWindow": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "diagnostics": {
+    "fixtureFront": 1,
+    "fixtureWindowFocused": 1,
+    "fixtureWindowKey": 1,
+    "iconVisible": 0,
+    "idleGateWaitMs": 79096.048666,
+    "mirrorHoverKeptKeyboardSelection": 0,
+    "mirrorPointOnPanel": 1,
+    "mirrorPointerReachedTile": 1,
+    "originalFocusAtExit": 1,
+    "originalPointerRestored": 1,
+    "settingsKey": 1,
+    "settingsPressResult": 0,
+    "settingsVisible": 1,
+    "statusPressResult": -25204,
+    "verifiedWorkspaceReopens": 4,
+    "workerActive": 1,
+    "workerFront": 0,
+    "workerStatusItems": 1,
+    "workspaceOpenedCoordinator": 0,
+    "workspaceOpenedWorker": 1
+  },
+  "hiddenRenderRun": "69D86D65-6104-4EC2-84AD-BC8F5F30D509",
+  "hiddenRenderSHA256": {
+    "appearance-dark.png": "7fd4067e414423710e155656f3f46c304553a884e6a6e8c3c2db89c785af28f3",
+    "appearance-light.png": "812f509a45f31ac231ae12762c4d7e8d652f69fbe5eee81a7ac5309f709de0eb",
+    "apps-dark.png": "8be0cddc2c299e83931a02dd7ebe1329184ed50ce813979077ff5ce489bab3d0",
+    "apps-light.png": "649bed89d5293610f58249d80c9f9732109a399842b4ab75081644ad9bf659ef",
+    "general-dark.png": "87149d19e3c00990138dd55c05289f152858146f1096a6b4b2cc66d7c2132bd8",
+    "general-light.png": "a1b3454a61cf46a17f58696dbbca0f6dcd531226839387b53a3d6cde01a6445a",
+    "permissions-dark.png": "31dcac7b21aab72b989ef6d649bc875182cb3024bac6e4451105d7affced4261",
+    "permissions-light.png": "62c5cacfbad4d33c17bc892492a7fb87f0708e323493d4aa67363c4b10761527",
+    "recording-dark.png": "ada5d36c2b59442c2a67564f19b95aed7ec35a7b519bcfe0404191e47f4a1ad0",
+    "recording-light.png": "4d5f92a92560bb3fade2d921fc9619e1b0b36d7b5cd2c065e5e887ac21a94b15",
+    "rejected-dark.png": "536ab581fc73fa17bb6425bf087eac6bc7dc3141ce798b3bb8b95b9cb39dbadc",
+    "rejected-light.png": "e0da14ce6009acdf9fee33e21a4294d7a589163cd391e01efde6bbda74e7245f",
+    "setup-dark.png": "027e2750afc43a7c05e93dca3fb49d307f49d86b96ea9a67f728fa8b6301f295",
+    "setup-light.png": "e1e8e9e6133d28d2f7f327018abde43a845eca09c0aa2ef777516645b2a6f9c6"
+  },
+  "run": "C466165A-7A80-44AE-869A-ED5624B0D9DA",
+  "termination": "completed"
+}

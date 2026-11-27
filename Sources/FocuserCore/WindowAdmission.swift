@@ -16,6 +16,7 @@ public struct WindowFacts: Sendable {
     public var alpha: Double?
     public var ownerBundle: OwnerBundle = .unobserved
     public var accessibilityGranted: Bool?
+    public var ownPreferenceWindow: UInt32?
     public var exactAXMatches: Int?
     public var desktop: DesktopAdmission?
     public var role: String?
@@ -27,8 +28,8 @@ public struct WindowFacts: Sendable {
 
     public func admission(ownPID: Int32, excludedBundleIDs: Set<String>) -> WindowAdmission {
         guard let ownerPID, ownerPID > 0 else { return .excluded(.unknown(.ownerPID)) }
-        if ownerPID == ownPID { return .excluded(.ownProcess) }
         guard let windowNumber, windowNumber > 0 else { return .excluded(.unknown(.windowNumber)) }
+        if ownerPID == ownPID && ownPreferenceWindow != windowNumber { return .excluded(.ownProcess) }
         guard let layer else { return .excluded(.unknown(.layer)) }
         if layer != 0 { return .excluded(.otherLayer) }
         guard let ownerRunning else { return .excluded(.unknown(.ownerRunning)) }
@@ -51,9 +52,11 @@ public struct WindowFacts: Sendable {
         }
         guard let accessibilityGranted else { return .excluded(.unknown(.accessibilityGranted)) }
         if !accessibilityGranted { return .excluded(.accessibilityDenied) }
-        guard let exactAXMatches, exactAXMatches >= 0 else { return .excluded(.unknown(.exactAXMatches)) }
-        if exactAXMatches == 0 { return .excluded(.noExactWindow) }
-        if exactAXMatches > 1 { return .excluded(.ambiguousWindow) }
+        if ownerPID != ownPID {
+            guard let exactAXMatches, exactAXMatches >= 0 else { return .excluded(.unknown(.exactAXMatches)) }
+            if exactAXMatches == 0 { return .excluded(.noExactWindow) }
+            if exactAXMatches > 1 { return .excluded(.ambiguousWindow) }
+        }
         guard let desktop else { return .excluded(.unknown(.desktop)) }
         if desktop != .included { return .excluded(.desktop(desktop)) }
         guard let role else { return .excluded(.unknown(.role)) }

@@ -1,13 +1,18 @@
 import Foundation
 import CoreFoundation
 
-public enum Shortcut: String, Sendable { case commandTab, optionTab }
-public enum DisplayScope: String, Sendable { case allDisplays, thisDisplay }
+public enum PanelPlacement: String, CaseIterable, Sendable { case active, cursor, allDisplays }
+public enum DisplayScope: String, Sendable {
+    case allDisplays, thisDisplay
+    public func includes(_ display: UInt32, active: UInt32?) -> Bool {
+        self == .allDisplays || display == active
+    }
+}
 public enum PanelMaterial: String, Sendable { case glass, blurred }
 
 public struct Settings: Equatable, Sendable {
     public enum Key: String, CaseIterable, Sendable {
-        case shortcut, displayScope, showPictures, pictureHeight, panelMaterial, panelDelayMilliseconds, hideMenuBarIcon, excludedBundleIDs
+        case shortcut, displayScope, panelPlacement, showPictures, pictureHeight, panelMaterial, panelDelayMilliseconds, hideMenuBarIcon, excludedBundleIDs
     }
     public static let pictureHeights = 64...256
     public static let panelDelays = 0...250
@@ -16,6 +21,7 @@ public struct Settings: Equatable, Sendable {
 
     public var shortcut = Shortcut.commandTab
     public var displayScope = DisplayScope.allDisplays
+    public var panelPlacement = PanelPlacement.active
     public var showPictures = true
     public var pictureHeight = defaultPictureHeight {
         didSet { pictureHeight = Self.pictureHeights.clamp(pictureHeight) }
@@ -40,7 +46,15 @@ public struct Settings: Equatable, Sendable {
             guard let n = value(key) as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(), n.doubleValue.isFinite else { return fallback }
             return Int(min(Double(range.upperBound), max(Double(range.lowerBound), n.doubleValue)))
         }
-        shortcut = (value(.shortcut) as? String).flatMap(Shortcut.init(rawValue:)) ?? shortcut
+        let stored = value(.shortcut)
+        if let legacy = stored as? String, ["commandTab", "optionTab"].contains(legacy) {
+            shortcut = legacy == "commandTab" ? .commandTab : .optionTab
+            if defaults.volatileDomain(forName: UserDefaults.argumentDomain)[Key.shortcut.rawValue] == nil &&
+                !defaults.objectIsForced(forKey: Key.shortcut.rawValue) {
+                defaults.set(shortcut.stored, forKey: Key.shortcut.rawValue)
+            }
+        } else { shortcut = Shortcut(stored: stored) ?? shortcut }
+        panelPlacement = (value(.panelPlacement) as? String).flatMap(PanelPlacement.init(rawValue:)) ?? panelPlacement
         displayScope = (value(.displayScope) as? String).flatMap(DisplayScope.init(rawValue:)) ?? displayScope
         showPictures = boolean(.showPictures) ?? showPictures
         pictureHeight = integer(.pictureHeight, in: Self.pictureHeights, fallback: pictureHeight)
@@ -51,7 +65,8 @@ public struct Settings: Equatable, Sendable {
     }
 
     public func save(to defaults: UserDefaults) {
-        defaults.set(shortcut.rawValue, forKey: Key.shortcut.rawValue)
+        defaults.set(shortcut.stored, forKey: Key.shortcut.rawValue)
+        defaults.set(panelPlacement.rawValue, forKey: Key.panelPlacement.rawValue)
         defaults.set(displayScope.rawValue, forKey: Key.displayScope.rawValue)
         defaults.set(showPictures, forKey: Key.showPictures.rawValue)
         defaults.set(pictureHeight, forKey: Key.pictureHeight.rawValue)

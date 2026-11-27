@@ -98,6 +98,7 @@ final class BlockedMainControl: @unchecked Sendable {
     private var tap: InputTap?
     private var blocked = false
     func use(_ tap: InputTap?) { lock.withLock { self.tap = tap } }
+    var isBlocked: Bool { lock.withLock { blocked } }
     func mark(_ blocked: Bool) { lock.withLock { self.blocked = blocked } }
     func setEnabled(_ enabled: Bool) -> [Double] {
         lock.withLock { [tap?.measureWithTap(enabled: enabled) == true ? 1 : 0, blocked ? 1 : 0] }
@@ -147,16 +148,29 @@ final class BlockedMainControl: @unchecked Sendable {
         guard !pids.isEmpty, pids.allSatisfy({ binaryPath($0).hasSuffix("/FocuserFixture.app/Contents/MacOS/FocuserFixture") }) else { return nil }
         defaults.removePersistentDomain(forName: Self.suite(tag))
         let shortcut: Shortcut = CommandLine.arguments.contains("--shortcut=option") ? .optionTab : .commandTab
-        defaults.set(shortcut.rawValue, forKey: Settings.Key.shortcut.rawValue)
+        defaults.set(shortcut.stored, forKey: Settings.Key.shortcut.rawValue)
     }
     private var renderURL: URL?
     func owns(_ pid: pid_t?) -> Bool { pid.map(pids.contains) == true }
-    func listen(_ app: Switcher) {
-        let blockedMain = self.blockedMain
+    func listen(_ app: Switcher, listingQueue: DispatchQueue) {
+        let blockedMain = self.blockedMain, listingDelay = self.listingDelay
         Thread.detachNewThread {
             while let line = readLine() {
                 let result: [Double]
-                if line == "control-tap-on" || line == "control-tap-off" {
+                if line == "listing-drained" {
+                    // The control thread waits; AppKit stays free to process published listings.
+                    listingQueue.sync {}
+                    result = [listingDelay.take() == 0 ? 1 : 0]
+                } else if line == "own-list-while-busy" {
+                    let limit = now() + 500_000_000
+                    while !blockedMain.isBlocked && now() < limit { Thread.sleep(forTimeInterval: 0.001) }
+                    let before = blockedMain.isBlocked, start = now()
+                    let inventory = InventoryReader().read(onlyOwner: getpid())
+                    let key = OwnWindows.shared.focusedKey
+                    result = [before && blockedMain.isBlocked ? 1 : 0,
+                              inventory.focused == key && key != nil ? 1 : 0,
+                              Double(inventory.targets.filter { $0.key == key }.count), elapsed(start)]
+                } else if line == "control-tap-on" || line == "control-tap-off" {
                     result = blockedMain.setEnabled(line == "control-tap-on")
                 } else { result = DispatchQueue.main.sync { self.command(line, app) } }
                 print(result.map { String($0) }.joined(separator: " "))
@@ -208,8 +222,8 @@ final class BlockedMainControl: @unchecked Sendable {
             guard let other = app.selection.order.first(where: { $0 != app.selection.selected }),
                   let p = app.panel.testPoint(other) else { return [] }
             return [p.x, p.y, Double(other.id), Double(app.panel.surfaceNumber)]
-        case "live-command": defaults.set(Shortcut.commandTab.rawValue, forKey: Settings.Key.shortcut.rawValue); return [1]
-        case "command-ready": return [installed && app.tap?.trigger == .maskCommand ? 1 : 0]
+        case "live-command": defaults.set(Shortcut.commandTab.stored, forKey: Settings.Key.shortcut.rawValue); return [1]
+        case "command-ready": return [installed && app.tap?.trigger == .commandTab ? 1 : 0]
         case "grants": return [AXIsProcessTrusted() ? 1 : 0, CGPreflightScreenCaptureAccess() ? 1 : 0,
                                 Double(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0]
         case "pause-focus-request": requestGate.arm(); return [1]
@@ -226,6 +240,7 @@ final class BlockedMainControl: @unchecked Sendable {
         case "panel-display": return app.panel.testDisplay
         case "picture-geometry": return app.panel.testGeometry
         case "list-soon": listingDelay.set(40); return [1]
+        case "list-stalled": listingDelay.set(1_250); return [1]
         case "list-late": listingDelay.set(220); return [1]
         case "timeouts": return [Double(timeouts)]
         case "picture-frame": return [current.panelMs]
@@ -259,9 +274,10 @@ final class BlockedMainControl: @unchecked Sendable {
 
 enum TestKey: UInt16, CaseIterable {
     case command = 55, option = 58, shift = 56, tab = 48, escape = 53, left = 123, right = 124,
-         up = 126, down = 125, enter = 36, q = 12
+         up = 126, down = 125, enter = 36, q = 12, control = 59, space = 49, grave = 50, f13 = 105
     var flag: CGEventFlags {
         switch self {
+        case .control: .maskControl
         case .command: .maskCommand
         case .option: .maskAlternate
         case .shift: .maskShift
@@ -341,6 +357,21 @@ final class InputGuard: @unchecked Sendable {
     private var repairs = Set<TestKey>()
     private var intentionalShutdown = false
     private var fixturePIDs = Set<pid_t>()
+    private var preferenceWindow: WindowKey?
+    func enrollPreferences(_ child: TestChild, id: CGWindowID) throws {
+        let key = WindowKey(pid: child.pid, id: id)
+        guard binaryPath(child.pid) == binaryPath(getpid()), frontPID() == child.pid, focusedKey(child.pid) == key else {
+            throw TestIssue.noFixtureFocus
+        }
+        try lock.withLock {
+            guard children.contains(where: { $0 === child }), child.process.isRunning else { throw TestIssue.childUnavailable }
+            preferenceWindow = key
+        }
+    }
+    func foregroundIsFixture() -> Bool {
+        guard let pid = frontPID(), let key = focusedKey(pid), frontPID() == pid else { return false }
+        return lock.withLock { fixturePIDs.contains(pid) || preferenceWindow == key }
+    }
     private var custodian: TestChild?
     private var observer: CFMachPort?
     var interrupted: Bool { lock.withLock { stopped } }
@@ -461,7 +492,7 @@ final class InputGuard: @unchecked Sendable {
     func simulateCustodianCrash() { custodian?.stop() }
     @discardableResult func key(_ key: TestKey, down: Bool, sessionConfirmed: Bool = false) throws -> UInt64 {
         try check()
-        guard let pid = frontPID(), lock.withLock({ fixturePIDs.contains(pid) }), focusedKey(pid) != nil, !IsSecureEventInputEnabled()
+        guard foregroundIsFixture(), !IsSecureEventInputEnabled()
             else { throw TestIssue.noFixtureFocus }
         guard key != .q || sessionConfirmed else { throw TestIssue.sessionUnavailable }
         let modifier = !key.flag.isEmpty
@@ -483,7 +514,7 @@ final class InputGuard: @unchecked Sendable {
     }
     func pointer(_ point: CGPoint, click: Bool, panel: CGWindowID? = nil) throws {
         try check()
-        guard let pid = frontPID(), lock.withLock({ fixturePIDs.contains(pid) }), focusedKey(pid) != nil, !IsSecureEventInputEnabled()
+        guard foregroundIsFixture(), !IsSecureEventInputEnabled()
             else { throw TestIssue.noFixtureFocus }
         if click {
             guard let panel, topSurface(at: point) == panel else { throw TestIssue.panelUnavailable }

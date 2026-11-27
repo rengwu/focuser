@@ -3,15 +3,16 @@ import FocuserCore
 import ServiceManagement
 
 @MainActor final class SettingsWindow: NSObject, NSToolbarDelegate, NSWindowDelegate {
-    enum Tab: String, CaseIterable { case general = "General", appearance = "Appearance", apps = "Apps" }
+    enum Tab: String, CaseIterable { case general = "General", appearance = "Appearance", apps = "Apps", permissions = "Permissions" }
     let window: PreferencesNativeWindow
     let steps: PermissionSteps
     let apps: ExcludedApps
     private let toolbar = NSToolbar(identifier: "FocuserSettings")
     private(set) var tab = Tab.general
     private var pages: [Tab: [NSView]] = [:]
-    let shortcut = NSSegmentedControl(labels: ["⌘Tab","⌥Tab"], trackingMode: .selectOne, target: nil, action: nil)
-    let scope = NSSegmentedControl(labels: ["This display","All displays"], trackingMode: .selectOne, target: nil, action: nil)
+    let shortcut = ShortcutRecorder()
+    let scope = NSSegmentedControl(labels: ["Active display only","All displays"], trackingMode: .selectOne, target: nil, action: nil)
+    let placement = NSPopUpButton()
     let material = NSSegmentedControl(labels: ["Glass","Blurred"], trackingMode: .selectOne, target: nil, action: nil)
     let pictures = NSSwitch(), login = NSSwitch(), menuIcon = NSSwitch()
     let size = NSSlider(), delay = NSSlider()
@@ -28,14 +29,20 @@ import ServiceManagement
         window.delegate = self; window.toolbarStyle = .preference
         toolbar.delegate = self; toolbar.displayMode = .iconAndLabel
         toolbar.allowsUserCustomization = false; window.toolbar = toolbar; window.titleVisibility = .hidden
-        let shortcutRow = row("Switch windows with", shortcut)
-        shortcutRow.describe("⌘Tab replaces the macOS app switcher while Focuser runs.")
+        let shortcutRow = PreferencesRow("Switch windows with", control: shortcut)
+        shortcut.detailChanged = { [weak self, weak shortcutRow] in
+            guard let self else { return }
+            shortcutRow?.describe(shortcut.detail)
+            window.fitPage()
+        }
+        shortcut.saved = { [weak self] value in self?.steps.defaults.set(value.stored, forKey: Settings.Key.shortcut.rawValue) }
+        placement.addItems(withTitles: ["Active display", "Display with the cursor", "All displays"])
         loginRow = row("Launch at login", login)
         let screenRow = PreferencesRow("Screen Recording", control: capture)
         screenRow.describe("Needed for window pictures.")
-        pages[.general] = [PreferencesCard([shortcutRow, row("Show windows from",scope)]),
-                           PreferencesCard([loginRow, row("Show menu bar icon",menuIcon)]),
-                           PreferencesCard([PreferencesRow("Accessibility", control: access), screenRow])]
+        pages[.general] = [PreferencesCard([shortcutRow, row("Show windows from",scope), row("Show switcher panel on",placement)]),
+                           PreferencesCard([loginRow, row("Show menu bar icon",menuIcon)])]
+        pages[.permissions] = [PreferencesCard([PreferencesRow("Accessibility", control: access), screenRow])]
         pages[.appearance] = [PreferencesCard([row("Show window pictures",pictures),
                                                 sliderRow("Picture size",size,Settings.pictureHeights,sizeValue)]),
                               PreferencesCard([row("Panel",material),
@@ -60,19 +67,21 @@ import ServiceManagement
     func toolbarSelectableItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { toolbarAllowedItemIdentifiers(toolbar) }
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier, willBeInsertedIntoToolbar: Bool) -> NSToolbarItem? {
         guard let tab = Tab(rawValue: id.rawValue) else { return nil }
-        let icon = switch tab { case .general: "gearshape"; case .appearance: "rectangle.lefthalf.filled"; case .apps: "square.grid.2x2" }
+        let icon = switch tab { case .general: "gearshape"; case .appearance: "rectangle.lefthalf.filled"; case .apps: "square.grid.2x2"; case .permissions: "lock.shield" }
         let item = NSToolbarItem(itemIdentifier: id)
         item.label = tab.rawValue; item.image = NSImage(systemSymbolName: icon, accessibilityDescription: tab.rawValue)
         item.target = self; item.action = #selector(clickTab(_:)); return item
     }
     @objc private func clickTab(_ sender: NSToolbarItem) { if let selected = Tab(rawValue: sender.itemIdentifier.rawValue) { select(selected) } }
     func select(_ selected: Tab) {
+        shortcut.endRecording()
         tab = selected; toolbar.selectedItemIdentifier = .init(tab.rawValue)
         refresh(); window.showPage(pages[selected] ?? [])
     }
     func refresh() {
         let values = Settings(defaults: steps.defaults)
-        shortcut.selectedSegment = values.shortcut == .commandTab ? 0 : 1
+        shortcut.value = values.shortcut
+        placement.selectItem(at: PanelPlacement.allCases.firstIndex(of: values.panelPlacement)!)
         scope.selectedSegment = values.displayScope == .thisDisplay ? 0 : 1
         material.selectedSegment = values.panelMaterial == .glass ? 0 : 1
         menuIcon.state = values.hideMenuBarIcon ? .off : .on
@@ -87,13 +96,14 @@ import ServiceManagement
         window.fitPage()
     }
     func windowDidBecomeKey(_ notification: Notification) { steps.becameKey(window) }
-    func windowWillClose(_ notification: Notification) { steps.closed(window) }
+    func windowDidResignKey(_ notification: Notification) { shortcut.endRecording() }
+    func windowWillClose(_ notification: Notification) { shortcut.endRecording(); steps.closed(window) }
     @objc private func allowAccessibility() { steps.request(.accessibility, in: window) }
     @objc func allowRecording() { steps.request(.screenRecording, in: window) }
     @objc private func change(_ sender: NSControl) {
         let defaults = steps.defaults
         switch sender {
-        case shortcut: defaults.set((shortcut.selectedSegment == 0 ? Shortcut.commandTab : .optionTab).rawValue, forKey: Settings.Key.shortcut.rawValue)
+        case placement: defaults.set(PanelPlacement.allCases[placement.indexOfSelectedItem].rawValue, forKey: Settings.Key.panelPlacement.rawValue)
         case scope: defaults.set((scope.selectedSegment == 0 ? DisplayScope.thisDisplay : .allDisplays).rawValue, forKey: Settings.Key.displayScope.rawValue)
         case material: defaults.set((material.selectedSegment == 0 ? PanelMaterial.glass : .blurred).rawValue, forKey: Settings.Key.panelMaterial.rawValue)
         case pictures: defaults.set(pictures.state == .on, forKey: Settings.Key.showPictures.rawValue)

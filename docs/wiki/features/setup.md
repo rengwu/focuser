@@ -9,9 +9,9 @@ updated: 2026-11-27
 
 After Screen Recording is granted, Focuser takes a small picture of the visible setup window to trigger the macOS capture confirmation. The picture stays in memory. The row shows **Confirm in the dialog** while the picture is pending and **Allowed** once it succeeds. Returning to the window rechecks the grants.
 
-In Settings, **Allow…**, **Confirm…** and **Try Again** act on the Settings window itself. Closing the window being captured cancels the attempt and discards a late result. Closing the other window lets the attempt continue.
+In the **Permissions** tab of Settings, **Allow…**, **Confirm…** and **Try Again** act on the Settings window itself. Closing the window being captured cancels the attempt and discards a late result. Closing the other window lets the attempt continue.
 
-Done, the close button and ⌘W finish the first-run introduction. When the last Focuser preferences window closes, the previous app regains focus. The switcher uses the permissions already granted. Settings keeps both permission actions available. [Settings](settings.md)
+Done, the close button and ⌘W finish the first-run introduction. When the last Focuser preferences window closes, the previous app regains focus. The switcher uses the permissions already granted. The Permissions tab keeps both actions available. Visible setup and Settings windows can be chosen in the switcher. [Settings](settings.md)
 
 ## Verify
 

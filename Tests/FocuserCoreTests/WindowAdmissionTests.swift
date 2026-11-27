@@ -95,3 +95,19 @@ private let knownExclusions: [WindowExclusion] = [
     #expect(decision { $0.ownerBundle = .unbundled } == .included)
     #expect(decision { $0.ownerBundle = .unbundled; $0.minimized = true } == .excluded(.minimized))
 }
+
+@Test func ownOrdinaryWindowRequiresExactRegisteredNumberAndNormalLayer() {
+    var facts = validFacts()
+    facts.ownerPID = 1
+    facts.exactAXMatches = nil
+    facts.ownPreferenceWindow = 18
+    #expect(facts.admission(ownPID: 1, excludedBundleIDs: []) == .excluded(.ownProcess))
+    facts.ownPreferenceWindow = 17
+    #expect(facts.admission(ownPID: 1, excludedBundleIDs: []) == .included)
+    facts.layer = 9
+    #expect(facts.admission(ownPID: 1, excludedBundleIDs: []) == .excluded(.otherLayer))
+    facts.layer = 0; facts.minimized = true
+    #expect(facts.admission(ownPID: 1, excludedBundleIDs: []) == .excluded(.minimized))
+    facts.ownerPID = 2
+    #expect(facts.admission(ownPID: 1, excludedBundleIDs: []) == .excluded(.unknown(.exactAXMatches)))
+}

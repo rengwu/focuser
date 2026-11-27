@@ -2,7 +2,12 @@ import AppKit
 import FocuserCore
 
 @MainActor final class Switcher: NSObject, NSApplicationDelegate {
-    let panel = SwitchPanel()
+    private(set) var panel = SwitchPanel()
+    private var panelsByDisplay: [CGDirectDisplayID: SwitchPanel] = [:]
+    private(set) var sessionPanels: [SwitchPanel] = []
+    private var screens: [NSScreen] = []
+    private var cursorDisplay: CGDirectDisplayID?
+    private var clickMonitors: [Any] = []
     let pictures = WindowPictures()
     private let reader = InventoryReader()
     private let queue = DispatchQueue(label: "Focuser.windows", qos: .userInteractive)
@@ -54,6 +59,7 @@ import FocuserCore
         #else
         preferences = Preferences(defaults: defaults, services: SystemPreferenceServices())
         #endif
+        preferences?.recordingChanged = { [weak self] editing in self?.tap?.setRecording(editing) }
         tracker.onOwnerChange = { [weak self] owner in
             guard let self, let origin, owner != origin.owner else { return }
             interrupt()
@@ -68,18 +74,13 @@ import FocuserCore
             guard let self else { return false }
             return session == id && panel.isVisible && tap?.isActive(id) == true
         }
-        pictures.changed = { [weak panel] key, image in panel?.setPicture(key, image) }
-        panel.onScroll = { [weak self] in self?.prioritizePictures() }
+        pictures.changed = { [weak self] key, image in
+            self?.sessionPanels.forEach { $0.setPicture(key, image) }
+        }
+        bind(panel)
         #if FOCUSER_TESTING
         pictures.trace = worker?.pictures
         #endif
-        panel.onPointer = { [weak self] key, clicked in
-            guard let self, let id = session, tap?.isActive(id) == true else { return }
-            selection.hover(key)
-            panel.select(key)
-            prioritizePictures()
-            if clicked { tap?.end(id); release(id, at: now()) }
-        }
         for key in Settings.Key.allCases {
             defaults.addObserver(self, forKeyPath: key.rawValue, options: [], context: nil)
         }
@@ -87,6 +88,7 @@ import FocuserCore
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.queue.async { [reader = self.reader] in reader.screensChanged() }
+                self.refreshDisplays()
             }
         })
         let space = NSWorkspace.shared.notificationCenter
@@ -114,11 +116,64 @@ import FocuserCore
         })
         configure()
         #if FOCUSER_TESTING
-        worker?.listen(self)
+        worker?.listen(self, listingQueue: queue)
         if let idleRun { measureIdle(idleRun) }
         if worker != nil || idleRun != nil { return }
         #endif
         preferences?.firstLaunch()
+    }
+
+    private func bind(_ surface: SwitchPanel) {
+        surface.onScroll = { [weak self] in self?.prioritizePictures() }
+        surface.onPointer = { [weak self] key, clicked in
+            guard let self, let id = session, tap?.isActive(id) == true else { return }
+            selection.hover(key)
+            sessionPanels.forEach { $0.select(key) }
+            prioritizePictures()
+            if clicked { tap?.end(id); release(id, at: now()) }
+        }
+    }
+
+    private func setDisplays(focused: CGDirectDisplayID?) {
+        let connected = NSScreen.screens
+        let ids = settings.panelPlacement.panels(available: connected.compactMap(\.displayNumber), focused: focused, cursor: cursorDisplay)
+        screens = ids.compactMap { id in connected.first { $0.displayNumber == id } }
+        screen = screens.first
+        sessionPanels = ids.map { id in
+            if let existing = panelsByDisplay[id] { return existing }
+            let surface: SwitchPanel
+            if panelsByDisplay.isEmpty { surface = panel } else { surface = SwitchPanel(); bind(surface) }
+            panelsByDisplay[id] = surface
+            return surface
+        }
+        if let reference = sessionPanels.first { panel = reference }
+    }
+
+    private func refreshDisplays() {
+        let connected = Set(NSScreen.screens.compactMap(\.displayNumber))
+        for (id, surface) in panelsByDisplay where !connected.contains(id) {
+            surface.close()
+            panelsByDisplay.removeValue(forKey: id)
+        }
+        guard let id = session, listed, tap?.isActive(id) == true else { return }
+        let oldReference = screen?.displayNumber
+        tap?.panelVisible(false, for: id)
+        dismissPanel()
+        setDisplays(focused: origin?.window.flatMap { targets[$0]?.displayID } ?? oldReference)
+        // Refresh membership and filtering with the new display topology on the next invocation.
+        if oldReference != screen?.displayNumber && settings.displayScope == .thisDisplay { interrupt(); return }
+        reveal(id)
+    }
+
+    private func watchOutsideClicks() {
+        let mask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        func check(_ event: NSEvent) {
+            guard let p = event.cgEvent?.location, let primary = NSScreen.screens.first else { return }
+            let point = NSPoint(x: p.x, y: primary.frame.maxY - p.y)
+            if !sessionPanels.contains(where: { $0.contains(point) }) { interrupt() }
+        }
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: check) { clickMonitors.append(global) }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { check($0); return $0 }) { clickMonitors.append(local) }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -144,7 +199,7 @@ import FocuserCore
         #if FOCUSER_TESTING
         if worker?.preferencesOnly == true { return }
         #endif
-        let trigger: CGEventFlags = settings.shortcut == .commandTab ? .maskCommand : .maskAlternate
+        let trigger = settings.shortcut
         let granted = AXIsProcessTrusted()
         if !granted || tap?.trigger != trigger || previousExclusions != settings.excludedBundleIDs {
             interrupt()
@@ -189,6 +244,7 @@ import FocuserCore
         newTap.omitActivityForIdleControl = idleRun != nil && CommandLine.arguments.contains("--idle-control")
         worker?.blockedMain.use(newTap)
         #endif
+        newTap.setRecording(preferences?.settings?.shortcut.recording == true)
         tap = newTap
         tracker.start()
         queue.async { [weak self, reader] in
@@ -253,7 +309,17 @@ import FocuserCore
         firstMove = direction
         session = id
         began = uptime
-        delay = UInt64(settings.panelDelayMilliseconds) * 1_000_000
+        cursorDisplay = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) }?.displayNumber
+        if settings.shortcut.staysOpen {
+            watchOutsideClicks()
+            // An unanswered inventory must not leave a lone shortcut latched indefinitely.
+            DispatchQueue.main.asyncAfter(deadline: .init(uptimeNanoseconds: uptime + 1_000_000_000)) { [weak self] in
+                guard let self, permit === work, session == id, !listed, pendingRelease == nil else { return }
+                acceptListing(work)
+                if session == id && !listed { failedPresentation(id) }
+            }
+        }
+        delay = settings.shortcut.staysOpen ? 0 : UInt64(settings.panelDelayMilliseconds) * 1_000_000
         #if FOCUSER_TESTING
         worker?.current = TestSample()
         worker?.pictures.begin(at: uptime)
@@ -283,14 +349,13 @@ import FocuserCore
     }
 
     private func completeListing(_ inventory: WindowInventory, _ direction: Move, _ id: UInt64) {
-        screen = NSScreen.screens.first { $0.displayNumber == inventory.focusedDisplay }
-            ?? NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.screens.first
+        setDisplays(focused: inventory.focusedDisplay)
         if let key = inventory.focused { recency.focused(key) }
         let order = recency.reconcile(inventory.targets.map(\.key))
         let display = screen?.displayNumber
-        for target in inventory.targets where settings.displayScope == .allDisplays || target.displayID == display {
+        for target in inventory.targets where settings.displayScope.includes(target.displayID, active: display) {
             #if FOCUSER_TESTING
-            if let worker, !worker.owns(target.key.pid) { continue }
+            if let worker, !worker.owns(target.key.pid), !(target.key.pid == getpid() && OwnWindows.shared.state(target.key.id) != nil) { continue }
             #endif
             targets[target.key] = target
         }
@@ -309,17 +374,43 @@ import FocuserCore
             layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: settings.pictureHeight, visibleFrame: screen.visibleFrame)
         }
         selection.move(direction, layout: layout)
-        if panel.isVisible { panel.select(selection.selected); prioritizePictures() }
+        if panel.isVisible { sessionPanels.forEach { $0.select(selection.selected) }; prioritizePictures() }
+    }
+
+    private func failedPresentation(_ id: UInt64) {
+        // If Return or Escape already ended ownership on the tap thread, its queued
+        // gesture still needs to choose or cancel on the main thread.
+        if let tap, tap.trigger.staysOpen, tap.end(id) { cancel() }
+        else { dismissPanel() }
     }
 
     private func reveal(_ id: UInt64) {
         guard session == id, listed, !panel.isVisible, pendingRelease == nil,
-              let screen, let tap, tap.canReveal(id, began: began, delay: delay) else { return }
+              let tap, tap.canReveal(id, began: began, delay: delay) else { return }
+        guard selection.selected != nil, !screens.isEmpty, sessionPanels.count == screens.count else {
+            failedPresentation(id)
+            return
+        }
         let enabled = settings.showPictures && pictures.permitted
         if !enabled { pictures.clear() }
-        guard panel.show(selection.order.compactMap { targets[$0] }, selected: selection.selected,
-                         screen: screen, settings: settings, cached: pictures.image, held: { tap.isActive(id) }),
-              let layout = panel.layout else { return }
+        let ordered = selection.order.compactMap { targets[$0] }
+        var sizes: [WindowKey: CGSize] = [:]
+        for (surface, display) in zip(sessionPanels, screens) {
+            guard surface.show(ordered, selected: selection.selected, screen: display, settings: settings,
+                               cached: pictures.image, held: { tap.isActive(id) }), let layout = surface.layout else {
+                failedPresentation(id)
+                return
+            }
+            if surface === panel && tap.trigger.staysOpen { tap.panelVisible(true, for: id) }
+            if enabled {
+                let scale = display.backingScaleFactor
+                for (key, tile) in zip(selection.order, layout.tiles) {
+                    let pixels = CGSize(width: tile.picture.width * scale, height: tile.picture.height * scale)
+                    let prior = sizes[key] ?? .zero
+                    sizes[key] = CGSize(width: max(prior.width, pixels.width), height: max(prior.height, pixels.height))
+                }
+            }
+        }
         #if FOCUSER_TESTING
         worker?.current.panelMs = elapsed(began)
         worker?.current.peak = footprint() ?? 0
@@ -327,13 +418,16 @@ import FocuserCore
                                 hits: selection.order.filter { pictures.image($0) != nil })
         #endif
         guard enabled else { return }
-        let scale = screen.backingScaleFactor
-        let sizes = layout.tiles.map { CGSize(width: $0.picture.width * scale, height: $0.picture.height * scale) }
-        pictures.start(id, sizes: Dictionary(uniqueKeysWithValues: zip(selection.order, sizes)), visible: panel.visibleByPriority)
+        pictures.start(id, sizes: sizes, visible: visibleByPriority)
     }
 
+    private var visibleByPriority: [WindowKey] {
+        guard sessionPanels.count > 1 else { return panel.visibleByPriority }
+        var seen = Set<WindowKey>()
+        return sessionPanels.flatMap(\.visibleByPriority).filter { seen.insert($0).inserted }
+    }
     private func prioritizePictures() {
-        if session != nil, panel.isVisible { pictures.prioritize(panel.visibleByPriority) }
+        if session != nil, panel.isVisible { pictures.prioritize(visibleByPriority) }
     }
 
     private func release(_ id: UInt64, at uptime: UInt64) {
@@ -356,10 +450,12 @@ import FocuserCore
         #if FOCUSER_TESTING
         worker?.pictures.dismiss()
         #endif
-        panel.close()
+        sessionPanels.forEach { $0.close() }
     }
     private func clearSession() {
         dismissPanel()
+        clickMonitors.forEach(NSEvent.removeMonitor); clickMonitors.removeAll()
+        sessionPanels.removeAll(); screens.removeAll(); screen = nil
         session = nil; pendingRelease = nil; listed = false; listedAt = nil; origin = nil
         targets.removeAll(keepingCapacity: true)
         selection = Selection(order: [], current: nil, direction: .next)

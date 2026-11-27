@@ -96,11 +96,12 @@ import FocuserCore
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let tracking { removeTrackingArea(tracking) }
-        tracking = NSTrackingArea(rect: .zero, options: [.activeAlways,.inVisibleRect,.mouseMoved], owner: self)
+        tracking = NSTrackingArea(rect: .zero, options: [.activeAlways,.inVisibleRect,.mouseMoved,.mouseEnteredAndExited], owner: self)
         addTrackingArea(tracking!)
     }
     override func hitTest(_ point: NSPoint) -> NSView? { super.hitTest(point) == nil ? nil : self }
     override func mouseMoved(with event: NSEvent) { pointer?(key,false) }
+    override func mouseEntered(with event: NSEvent) { pointer?(key,false) }
     override func mouseDown(with event: NSEvent) { pointer?(key,true) }
 }
 
@@ -122,6 +123,7 @@ import FocuserCore
     #endif
     private var viewportConstraints: [NSLayoutConstraint] = []
     private(set) var layout: PanelLayout?
+    func contains(_ screenPoint: NSPoint) -> Bool { window.isVisible && window.frame.contains(screenPoint) }
     var isVisible: Bool { window.isVisible }
     var onScroll: (() -> Void)?
     private var order: [WindowKey] = []
@@ -252,14 +254,19 @@ import FocuserCore
         select(selected)
         guard held() else { close(); return false }
         window.orderFrontRegardless(); window.displayIfNeeded()
-        return true
+        return window.isVisible
     }
     func select(_ key: WindowKey?) {
         if let old = selected { tiles[old]?.highlight(false) }
         selected = key
         if let key, let tile = tiles[key] { tile.highlight(true); document.scrollToVisible(tile.frame) }
     }
-    func close() { if window.isVisible { window.orderOut(nil) }; layout = nil; order.removeAll() }
+    func close() {
+        if window.isVisible { window.orderOut(nil) }
+        // Hidden mirrors must release their previews when the shared cache is pruned.
+        for key in order { tiles[key]?.setPicture(nil) }
+        layout = nil; order.removeAll()
+    }
     #if FOCUSER_TESTING
     /// Move only the test panel, keeping its size and its display. Production
     /// layout always uses the centred frame supplied by PanelLayout.
@@ -277,6 +284,8 @@ import FocuserCore
         let maxPixels = images.flatMap(\.representations).map { max($0.pixelsWide, $0.pixelsHigh) }.max() ?? 0
         return [Double(images.count), Double(Set(images.map(ObjectIdentifier.init)).count), Double(maxPixels)]
     }
+    var pictureCount: Int { tiles.values.filter { $0.placeholder.isHidden }.count }
+    var selectedWindow: WindowKey? { selected }
     var testDisplay: [Double] {
         guard isVisible, let screen = window.screen, let index = NSScreen.screens.firstIndex(of: screen) else { return [] }
         return [Double(index), window.backingScaleFactor, window.frame.width, window.frame.height]

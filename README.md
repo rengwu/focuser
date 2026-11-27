@@ -11,9 +11,10 @@ There is no release yet. [Build Focuser from source](#build).
 ## Features
 
 - Tap ⌘Tab to switch back to the previous window. Hold ⌘ and use Tab, ⇧Tab or the arrow keys to choose another. Click a tile to focus it, or press Escape to cancel.
-- See windows on the current desktop of each display. Limit the list to the focused display or leave out individual apps.
+- See windows on the current desktop of each display. Limit the list to the active display or leave out individual apps. Focuser’s Settings and setup windows appear alongside other ordinary windows.
 - See a picture of each window, refreshed while the panel is open. Turn pictures off to use app icons and titles.
-- Change the shortcut to ⌥Tab, choose Glass or Blurred, and adjust picture size and panel delay in Settings.
+- Record a shortcut with ⌘, ⌥ or ⌃, or use a lone F1–F20 key to open the panel until you choose. Put the panel on the active display, the cursor’s display or every display.
+- Choose Glass or Blurred, and adjust picture size and panel delay in Settings.
 - Launch at login or hide the menu bar icon. Reopen the app to get back to Settings. Window pictures stay in memory. Focuser runs locally without telemetry.
 
 ## Install
@@ -21,7 +22,7 @@ There is no release yet. [Build Focuser from source](#build).
 1. Build Focuser with the commands below. It requires macOS 27 or later on Apple Silicon.
 2. Move `build/Focuser.app` to **Applications** and open it.
 3. In setup, allow **Accessibility** to switch to the exact window you choose. Allow **Screen Recording** for pictures. Answer the capture confirmation while Focuser is running. With Screen Recording off, the switcher shows icons.
-4. Choose **Done**. While Focuser runs, its default ⌘Tab shortcut takes over the macOS app switcher. Open **Settings…** from the menu bar to change it.
+4. Choose **Done**. While Focuser runs, its default ⌘Tab shortcut takes over the macOS app switcher. Open **Settings…** from the menu bar to change it. The **Permissions** tab lets you revisit either grant.
 
 ## Update
 
