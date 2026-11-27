@@ -44,23 +44,30 @@ extension SelfTest {
         try untested("indicator", "requiresMenuBarImages")
     }
 
-    func pictureBatch(_ count: Int, warm: Bool) throws {
+    func pictureBatch(_ count: Int, warm: Bool, displayCount: Int = 1, prefix: String = "pictures", refresh: Bool = false, profile: String? = nil) throws {
         if !warm { _ = try worker.ask("clear-pictures") }
         let s = try hold()
         let start = now()
         var m = try pictureMetrics()
         while elapsed(start) < 3500 {
-            if m["discoveryMs"]! >= 0 && m["inFlight"] == 0 && m["allAvailableMs"]! >= 0 { break }
+            let finished = refresh ? m["allFreshMs"]! >= 0 : m["allAvailableMs"]! >= 0
+            if m["discoveryMs"]! >= 0 && m["inFlight"] == 0 && finished { break }
             try pause(0.015); m = try pictureMetrics()
         }
         m["fixtureWindows"] = Double(s.windowCount)
         m["visibleWindows"] = try worker.ask("picture-geometry")[0]
         m["frameAfterDelayMs"] = try worker.ask("picture-frame")[0] - 80
+        let tileCounts = try worker.ask("measure-picture-tiles")
+        m["visiblePanels"] = Double(tileCounts.count)
+        m["fewestPicturesOnAPanel"] = tileCounts.min() ?? 0
+        if let profile { try profilePictures(profile) }
+        if refresh && count == 30 && displayCount > 1 { try profilePictures("mirrored30Visible") }
         try dismiss(s)
-        let pass = s.windowCount == count && m["discoveries"] == 1 && m["maxInFlight"]! <= 2 &&
+        let pass = tileCounts.count == displayCount && s.windowCount == count && m["discoveries"] == 1 && m["maxInFlight"]! <= 2 &&
             m["maxCacheBytes"]! <= Double(PictureCache<Int, Int>.byteLimit) && m["allAvailableMs"]! >= 0 &&
             (warm ? (m["cacheHitsAtReveal"]! > 0 && m["requestsWithinTwoSeconds"] == 0) : (m["published"] == Double(count) && m["selectedRequestedFirst"] == 1))
-        try record("pictures\(count)\(warm ? "Warm" : "Cold")", pass, m)
+        let temperatures = refresh ? "Refreshed" : (warm ? "Warm" : "Cold")
+        try record("\(prefix)\(count)\(temperatures)", pass && (!refresh || m["allFreshMs"]! >= 0), m)
     }
     /// A second signed fixture takes focus while pictures are being requested.
     /// Its window stands in for the system confirmation without changing a grant.
@@ -162,12 +169,19 @@ extension SelfTest {
         try profilePictures("afterLiveRenders")
         if !memoryFirst { try pictureMemory(heavyFirst: true) }
     }
-    func pictureMemory(heavyFirst: Bool) throws {
+    func pictureMemory(heavyFirst: Bool, mirrored: Bool = false) throws {
         try fixtureCount(10)
         let initial = try worker.ask("footprint")[0]
         var shown = 0, peak = 0.0
-        for _ in 0..<100 {
+        var warmFrame = 0.0, warmMain = 0.0
+        let displays = mirrored ? NSScreen.screens.count : 1
+        for ordinal in 1...100 {
             let session = try hold()
+            guard try worker.ask("measure-placement").count == displays else { throw TestIssue.panelUnavailable }
+            if ordinal == 100 {
+                warmFrame = try worker.ask("picture-frame")[0] - 80
+                warmMain = try worker.ask("measure-main-ms")[0]
+            }
             try wait { try pictureMetrics()["allAvailableMs"]! >= 0 }
             let m = try pictureMetrics()
             if m["cacheHitsAtReveal"]! + m["published"]! >= 10 { shown += 1 }
@@ -175,10 +189,19 @@ extension SelfTest {
             try dismiss(session)
         }
         try pause(1)
-        let final = try worker.ask("footprint")[0]
-        try profilePictures("idleAfter100")
-        try record("pictureMemory", shown == 100 && final > 0 && final <= 40 * 1048576,
-                   ["heldSwitchesWithPictures": Double(shown), "beforeBytes":initial, "idleAfterBytes":final,"sampledPeakBytes":peak,
+        let oneSecond = try worker.ask("footprint")[0]
+        let waitStarted = now()
+        try wait(Switcher.hiddenViewRetention + 3) { try worker.ask("measure-views") == [0] }
+        try pause(0.25)
+        let final = try worker.ask("footprint")[0], idleSeconds = 1 + elapsed(waitStarted) / 1000
+        try profilePictures(mirrored ? "mirroredIdleAfter100" : "idleAfter100")
+        let reopened = try hold()
+        let reopenedFrame = try worker.ask("picture-frame")[0] - 80, reopenedMain = try worker.ask("measure-main-ms")[0]
+        try dismiss(reopened)
+        try record(mirrored ? "mirroredPictureMemory" : "pictureMemory", shown == 100 && final > 0 && final <= 40 * 1048576,
+                   ["heldSwitchesWithPictures": Double(shown), "visiblePanels":Double(displays), "afterOneSecondBytes":oneSecond, "idleSeconds":idleSeconds,
+                    "warmReuseAfterDelayMs":warmFrame, "warmReuseMainMs":warmMain,
+                    "afterReleaseFrameMs":reopenedFrame, "afterReleaseMainMs":reopenedMain, "beforeBytes":initial, "idleAfterBytes":final,"sampledPeakBytes":peak,
                     "heavyCasesFirst": heavyFirst ? 1 : 0, "cacheAtIdleBytes": try pictureMetrics()["cacheBytes"]!])
     }
     func prepareRenderFixtures() throws -> Int {
@@ -199,7 +222,14 @@ extension SelfTest {
             guard try worker.ask("render-style \(material) \(appearance) \(mode) \(height)") == [1] else { throw TestIssue.missingSignal }
             _ = try worker.ask("clear-pictures")
             let s = try hold()
-            guard s.windowCount == count else { throw TestIssue.fixtureUnavailable }
+            guard s.windowCount == count else {
+                report.diagnostics["renderExpectedWindows"] = Double(count)
+                report.diagnostics["renderListedWindows"] = Double(s.windowCount)
+                let observed = try fixtureInventory(fixture, "renderCountMismatch")
+                report.diagnostics["renderFixtureWindowsAfterMismatch"] = Double(observed.targets.count)
+                try save()
+                throw TestIssue.fixtureUnavailable
+            }
             if mode == "pictures" {
                 do { try wait { try pictureMetrics()["allAvailableMs"]! >= 0 } }
                 catch {

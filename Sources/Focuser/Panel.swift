@@ -17,7 +17,9 @@ import FocuserCore
         super.viewDidChangeEffectiveAppearance()
         needsDisplay = true
     }
-    override func draw(_ dirtyRect: NSRect) {
+    override var wantsUpdateLayer: Bool { true }
+    override func updateLayer() {
+        guard let layer else { return }
         let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let shade: CGFloat = dark ? 0.12 : 0.88
         #if FOCUSER_TESTING
@@ -25,11 +27,11 @@ import FocuserCore
         #else
         let strength = selectedStrength
         #endif
-        NSColor(srgbRed: shade, green: shade, blue: shade, alpha: strength).setFill()
-        NSBezierPath(roundedRect: bounds, xRadius: 14, yRadius: 14).fill()
-        (dark ? NSColor.white : .black).withAlphaComponent(0.20).setStroke()
-        let edge = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 13.5, yRadius: 13.5)
-        edge.stroke()
+        // The wash is uniform. A layer fill avoids a panel-sized raster backing.
+        layer.backgroundColor = NSColor(srgbRed: shade, green: shade, blue: shade, alpha: strength).cgColor
+        layer.cornerRadius = 14
+        layer.borderWidth = 1
+        layer.borderColor = (dark ? NSColor.white : .black).withAlphaComponent(0.20).cgColor
     }
 }
 
@@ -85,7 +87,11 @@ import FocuserCore
         title.textColor = dark ? .white : .black
     }
     func setPicture(_ image: CGImage?) {
-        preview.image = image.map { NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height)) }
+        preview.image = image.map {
+            let bitmap = NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height))
+            bitmap.cacheMode = .never
+            return bitmap
+        }
         placeholder.isHidden = image != nil
     }
     func highlight(_ selected: Bool) {
@@ -136,6 +142,7 @@ import FocuserCore
     func setPicture(_ key: WindowKey, _ image: CGImage?) { tiles[key]?.setPicture(image) }
     var onPointer: ((WindowKey, Bool) -> Void)?
     init() {
+        window.isReleasedWhenClosed = false
         window.isFloatingPanel = true
         window.level = NSWindow.Level(rawValue: NSWindow.Level.modalPanel.rawValue + 1)
         window.hidesOnDeactivate = false
@@ -168,6 +175,7 @@ import FocuserCore
             // foreground treatment can turn even opaque black or white ink grey.
             base.addSubview(glass)
             let backing = GlassBacking(frame: base.bounds)
+            backing.wantsLayer = true
             backing.autoresizingMask = [.width, .height]
             #if FOCUSER_TESTING
             if let testGlassStrength { backing.comparisonStrength = testGlassStrength }
@@ -220,8 +228,14 @@ import FocuserCore
         appIcons[app] = result
         return result
     }
-    func show(_ targets: [Target], selected: WindowKey?, screen: NSScreen, settings: Settings, cached: (WindowKey) -> CGImage?, held: () -> Bool) -> Bool {
+    #if FOCUSER_TESTING
+    private(set) var frameStages: [Double] = []
+    #endif
+    func prepare(_ targets: [Target], screen: NSScreen, settings: Settings, cached: (WindowKey) -> CGImage?, held: () -> Bool) -> Bool {
         guard !targets.isEmpty else { return false }
+        #if FOCUSER_TESTING
+        let started = now()
+        #endif
         let geometry = PanelLayout(windowSizes: targets.map(\.size), preferredPictureHeight: settings.pictureHeight, visibleFrame: screen.visibleFrame)
         layout = geometry; material(settings.panelMaterial)
         window.setFrame(geometry.panelFrame, display: false)
@@ -230,12 +244,16 @@ import FocuserCore
         scroll.hasHorizontalScroller = geometry.contentSize.width > geometry.panelFrame.width
         document.frame = NSRect(origin: .zero,size: geometry.contentSize)
         if iconScale != screen.backingScaleFactor { appIcons.removeAll(); iconScale = screen.backingScaleFactor }
+        #if FOCUSER_TESTING
+        let tilesStarted = now()
+        #endif
         let owners = Set(targets.map(\.app))
         appIcons = appIcons.filter { owners.contains($0.key) }
         order = targets.map(\.key)
         let current = Set(order)
         for key in tiles.keys where !current.contains(key) { tiles.removeValue(forKey: key)?.removeFromSuperview() }
         for (target,g) in zip(targets,geometry.tiles) {
+            guard held() else { close(); return false }
             let tile: Tile
             if let existing = tiles[target.key] { tile = existing }
             else {
@@ -250,10 +268,22 @@ import FocuserCore
             tile.configure(target, geometry: g, glass: backdrop == "glass", appIcon: icon(for: target.app))
             tile.setPicture(cached(target.key))
         }
+        #if FOCUSER_TESTING
+        frameStages = [Double(tilesStarted - started) / 1e6, elapsed(tilesStarted), 0]
+        #endif
+        return true
+    }
+    func present(_ selected: WindowKey?, held: () -> Bool) -> Bool {
         previousPoint = NSEvent.mouseLocation
         select(selected)
         guard held() else { close(); return false }
+        #if FOCUSER_TESTING
+        let displayStarted = now()
+        #endif
         window.orderFrontRegardless(); window.displayIfNeeded()
+        #if FOCUSER_TESTING
+        frameStages[2] = elapsed(displayStarted)
+        #endif
         return window.isVisible
     }
     func select(_ key: WindowKey?) {
@@ -266,6 +296,19 @@ import FocuserCore
         // Hidden mirrors must release their previews when the shared cache is pruned.
         for key in order { tiles[key]?.setPicture(nil) }
         layout = nil; order.removeAll()
+    }
+    var hasTileViews: Bool { !tiles.isEmpty }
+    func discardHiddenViews() {
+        guard !window.isVisible else { return }
+        NSLayoutConstraint.deactivate(viewportConstraints)
+        viewportConstraints.removeAll()
+        scroll.removeFromSuperview()
+        tiles.values.forEach { $0.removeFromSuperview() }
+        tiles.removeAll()
+        appIcons.removeAll()
+        window.contentView = nil
+        window.close()
+        backdrop = nil
     }
     #if FOCUSER_TESTING
     /// Move only the test panel, keeping its size and its display. Production

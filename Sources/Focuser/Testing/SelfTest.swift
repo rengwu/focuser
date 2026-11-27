@@ -727,7 +727,7 @@ struct SwitchState {
         let warm = try hold()
         try press(.escape); try end(); _ = try completed(warm.samples)
         var listings: [Double] = [], frames: [Double] = [], moves: [Double] = [], counts: [Double] = []
-        var totalCost = 0.0, timedEvents = 0.0, stages = [[Double]](repeating: [], count: 3)
+        var totalCost = 0.0, timedEvents = 0.0, stages = [[Double]](repeating: [], count: 4)
         let baseline = try worker.ask("timing")
         for _ in 0..<50 {
             let open = try hold()
@@ -736,7 +736,7 @@ struct SwitchState {
             try press(.escape); try end()
             let result = try completed(open.samples)
             let values = try worker.ask("timing")
-            guard values.count == 8, result.canceled, result.panel >= 0, values[0] >= 0, values[1] >= 0 else { throw TestIssue.missingSignal }
+            guard values.count == 9, result.canceled, result.panel >= 0, values[0] >= 0, values[1] >= 0 else { throw TestIssue.missingSignal }
             listings.append(values[0]); frames.append(result.panel - 80); moves.append(values[1]); counts.append(values[4])
             for i in stages.indices { stages[i].append(values[5 + i]) }
             timedEvents = values[2] - baseline[2]; totalCost = values[3] - baseline[3]
@@ -748,6 +748,8 @@ struct SwitchState {
         let after = try completed(many.samples)
         let numbers: [String: Double] = ["heldSessions": Double(frames.count), "listedMin": counts.min() ?? 0, "listedMax": counts.max() ?? 0,
             "frontP50Ms": percentile(stages[0],50), "quartzAndSetupP50Ms": percentile(stages[1],50), "ownerChecksP50Ms": percentile(stages[2],50),
+            "quartzSnapshotP50Ms": percentile(stages[3],50), "quartzSnapshotP95Ms": percentile(stages[3],95),
+            "frontP95Ms": percentile(stages[0],95), "quartzAndSetupP95Ms": percentile(stages[1],95), "ownerChecksP95Ms": percentile(stages[2],95),
             "fixtureWindows": 10, "listingP50Ms": percentile(listings,50), "listingP95Ms": percentile(listings,95),
             "frameAfterDelayP50Ms": percentile(frames,50), "frameAfterDelayP95Ms": percentile(frames,95),
             "moveP50Ms": percentile(moves,50), "moveP95Ms": percentile(moves,95), "peak30Bytes": after.peak,
@@ -756,6 +758,7 @@ struct SwitchState {
     }
     func memory() throws {
         let idle = try worker.ask("footprint")[0]
+        let beforePictures = try pictureMetrics()
         var peak = idle, count = 0, latencies: [Double] = [], panels = 0
         var previous = focusedID()
         for ordinal in 1...100 {
@@ -784,7 +787,11 @@ struct SwitchState {
         }
         try pause(0.5)
         let after = try worker.ask("footprint")[0]
-        try record("memory", count == 100 && panels == 0 && idle > 0 && after > 0, ["sessions": 100, "verified": Double(count),
+        let afterPictures = try pictureMetrics()
+        let requests = afterPictures["totalRequests"]! - beforePictures["totalRequests"]!
+        let discoveries = afterPictures["totalDiscoveries"]! - beforePictures["totalDiscoveries"]!
+        try record("memory", count == 100 && panels == 0 && requests == 0 && discoveries == 0 && idle > 0 && after > 0, [
+            "sessions": 100, "verified": Double(count), "requests":requests, "discoveries":discoveries,
             "idleBeforeBytes": idle, "sampledPeakBytes": peak, "idleAfterBytes": after, "panels": Double(panels),
             "releaseToVerifiedP50Ms": percentile(latencies,50), "releaseToVerifiedP95Ms": percentile(latencies,95)])
     }
@@ -871,12 +878,23 @@ struct SwitchState {
         originalPoint = CGEvent(source: nil)?.location
         try untested("stageManagerOn", "settingsUnchanged")
         try untested("secureTyping", "noKeysDuringSecureInput")
+        if CommandLine.arguments.contains("--clean-install") {
+            report.cases = report.cases.filter { $0.key == "guard" }
+            for name in ["installedShortcut", "productionIdle", "installedQuit"] { try untested(name, "pending") }
+            try cleanInstall()
+            report.termination = "completed"
+            return
+        }
         if pictureOnly {
             report.cases = report.cases.filter { $0.key == "guard" }
             try fixtures(); try startWorker()
             if CommandLine.arguments.contains("--panel-renders") { try panelRenders(); try livePanelRenders() }
             else if CommandLine.arguments.contains("--glass-comparison") { try livePanelRenders(compareGlass: true) }
             else if CommandLine.arguments.contains("--settings") { try settingsChecks() }
+            else if CommandLine.arguments.contains("--measure-retention") { try retentionMeasurements() }
+            else if CommandLine.arguments.contains("--measure-switching") {
+                try switchingMeasurements()
+            }
             else if CommandLine.arguments.contains("--panel-level") { try panelLevelChecks() }
             else if CommandLine.arguments.contains("--picture-display-memory") { try displayMemory() }
             else if let cleanupExercise { try exerciseCleanup(cleanupExercise) }
@@ -998,7 +1016,7 @@ struct SwitchState {
     _ = NSApplication.shared
     let root = (0..<2).reduce(Bundle.main.bundleURL) { p, _ in p.deletingLastPathComponent() }
     let test = SelfTest(root.appendingPathComponent("local/m3/selftest-\(id.uuidString).json"))
-    test.pictureOnly = ["--glass-comparison","--settings","--pictures","--pictures-memory-first","--picture-display-memory","--panel-level","--panel-renders","--indicator"].contains(where: CommandLine.arguments.contains)
+    test.pictureOnly = ["--glass-comparison","--measure-switching","--measure-retention","--clean-install","--settings","--pictures","--pictures-memory-first","--picture-display-memory","--panel-level","--panel-renders","--indicator"].contains(where: CommandLine.arguments.contains)
     if CommandLine.arguments.contains("--indicator") { test.indicatorID = id }
     let cleanupModes = ["focus-loss", "custodian-crash","coordinator-crash","interruption"]
     test.cleanupExercise = cleanupModes.first { CommandLine.arguments.contains("--cleanup-" + $0) }

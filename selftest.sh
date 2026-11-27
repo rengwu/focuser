@@ -6,7 +6,11 @@ if pgrep -x Focuser >/dev/null || pgrep -x FocuserFixture >/dev/null; then
   exit 1
 fi
 mode="${1:-}"
-case "$mode" in ""|--glass-comparison|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-focus-loss|--cleanup-custodian-crash|--cleanup-coordinator-crash|--cleanup-interruption) ;; *) echo "Usage: ./selftest.sh [--glass-comparison|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-{focus-loss,interruption,custodian-crash,coordinator-crash}]" >&2; exit 2 ;; esac
+case "$mode" in ""|--glass-comparison|--measure-switching|--measure-retention|--clean-install|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-focus-loss|--cleanup-custodian-crash|--cleanup-coordinator-crash|--cleanup-interruption) ;; *) echo "Usage: ./selftest.sh [--glass-comparison|--measure-switching|--measure-retention|--clean-install|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-{focus-loss,interruption,custodian-crash,coordinator-crash}]" >&2; exit 2 ;; esac
+if [[ "$mode" == "--clean-install" && ! -f build/Focuser.zip ]]; then
+  echo "Run ./build.sh to create the production archive to check." >&2
+  exit 1
+fi
 if [[ "$mode" == "--settings-renders" ]]; then
   FOCUSER_BUILD_TESTING=1 ./build.sh
   exec build/Focuser.app/Contents/MacOS/Focuser "--settings-renders=$(uuidgen)"
@@ -30,6 +34,24 @@ for attempt in 1 2 3 4; do
     codesign --verify --deep --strict "${ui%/Contents}"
   fi
   id="$(uuidgen)"
+  if [[ "$mode" == "--clean-install" ]]; then
+    install_root="local/m7/install-$id"
+    mkdir -p local/m7
+    mkdir "$install_root"
+    shasum -a 256 build/Focuser.zip
+    ditto -x -k build/Focuser.zip "$install_root"
+    installed="$install_root/Focuser.app"
+    codesign --verify --deep --strict --verbose=2 -R='identifier "local.focuser"' "$installed"
+    codesign -d -r- "$installed"
+    if xattr -p com.apple.quarantine "$installed" >/dev/null 2>&1; then
+      echo "Extracted bundle carries a quarantine attribute." >&2
+      exit 1
+    fi
+    echo "Quarantine attribute absent"
+    spctl_status=0
+    spctl --assess --type execute --verbose=2 "$installed" || spctl_status=$?
+    echo "spctl exit $spctl_status"
+  fi
   report="local/m3/selftest-$id.json"
   launch_status=0
   if [[ "$mode" == "--indicator" ]]; then

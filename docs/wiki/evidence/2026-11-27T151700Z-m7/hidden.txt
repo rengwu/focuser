@@ -1,0 +1,18 @@
+Fourteen hidden native-window renders passed with zero permission requests.
+File / width × height px / SHA-256 / M6 rendered bytes
+appearance-dark.png  960 x 616  7fd4067e414423710e155656f3f46c304553a884e6a6e8c3c2db89c785af28f3  identical
+appearance-light.png  960 x 616  ba41600dae45faa993698cea1445ae86e758eb90740741d4bff982c85230aa1b  identical
+apps-dark.png  960 x 658  8be0cddc2c299e83931a02dd7ebe1329184ed50ce813979077ff5ce489bab3d0  identical
+apps-light.png  960 x 658  d5092967d75ee262913a9575ad36bc32a908474cd84610a31271db663d245d1e  identical
+general-dark.png  960 x 752  87149d19e3c00990138dd55c05289f152858146f1096a6b4b2cc66d7c2132bd8  identical
+general-light.png  960 x 752  4409af4ea55e2ce24de807d4775033ae5dc3556072447782d176ce081e946022  identical
+permissions-dark.png  960 x 436  31dcac7b21aab72b989ef6d649bc875182cb3024bac6e4451105d7affced4261  identical
+permissions-light.png  960 x 436  ec65561fc3f1f4e205849b01eb126ed162ef3619a305890b3f52e87c8a3b20b2  identical
+recording-dark.png  960 x 724  ada5d36c2b59442c2a67564f19b95aed7ec35a7b519bcfe0404191e47f4a1ad0  identical
+recording-light.png  960 x 724  4461e441b983037457b8c96a3b096b5c4fa769104c24084f80703236ca2dccc0  identical
+rejected-dark.png  960 x 724  536ab581fc73fa17bb6425bf087eac6bc7dc3141ce798b3bb8b95b9cb39dbadc  identical
+rejected-light.png  960 x 724  dbfab764c901fe3a75fa3f51c0ee1ca823b2ddca942077b09b7cb3f8352def0c  identical
+setup-dark.png  980 x 438  027e2750afc43a7c05e93dca3fb49d307f49d86b96ea9a67f728fa8b6301f295  identical
+setup-light.png  980 x 438  e1e8e9e6133d28d2f7f327018abde43a845eca09c0aa2ef777516645b2a6f9c6  identical
+
+All fourteen PNGs match their M6 reference files byte for byte.

@@ -233,13 +233,14 @@ extension SelfTest {
         trigger = .option
         let s = try hold()
         let output = try worker.ask("preferences-panel"), metrics = try pictureMetrics()
+        let stages = try worker.ask("frame-stages")
         try dismiss(s)
-        guard output.count == 3 else { throw TestIssue.missingSignal }
+        guard stages.count == 3, output.count == 3 else { throw TestIssue.missingSignal }
         let expected = second ? 2 : 3
         try record("settingsLive", saved && s.windowCount == expected && output[0] == 96 &&
                    output[1] == 1 && output[2] >= 140 && metrics["discoveries"] == 0 && metrics["requests"] == 0,
                    ["windowCount": Double(s.windowCount), "displays": Double(NSScreen.screens.count), "heightPt": output[0],
-                    "revealMs": output[2], "requestedDelayMs": 140, "picturesRequested": metrics["requests"] ?? -1])
+                    "revealMs": output[2], "layoutAndMaterialMs": stages[0], "tilesMs": stages[1], "orderAndDisplayMs": stages[2], "requestedDelayMs": 140, "picturesRequested": metrics["requests"] ?? -1])
         try expect("exclude"); try ready("option-ready")
         let before = focusedID(), excluded = try quick()
         let same = before == focusedID()

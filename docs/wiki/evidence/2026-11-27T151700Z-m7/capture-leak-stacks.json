@@ -1,0 +1,45 @@
+{
+  "after": {
+    "numbers": {
+      "leakedAllocations": 456,
+      "leakedBytes": 29280,
+      "toolStatus": 1
+    },
+    "outcome": "Failed",
+    "reason": "expectationMismatch"
+  },
+  "afterRootMutableDictionaries": 20,
+  "allocationStacks": [
+    {
+      "allocation": "CFDictionaryCreateMutable",
+      "function": "CGSizeCreateDictionaryRepresentation",
+      "instances": 10
+    },
+    {
+      "allocation": "CFDictionaryCreateMutable",
+      "function": "CGRectCreateDictionaryRepresentation",
+      "instances": 10
+    }
+  ],
+  "before": {
+    "numbers": {
+      "leakedAllocations": 416,
+      "leakedBytes": 26400,
+      "toolStatus": 1
+    },
+    "outcome": "Failed",
+    "reason": "expectationMismatch"
+  },
+  "beforeRootMutableDictionaries": 0,
+  "commonStack": [
+    "WindowPictures.pump",
+    "SCScreenshotManager.captureScreenshotWithRect:contentFilter:configuration:completionHandler:",
+    "SCScreenshotManager.serializePropertiesWithScreenshotConfiguration:"
+  ],
+  "freshCaptures": 10,
+  "leaksToolOptions": [
+    "--noContent",
+    "--fullStacks"
+  ],
+  "run": "27C76871-6E1F-44E7-B8AB-F6F88E93F445"
+}

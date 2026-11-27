@@ -1,0 +1,1550 @@
+{
+  "cases": {
+    "accessory": {
+      "numbers": {
+        "expected": 1,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 10.636583
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "arrows": {
+      "numbers": {
+        "columns": 2,
+        "down": 1,
+        "expectedDown": 1,
+        "firstSelection": 1,
+        "left": 1,
+        "next": 0,
+        "right": 0,
+        "up": 1,
+        "windowCount": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "busy": {
+      "numbers": {
+        "addedP95Ms": 0.6837499999999999,
+        "blockBootstrapHighMs": 1.345751,
+        "blockBootstrapLowMs": -0.3941239999999997,
+        "busyAfterTapP50Ms": 0.829417,
+        "busyAfterTapP95Ms": 3.861833,
+        "busyAfterTapWorstMs": 14.127541,
+        "busyBeforeTapP50Ms": 0.503375,
+        "busyBeforeTapP95Ms": 1.387083,
+        "busyBeforeTapWorstMs": 8.149791,
+        "busyBlocks": 25,
+        "busyInsideTapP50Ms": 0.018875,
+        "busyInsideTapP95Ms": 0.03925,
+        "busyInsideTapWorstMs": 0.301458,
+        "busyTotalP50Ms": 1.4945,
+        "busyTotalP95Ms": 4.9855,
+        "busyTotalWorstMs": 22.286791,
+        "controlP50Ms": 1.366667,
+        "controlP95Ms": 4.30175,
+        "controlWorstMs": 9.979083,
+        "longestPairedBlockMs": 1027.450083,
+        "normalAfterTapP50Ms": 0.584208,
+        "normalAfterTapP95Ms": 3.512958,
+        "normalAfterTapWorstMs": 5.825875,
+        "normalBeforeTapP50Ms": 0.440292,
+        "normalBeforeTapP95Ms": 0.6125,
+        "normalBeforeTapWorstMs": 0.6425,
+        "normalInsideTapP50Ms": 0.014875,
+        "normalInsideTapP95Ms": 0.017458,
+        "normalInsideTapWorstMs": 0.019334,
+        "normalSamples": 20,
+        "normalTotalP50Ms": 1.08625,
+        "normalTotalP95Ms": 3.655042,
+        "normalTotalWorstMs": 6.07975,
+        "samplesPerBlockedState": 500
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 15,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "closeDuringHold": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "commandInterception": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "continuity": {
+      "numbers": {
+        "axAfter": 1,
+        "axBefore": 1,
+        "releaseToFocusMs": 5.424417,
+        "screenAfter": 1,
+        "screenBefore": 1,
+        "versionAfter": 2,
+        "versionBefore": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "customShortcutGrave": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 0,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "customShortcutSpace": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 0,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "cycle": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "enabledShortcutGrave": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 1,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "enabledShortcutSpace": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 1,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "escapeEarly": {
+      "numbers": {
+        "canceled": 1,
+        "panelMs": -1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "escapeVisible": {
+      "numbers": {
+        "canceled": 1,
+        "panelMs": 127.919209
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "freeze": {
+      "numbers": {
+        "deliveredWhileStopped": 0,
+        "deliveryMs": 8009.232333,
+        "secondKeyPostedAfterStopMs": 5501.962916,
+        "secondPlainKeyMs": 2.494459,
+        "stopMs": 8000.5955
+      },
+      "outcome": "Failed",
+      "reason": "expectationMismatch"
+    },
+    "freezeDisable": {
+      "numbers": {
+        "enabledBeforeStop": 1,
+        "keyToDisableMs": 5503.950417,
+        "readableTapSamples": 636,
+        "stopToDisableMs": 5504.32825,
+        "timeoutNotifications": 0
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "freezeNative": {
+      "numbers": {
+        "addedSurfaceCount": 1,
+        "probeAfterStopMs": 5515.888875,
+        "signatureHeight": 1117,
+        "signatureWidth": 1728,
+        "surface0Height": 1117,
+        "surface0Layer": 20,
+        "surface0Width": 1728,
+        "systemSwitcherDetected": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "fullscreen": {
+      "numbers": {
+        "expected": 1,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 631.619667
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "fullscreenPanel": {
+      "numbers": {
+        "aboveFullscreenOnSameDisplay": 1,
+        "fullscreenSpaceActive": 1,
+        "insideVisibleFrame": 1,
+        "panelLayer": 9
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionEmptyDisplay": {
+      "numbers": {
+        "focusUnchanged": 1,
+        "spaceDowns": 2,
+        "spaceUps": 2,
+        "unpromptedCancel": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionEmptyExcluded": {
+      "numbers": {
+        "focusUnchanged": 1,
+        "spaceDowns": 2,
+        "spaceUps": 2,
+        "unpromptedCancel": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionFocusChange": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionListingTimeout": {
+      "numbers": {
+        "spaceDowns": 1,
+        "spaceUps": 1,
+        "stayedClosedAfterListing": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionOutsideClick": {
+      "numbers": {
+        "fixtureReceivedClick": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionPendingReturn": {
+      "numbers": {
+        "verifiedQuickChoice": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionPendingTyping": {
+      "numbers": {
+        "listingStillPending": 1,
+        "spaceDowns": 1,
+        "spaceUps": 1,
+        "stayedClosedAfterListing": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionSession": {
+      "numbers": {
+        "configuredDelayMs": 140,
+        "exactFocus": 1,
+        "revealMs": 21.653292,
+        "visibleSpaceDowns": 0,
+        "visibleSpaceUps": 0
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "hidden": {
+      "numbers": {
+        "expected": 0,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 38.691417
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 22.690375
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "indicator": {
+      "numbers": {},
+      "outcome": "Untested",
+      "reason": "separateMenuBarObservation"
+    },
+    "listingDeadline": {
+      "numbers": {
+        "acceptedMs": 141.060667,
+        "lateMainVerifiedMs": 200.067708,
+        "listReadyRelativeToReleaseMs": 4.750833,
+        "mainDeliveryMs": 180.343458,
+        "timeoutObservedMs": 186.06475
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "livePanelRenders": {
+      "numbers": {
+        "allowedWindowsPerCapture": 2,
+        "captures": 6,
+        "live-blurred-dark": 5.200647076276955,
+        "live-blurred-light": 6.4820521233698285,
+        "live-glass-dark": 7.514832694376528,
+        "live-glass-dark-white": 7.272457925604894,
+        "live-glass-light": 10.69265017573171,
+        "live-glass-light-black": 8.515735322203492
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "liveShortcut": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "makeKeyOff": {
+      "numbers": {
+        "contentClicks": 0,
+        "keyRecipientMatches": 5,
+        "localMouseDownEvents": 0,
+        "maxMs": 60.469209,
+        "minMs": 7.152416,
+        "rejected": 0,
+        "requested": 5,
+        "verified": 5
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "makeKeyOn": {
+      "numbers": {
+        "contentClicks": 0,
+        "keyRecipientMatches": 5,
+        "localMouseDownEvents": 5,
+        "maxMs": 101.146375,
+        "minMs": 8.499167,
+        "rejected": 0,
+        "requested": 5,
+        "verified": 5
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "memory": {
+      "numbers": {
+        "discoveries": 0,
+        "idleAfterBytes": 17777552,
+        "idleBeforeBytes": 17367952,
+        "panels": 0,
+        "releaseToVerifiedP50Ms": 8.02375,
+        "releaseToVerifiedP95Ms": 111.514625,
+        "requests": 0,
+        "sampledPeakBytes": 17777552,
+        "sessions": 100,
+        "verified": 100
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "minimized": {
+      "numbers": {
+        "expected": 1,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 602.47825
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "mirroredPanels": {
+      "numbers": {
+        "displayCount": 2,
+        "picturesAcrossPanels": 6,
+        "picturesRequested": 3,
+        "sharedKeyboardAndHover": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "missionControlDesktop": {
+      "numbers": {
+        "buttons": 0,
+        "cards": 0,
+        "displayGroups": 0,
+        "groups": 1,
+        "identified": 0,
+        "lists": 1,
+        "otherRoles": 16,
+        "overview": 1,
+        "overviewChildren": 0,
+        "windowGroup": 0
+      },
+      "outcome": "Untested",
+      "reason": "dockCardIdentityUnavailable"
+    },
+    "missionControlFixtures": {
+      "numbers": {
+        "buttons": 0,
+        "cards": 0,
+        "displayGroups": 0,
+        "groups": 1,
+        "identified": 0,
+        "lists": 1,
+        "otherRoles": 17,
+        "overview": 1,
+        "overviewChildren": 0,
+        "windowGroup": 0
+      },
+      "outcome": "Untested",
+      "reason": "dockCardIdentityUnavailable"
+    },
+    "nativeCalibration": {
+      "numbers": {
+        "repeats": 2,
+        "surfaceLayer": 20
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "nativeTabs": {
+      "numbers": {
+        "expected": 1,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 19.222167
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "option": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "optionNative": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "ownPreferenceWindow": {
+      "numbers": {
+        "exactSettingsFocus": 1,
+        "originSettings": 1,
+        "ownPicture": 1,
+        "panelAbsent": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "ownSetupWindow": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "ownWindowBusyMain": {
+      "numbers": {
+        "listingMs": 8.739958
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "panelLevel": {
+      "numbers": {
+        "aboveAlert": 1,
+        "abovePalette": 1,
+        "alertLayer": 8,
+        "dockLevel": 20,
+        "insideVisibleFrame": 1,
+        "menuBarLevel": 24,
+        "menuBarObservedAbove": 1,
+        "overlapsAlert": 1,
+        "overlapsPalette": 1,
+        "paletteLayer": 3,
+        "panelLayer": 9,
+        "popupLevel": 101
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "panelPlacement": {
+      "numbers": {
+        "activeCount": 2,
+        "cursorCount": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "performance": {
+      "numbers": {
+        "fixtureWindows": 10,
+        "frameAfterDelayP50Ms": 4.263790999999998,
+        "frameAfterDelayP95Ms": 8.651916999999997,
+        "frontP50Ms": 0.357,
+        "frontP95Ms": 0.453292,
+        "heldSessions": 50,
+        "listedMax": 16,
+        "listedMin": 16,
+        "listingP50Ms": 10.62375,
+        "listingP95Ms": 17.703041,
+        "meanCallbackMicroseconds": 9.916582222222221,
+        "moveP50Ms": 0.092709,
+        "moveP95Ms": 0.179459,
+        "ownerChecksP50Ms": 2.003458,
+        "ownerChecksP95Ms": 10.527375,
+        "peak30Bytes": 70353856,
+        "peakWindowCount": 30,
+        "quartzAndSetupP50Ms": 7.698207999999999,
+        "quartzAndSetupP95Ms": 15.484375,
+        "quartzSnapshotP50Ms": 7.292959,
+        "quartzSnapshotP95Ms": 15.271958,
+        "tapEvents": 450
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "permissionsTab": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureDismissal": {
+      "numbers": {
+        "cacheBytesAfterWait": 425984,
+        "cacheBytesAtDismissal": 425984,
+        "lateDiscarded": 2,
+        "publishedAfterWait": 1,
+        "publishedAtDismissal": 1,
+        "submitted": 3
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureFocusChange": {
+      "numbers": {
+        "focusRequested": 0,
+        "otherFixtureFocusedBeforeRelease": 1,
+        "otherFixtureStillFocused": 1,
+        "panelStillVisible": 0,
+        "selectionVerified": 0
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureInPictureLevel": {
+      "numbers": {},
+      "outcome": "Untested",
+      "reason": "noLivePictureInPictureFixture"
+    },
+    "pictureMemory": {
+      "numbers": {
+        "beforeBytes": 44598208,
+        "cacheAtIdleBytes": 4259840,
+        "heavyCasesFirst": 1,
+        "heldSwitchesWithPictures": 100,
+        "idleAfterBytes": 50824128,
+        "sampledPeakBytes": 58966976
+      },
+      "outcome": "Failed",
+      "reason": "expectationMismatch"
+    },
+    "pictureQuick": {
+      "numbers": {
+        "discoveries": 0,
+        "quickSwitches": 10,
+        "requests": 0
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureRenders": {
+      "numbers": {
+        "renders": 11,
+        "requestedHeightMatched": 11,
+        "wrappedRows": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureRequestRace": {
+      "numbers": {
+        "changedBetweenReleaseAndRequest": 1,
+        "focusRequested": 0,
+        "ownerUnchanged": 1,
+        "replacementStillFocused": 1,
+        "superseded": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures10Cold": {
+      "numbers": {
+        "allAvailableMs": 118.180125,
+        "allFreshMs": 118.180125,
+        "cacheBytes": 4259840,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 1,
+        "discoveryMs": 18.460209,
+        "fewestPicturesOnAPanel": 10,
+        "firstFiveAvailableMs": 72.244875,
+        "firstFiveFreshMs": 72.244875,
+        "fixtureWindows": 10,
+        "frameAfterDelayMs": 5.8274159999999995,
+        "inFlight": 0,
+        "lateDiscarded": 39,
+        "maxCacheBytes": 4259840,
+        "maxInFlight": 2,
+        "published": 10,
+        "requests": 10,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 42566592,
+        "selectedAvailableMs": 36.181541,
+        "selectedFreshMs": 36.181541,
+        "selectedRequestedFirst": 1,
+        "totalDiscoveries": 58,
+        "totalRequests": 85,
+        "visiblePanels": 1,
+        "visibleWindows": 10
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures10Warm": {
+      "numbers": {
+        "allAvailableMs": 0,
+        "allFreshMs": -1,
+        "cacheBytes": 4259840,
+        "cacheHitsAtReveal": 10,
+        "discoveries": 1,
+        "discoveryMs": 8.418958,
+        "fewestPicturesOnAPanel": 10,
+        "firstFiveAvailableMs": 0,
+        "firstFiveFreshMs": -1,
+        "fixtureWindows": 10,
+        "frameAfterDelayMs": 5.256583000000006,
+        "inFlight": 0,
+        "lateDiscarded": 39,
+        "maxCacheBytes": 4259840,
+        "maxInFlight": 0,
+        "published": 0,
+        "requests": 0,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 0,
+        "selectedAvailableMs": 0,
+        "selectedFreshMs": -1,
+        "selectedRequestedFirst": 0,
+        "totalDiscoveries": 59,
+        "totalRequests": 85,
+        "visiblePanels": 1,
+        "visibleWindows": 10
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures24Cold": {
+      "numbers": {
+        "allAvailableMs": 266.229167,
+        "allFreshMs": 266.229167,
+        "cacheBytes": 10223616,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 1,
+        "discoveryMs": 14.334958,
+        "fewestPicturesOnAPanel": 24,
+        "firstFiveAvailableMs": 74.53825,
+        "firstFiveFreshMs": 74.53825,
+        "fixtureWindows": 24,
+        "frameAfterDelayMs": 23.479459000000006,
+        "inFlight": 0,
+        "lateDiscarded": 39,
+        "maxCacheBytes": 10223616,
+        "maxInFlight": 2,
+        "published": 24,
+        "requests": 24,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 66618304,
+        "selectedAvailableMs": 31.247584,
+        "selectedFreshMs": 31.247584,
+        "selectedRequestedFirst": 1,
+        "totalDiscoveries": 60,
+        "totalRequests": 109,
+        "visiblePanels": 1,
+        "visibleWindows": 24
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures24Warm": {
+      "numbers": {
+        "allAvailableMs": 0,
+        "allFreshMs": -1,
+        "cacheBytes": 10223616,
+        "cacheHitsAtReveal": 24,
+        "discoveries": 1,
+        "discoveryMs": 10.054375,
+        "fewestPicturesOnAPanel": 24,
+        "firstFiveAvailableMs": 0,
+        "firstFiveFreshMs": -1,
+        "fixtureWindows": 24,
+        "frameAfterDelayMs": 4.019958000000003,
+        "inFlight": 0,
+        "lateDiscarded": 39,
+        "maxCacheBytes": 10223616,
+        "maxInFlight": 0,
+        "published": 0,
+        "requests": 0,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 0,
+        "selectedAvailableMs": 0,
+        "selectedFreshMs": -1,
+        "selectedRequestedFirst": 0,
+        "totalDiscoveries": 61,
+        "totalRequests": 109,
+        "visiblePanels": 1,
+        "visibleWindows": 24
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures30Cold": {
+      "numbers": {
+        "allAvailableMs": 429.165042,
+        "allFreshMs": 429.165042,
+        "cacheBytes": 12779520,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 1,
+        "discoveryMs": 24.599875,
+        "fewestPicturesOnAPanel": 30,
+        "firstFiveAvailableMs": 114.434375,
+        "firstFiveFreshMs": 114.434375,
+        "fixtureWindows": 30,
+        "frameAfterDelayMs": 20.921791999999996,
+        "inFlight": 0,
+        "lateDiscarded": 39,
+        "maxCacheBytes": 12779520,
+        "maxInFlight": 2,
+        "published": 30,
+        "requests": 30,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 63308736,
+        "selectedAvailableMs": 62.356,
+        "selectedFreshMs": 62.356,
+        "selectedRequestedFirst": 1,
+        "totalDiscoveries": 62,
+        "totalRequests": 139,
+        "visiblePanels": 1,
+        "visibleWindows": 30
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "picturesDenied": {
+      "numbers": {
+        "allAvailableMs": -1,
+        "allFreshMs": -1,
+        "cacheBytes": 0,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 0,
+        "discoveryMs": -1,
+        "firstFiveAvailableMs": -1,
+        "firstFiveFreshMs": -1,
+        "inFlight": 0,
+        "lateDiscarded": 37,
+        "maxCacheBytes": 0,
+        "maxInFlight": 0,
+        "published": 0,
+        "requests": 0,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 0,
+        "seededBytes": 4259840,
+        "selectedAvailableMs": -1,
+        "selectedFreshMs": -1,
+        "selectedRequestedFirst": 0,
+        "totalDiscoveries": 55,
+        "totalRequests": 73
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "picturesOff": {
+      "numbers": {
+        "allAvailableMs": -1,
+        "allFreshMs": -1,
+        "cacheBytes": 0,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 0,
+        "discoveryMs": -1,
+        "firstFiveAvailableMs": -1,
+        "firstFiveFreshMs": -1,
+        "inFlight": 0,
+        "lateDiscarded": 37,
+        "maxCacheBytes": 0,
+        "maxInFlight": 0,
+        "published": 0,
+        "requests": 0,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 0,
+        "seededBytes": 4259840,
+        "selectedAvailableMs": -1,
+        "selectedFreshMs": -1,
+        "selectedRequestedFirst": 0,
+        "totalDiscoveries": 54,
+        "totalRequests": 63
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pointerClick": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pointerMove": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pointerRest": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "quick": {
+      "numbers": {
+        "firstMs": 32.286417,
+        "secondMs": 22.874375,
+        "sessions": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "recovery": {
+      "numbers": {
+        "forwardFocusMs": 27.314458,
+        "resumeToEnabledObservationMs": 18.044416,
+        "reverseFocusMs": 80.696917
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "return": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "secondDisplay": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 70.469292
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "secureInput": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "secureTyping": {
+      "numbers": {},
+      "outcome": "Untested",
+      "reason": "noKeysDuringSecureInput"
+    },
+    "settingsClose": {
+      "numbers": {
+        "nextSwitchVisible": 1,
+        "previousExactWindow": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsCloseShortcut": {
+      "numbers": {
+        "closedSettings": 1,
+        "closedSetup": 1,
+        "otherCapturePreserved": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsConfirmation": {
+      "numbers": {
+        "capturedSettingsOnly": 1,
+        "closedPendingCapture": 1,
+        "failedCapture": 1,
+        "lateResultIgnored": 1,
+        "observedRevocation": 1,
+        "successfulRetry": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsExclusions": {
+      "numbers": {
+        "focusUnchanged": 1,
+        "restoredTargets": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsLive": {
+      "numbers": {
+        "displays": 2,
+        "heightPt": 96,
+        "layoutAndMaterialMs": 2.0465,
+        "orderAndDisplayMs": 10.854416,
+        "picturesRequested": 0,
+        "requestedDelayMs": 140,
+        "revealMs": 164.009625,
+        "tilesMs": 4.488042,
+        "windowCount": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsMenu": {
+      "numbers": {
+        "settingsItemAXPress": 1,
+        "settingsKey": 1,
+        "statusItemAXPress": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsReopen": {
+      "numbers": {
+        "hiddenStatusItem": 1,
+        "settingsKeyWindow": 1,
+        "workspaceOpenedWorker": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsSetup": {
+      "numbers": {
+        "doneReturnedExactWindow": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "sheet": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 20.874041
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "shiftRelease": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "stageManagerOn": {
+      "numbers": {},
+      "outcome": "Untested",
+      "reason": "settingsUnchanged"
+    },
+    "unassigned": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "watchdog": {
+      "numbers": {
+        "arrowMs": 2.873541,
+        "deliveredWhileDisabled": 1,
+        "disableMs": 260.267042,
+        "verifiedAfterRecovery": 1,
+        "watchdogNotifications": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "counts": {
+    "Failed": 2,
+    "Passed": 80,
+    "Untested": 6
+  },
+  "diagnostics": {
+    "alertOnScreen": 1,
+    "busyBlock": 25,
+    "busyBlockElapsedMs": 960.230708,
+    "busyControlCount": 500,
+    "busyEnabledCount": 500,
+    "busyEndStillBlocked": 1,
+    "busyMatchedTraceCount": 500,
+    "fixtureFront": 1,
+    "fixtureWindowFocused": 1,
+    "fixtureWindowKey": 1,
+    "iconVisible": 0,
+    "idleGateWaitMs": 54056.876459,
+    "livePanelBackingScale": 2,
+    "livePanelOnBuiltIn": 1,
+    "mirrorHoverKeptKeyboardSelection": 0,
+    "mirrorPointOnPanel": 1,
+    "mirrorPointerReachedTile": 1,
+    "missionControlDesktopCloseMs": 27.621708,
+    "missionControlFixturesCloseMs": 16.161125,
+    "originalFocusAtExit": 1,
+    "originalPointerRestored": 1,
+    "paletteOnScreen": 1,
+    "panelOnScreen": 1,
+    "settingsKey": 1,
+    "settingsPressResult": 0,
+    "settingsVisible": 1,
+    "statusPressResult": -25204,
+    "verifiedWorkspaceReopens": 4,
+    "workerActive": 1,
+    "workerFront": 0,
+    "workerStatusItems": 1,
+    "workspaceOpenedCoordinator": 0,
+    "workspaceOpenedWorker": 1
+  },
+  "phase": "settingsOwnWindowConfirmation",
+  "pictureFootprints": {
+    "after10Windows": {
+      "Accelerate Framework": 262144,
+      "Activity Tracing": 49152,
+      "CG Image": 114688,
+      "CG Raster Data": 49152,
+      "ColorSync": 16384,
+      "CoreAnimation": 1523712,
+      "CoreGraphics": 49152,
+      "Deferred Reclaim": 16384,
+      "Foundation": 16384,
+      "IOAccelerator": 65536,
+      "IOAccelerator (graphics)": 770048,
+      "IOKit": 65536,
+      "IOSurface": 8290304,
+      "Malloc Metadata": 1245184,
+      "Malloc Nano": 32768,
+      "Malloc Small": 20070400,
+      "Malloc Tiny": 278528,
+      "OS Alloc Once": 16384,
+      "Owned physical footprint (unmapped)": 0,
+      "Owned physical footprint (unmapped) (graphics)": 2244608,
+      "Stack": 901120,
+      "TOTAL": 42566592,
+      "Untagged": 655360,
+      "__AUTH": 619969,
+      "__AUTH_CONST": 0,
+      "__CTF": 0,
+      "__DATA": 1783861,
+      "__DATA_CONST": 65536,
+      "__DATA_DIRTY": 1983699,
+      "__FONT_DATA": 0,
+      "__LINKEDIT": 0,
+      "__OBJC_RO": 0,
+      "__OBJC_RW": 41936,
+      "__TEXT": 0,
+      "__TPRO_CONST": 114616,
+      "mapped file": 0,
+      "page table": 672704,
+      "unused dyld shared cache area": 551343
+    },
+    "after24Windows": {
+      "Accelerate Framework": 262144,
+      "Activity Tracing": 49152,
+      "CG Image": 114688,
+      "CG Raster Data": 49152,
+      "ColorSync": 16384,
+      "CoreAnimation": 1785856,
+      "CoreGraphics": 49152,
+      "Deferred Reclaim": 16384,
+      "Foundation": 16384,
+      "IOAccelerator": 65536,
+      "IOAccelerator (graphics)": 3473408,
+      "IOKit": 65536,
+      "IOSurface": 16220160,
+      "Malloc Metadata": 1245184,
+      "Malloc Nano": 32768,
+      "Malloc Small": 20201472,
+      "Malloc Tiny": 278528,
+      "OS Alloc Once": 16384,
+      "Owned physical footprint (unmapped)": 5242880,
+      "Owned physical footprint (unmapped) (graphics)": 2244608,
+      "Stack": 966656,
+      "TOTAL": 58901440,
+      "Untagged": 655360,
+      "__AUTH": 619969,
+      "__AUTH_CONST": 0,
+      "__CTF": 0,
+      "__DATA": 1783861,
+      "__DATA_CONST": 65536,
+      "__DATA_DIRTY": 1983699,
+      "__FONT_DATA": 0,
+      "__LINKEDIT": 0,
+      "__OBJC_RO": 0,
+      "__OBJC_RW": 41936,
+      "__TEXT": 0,
+      "__TPRO_CONST": 114616,
+      "mapped file": 0,
+      "page table": 672704,
+      "unused dyld shared cache area": 551343
+    },
+    "after30Windows": {
+      "Accelerate Framework": 262144,
+      "Activity Tracing": 49152,
+      "CG Image": 114688,
+      "CG Raster Data": 49152,
+      "ColorSync": 16384,
+      "CoreAnimation": 2523136,
+      "CoreGraphics": 49152,
+      "Deferred Reclaim": 16384,
+      "Foundation": 16384,
+      "IOAccelerator": 65536,
+      "IOAccelerator (graphics)": 3473408,
+      "IOKit": 65536,
+      "IOSurface": 19824640,
+      "Malloc Metadata": 1245184,
+      "Malloc Nano": 32768,
+      "Malloc Small": 20283392,
+      "Malloc Tiny": 278528,
+      "OS Alloc Once": 16384,
+      "Owned physical footprint (unmapped)": 5242880,
+      "Owned physical footprint (unmapped) (graphics)": 2244608,
+      "Stack": 966656,
+      "TOTAL": 63325120,
+      "Untagged": 655360,
+      "__AUTH": 619969,
+      "__AUTH_CONST": 0,
+      "__CTF": 0,
+      "__DATA": 1783861,
+      "__DATA_CONST": 65536,
+      "__DATA_DIRTY": 1983699,
+      "__FONT_DATA": 0,
+      "__LINKEDIT": 0,
+      "__OBJC_RO": 0,
+      "__OBJC_RW": 41936,
+      "__TEXT": 0,
+      "__TPRO_CONST": 114616,
+      "mapped file": 0,
+      "page table": 672704,
+      "unused dyld shared cache area": 551343
+    },
+    "afterLiveRenders": {
+      "Accelerate Framework": 262144,
+      "Activity Tracing": 49152,
+      "CG Image": 147456,
+      "CG Raster Data": 49152,
+      "ColorSync": 32768,
+      "CoreAnimation": 737280,
+      "CoreGraphics": 49152,
+      "Deferred Reclaim": 16384,
+      "Foundation": 16384,
+      "IOAccelerator": 65536,
+      "IOAccelerator (graphics)": 3473408,
+      "IOKit": 65536,
+      "IOSurface": 4325376,
+      "Malloc Large": 2162688,
+      "Malloc Metadata": 1327104,
+      "Malloc Nano": 32768,
+      "Malloc Small": 26705920,
+      "Malloc Tiny": 278528,
+      "OS Alloc Once": 16384,
+      "Owned physical footprint (unmapped)": 5242880,
+      "Owned physical footprint (unmapped) (graphics)": 2244608,
+      "Stack": 884736,
+      "TOTAL": 54707136,
+      "Untagged": 655360,
+      "__AUTH": 619969,
+      "__AUTH_CONST": 0,
+      "__CTF": 0,
+      "__DATA": 1800245,
+      "__DATA_CONST": 65536,
+      "__DATA_DIRTY": 2000003,
+      "__FONT_DATA": 0,
+      "__LINKEDIT": 0,
+      "__OBJC_RO": 0,
+      "__OBJC_RW": 41936,
+      "__TEXT": 0,
+      "__TPRO_CONST": 114616,
+      "mapped file": 0,
+      "page table": 672704,
+      "unused dyld shared cache area": 551423
+    },
+    "afterViewRenders": {
+      "Accelerate Framework": 262144,
+      "Activity Tracing": 49152,
+      "CG Image": 147456,
+      "CG Raster Data": 49152,
+      "ColorSync": 32768,
+      "CoreAnimation": 1327104,
+      "CoreGraphics": 49152,
+      "Deferred Reclaim": 16384,
+      "Foundation": 16384,
+      "IOAccelerator": 65536,
+      "IOAccelerator (graphics)": 3473408,
+      "IOKit": 65536,
+      "IOSurface": 8290304,
+      "Malloc Large": 2162688,
+      "Malloc Metadata": 1327104,
+      "Malloc Nano": 32768,
+      "Malloc Small": 26689536,
+      "Malloc Tiny": 278528,
+      "OS Alloc Once": 16384,
+      "Owned physical footprint (unmapped)": 5242880,
+      "Owned physical footprint (unmapped) (graphics)": 2244608,
+      "Stack": 999424,
+      "TOTAL": 59376576,
+      "Untagged": 671744,
+      "__AUTH": 619969,
+      "__AUTH_CONST": 0,
+      "__CTF": 0,
+      "__DATA": 1800245,
+      "__DATA_CONST": 65536,
+      "__DATA_DIRTY": 2000003,
+      "__FONT_DATA": 0,
+      "__LINKEDIT": 0,
+      "__OBJC_RO": 0,
+      "__OBJC_RW": 41936,
+      "__TEXT": 0,
+      "__TPRO_CONST": 114616,
+      "mapped file": 0,
+      "page table": 672704,
+      "unused dyld shared cache area": 551423
+    },
+    "beforePictureChecks": {
+      "Accelerate Framework": 262144,
+      "Activity Tracing": 49152,
+      "CG Image": 114688,
+      "CG Raster Data": 49152,
+      "ColorSync": 16384,
+      "CoreAnimation": 1998848,
+      "CoreGraphics": 49152,
+      "Deferred Reclaim": 16384,
+      "Foundation": 16384,
+      "IOAccelerator": 65536,
+      "IOAccelerator (graphics)": 3473408,
+      "IOKit": 65536,
+      "IOSurface": 19824640,
+      "Malloc Metadata": 1245184,
+      "Malloc Nano": 32768,
+      "Malloc Small": 19890176,
+      "Malloc Tiny": 278528,
+      "OS Alloc Once": 16384,
+      "Owned physical footprint (unmapped)": 5242880,
+      "Owned physical footprint (unmapped) (graphics)": 2244608,
+      "Stack": 868352,
+      "TOTAL": 62309312,
+      "Untagged": 655360,
+      "__AUTH": 619969,
+      "__AUTH_CONST": 0,
+      "__CTF": 0,
+      "__DATA": 1783861,
+      "__DATA_CONST": 65536,
+      "__DATA_DIRTY": 1983699,
+      "__FONT_DATA": 0,
+      "__LINKEDIT": 0,
+      "__OBJC_RO": 0,
+      "__OBJC_RW": 41936,
+      "__TEXT": 0,
+      "__TPRO_CONST": 114616,
+      "mapped file": 0,
+      "page table": 672704,
+      "unused dyld shared cache area": 551343
+    },
+    "idleAfter100": {
+      "Accelerate Framework": 262144,
+      "Activity Tracing": 49152,
+      "CG Image": 147456,
+      "CG Raster Data": 49152,
+      "ColorSync": 32768,
+      "CoreAnimation": 966656,
+      "CoreGraphics": 49152,
+      "Deferred Reclaim": 16384,
+      "Foundation": 16384,
+      "IOAccelerator": 65536,
+      "IOAccelerator (graphics)": 770048,
+      "IOKit": 65536,
+      "IOSurface": 8290304,
+      "Malloc Large": 2162688,
+      "Malloc Metadata": 1327104,
+      "Malloc Nano": 32768,
+      "Malloc Small": 26771456,
+      "Malloc Tiny": 278528,
+      "OS Alloc Once": 16384,
+      "Owned physical footprint (unmapped)": 0,
+      "Owned physical footprint (unmapped) (graphics)": 2244608,
+      "Stack": 655360,
+      "TOTAL": 50824128,
+      "Untagged": 688128,
+      "__AUTH": 619969,
+      "__AUTH_CONST": 0,
+      "__CTF": 0,
+      "__DATA": 1800245,
+      "__DATA_CONST": 65536,
+      "__DATA_DIRTY": 2000003,
+      "__FONT_DATA": 0,
+      "__LINKEDIT": 0,
+      "__OBJC_RO": 0,
+      "__OBJC_RW": 41936,
+      "__TEXT": 0,
+      "__TPRO_CONST": 114616,
+      "mapped file": 0,
+      "page table": 672704,
+      "unused dyld shared cache area": 551423
+    }
+  },
+  "run": "9A1B63DA-9BE2-4F9B-9D5D-14FAE0C7ED7B",
+  "termination": "completed",
+  "typingBlocks": [
+    {
+      "deltaP95Ms": 0.4020830000000002,
+      "disabledP50Ms": 0.923708,
+      "disabledP95Ms": 2.623417,
+      "enabledP50Ms": 0.996208,
+      "enabledP95Ms": 3.0255,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 3.943709,
+      "disabledP50Ms": 0.994292,
+      "disabledP95Ms": 2.743333,
+      "enabledP50Ms": 1.138417,
+      "enabledP95Ms": 6.687042,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -2.330375,
+      "disabledP50Ms": 1.135083,
+      "disabledP95Ms": 6.83475,
+      "enabledP50Ms": 1.099917,
+      "enabledP95Ms": 4.504375,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 2.600708,
+      "disabledP50Ms": 0.807917,
+      "disabledP95Ms": 6.262083,
+      "enabledP50Ms": 1.063709,
+      "enabledP95Ms": 8.862791,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -0.10766600000000004,
+      "disabledP50Ms": 1.095791,
+      "disabledP95Ms": 3.753875,
+      "enabledP50Ms": 1.10975,
+      "enabledP95Ms": 3.646209,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 0.6372080000000002,
+      "disabledP50Ms": 1.019708,
+      "disabledP95Ms": 3.766292,
+      "enabledP50Ms": 1.232666,
+      "enabledP95Ms": 4.4035,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 0.5841660000000002,
+      "disabledP50Ms": 1.232875,
+      "disabledP95Ms": 2.787709,
+      "enabledP50Ms": 1.189541,
+      "enabledP95Ms": 3.371875,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -0.9573340000000004,
+      "disabledP50Ms": 1.990166,
+      "disabledP95Ms": 5.988584,
+      "enabledP50Ms": 2.078208,
+      "enabledP95Ms": 5.03125,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -0.6945009999999998,
+      "disabledP50Ms": 1.352167,
+      "disabledP95Ms": 3.468667,
+      "enabledP50Ms": 1.661209,
+      "enabledP95Ms": 2.774166,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 3.5135,
+      "disabledP50Ms": 1.699292,
+      "disabledP95Ms": 3.069917,
+      "enabledP50Ms": 1.458875,
+      "enabledP95Ms": 6.583417,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -1.177,
+      "disabledP50Ms": 1.277459,
+      "disabledP95Ms": 4.080958,
+      "enabledP50Ms": 1.170125,
+      "enabledP95Ms": 2.903958,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -1.1002079999999999,
+      "disabledP50Ms": 1.100959,
+      "disabledP95Ms": 3.871958,
+      "enabledP50Ms": 1.252958,
+      "enabledP95Ms": 2.77175,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -0.003998999999999864,
+      "disabledP50Ms": 1.2455,
+      "disabledP95Ms": 3.519583,
+      "enabledP50Ms": 1.359084,
+      "enabledP95Ms": 3.515584,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -0.029917000000000193,
+      "disabledP50Ms": 1.336834,
+      "disabledP95Ms": 3.1655,
+      "enabledP50Ms": 1.2075,
+      "enabledP95Ms": 3.135583,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 1.0035830000000003,
+      "disabledP50Ms": 1.24225,
+      "disabledP95Ms": 2.957959,
+      "enabledP50Ms": 1.106,
+      "enabledP95Ms": 3.961542,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -0.882209,
+      "disabledP50Ms": 2.011375,
+      "disabledP95Ms": 4.260459,
+      "enabledP50Ms": 2.386334,
+      "enabledP95Ms": 3.37825,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 0.6226669999999999,
+      "disabledP50Ms": 1.207167,
+      "disabledP95Ms": 4.02375,
+      "enabledP50Ms": 1.67925,
+      "enabledP95Ms": 4.646417,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 0.7791679999999994,
+      "disabledP50Ms": 1.36,
+      "disabledP95Ms": 4.230291,
+      "enabledP50Ms": 2.148209,
+      "enabledP95Ms": 5.009459,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -0.2193340000000008,
+      "disabledP50Ms": 2.019667,
+      "disabledP95Ms": 4.653959,
+      "enabledP50Ms": 2.205125,
+      "enabledP95Ms": 4.434625,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -1.4317919999999997,
+      "disabledP50Ms": 1.393459,
+      "disabledP95Ms": 6.869167,
+      "enabledP50Ms": 2.036583,
+      "enabledP95Ms": 5.437375,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 0.3342080000000003,
+      "disabledP50Ms": 1.512958,
+      "disabledP95Ms": 4.132083,
+      "enabledP50Ms": 2.174708,
+      "enabledP95Ms": 4.466291,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -0.312125,
+      "disabledP50Ms": 1.576791,
+      "disabledP95Ms": 3.732625,
+      "enabledP50Ms": 2.059,
+      "enabledP95Ms": 3.4205,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 0.34799999999999986,
+      "disabledP50Ms": 1.747542,
+      "disabledP95Ms": 4.390958,
+      "enabledP50Ms": 1.8625,
+      "enabledP95Ms": 4.738958,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": -2.2445830000000004,
+      "disabledP50Ms": 1.96025,
+      "disabledP95Ms": 5.719833,
+      "enabledP50Ms": 1.657084,
+      "enabledP95Ms": 3.47525,
+      "pairs": 20
+    },
+    {
+      "deltaP95Ms": 0.058499999999999996,
+      "disabledP50Ms": 1.409292,
+      "disabledP95Ms": 3.861583,
+      "enabledP50Ms": 1.308917,
+      "enabledP95Ms": 3.920083,
+      "pairs": 20
+    }
+  ]
+}

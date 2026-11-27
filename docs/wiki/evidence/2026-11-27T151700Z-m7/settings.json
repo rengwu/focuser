@@ -1,0 +1,293 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 10,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "customShortcutGrave": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 0,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "customShortcutSpace": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 0,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "enabledShortcutGrave": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 1,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "enabledShortcutSpace": {
+      "numbers": {
+        "exactFocus": 1,
+        "fixtureKeyDowns": 0,
+        "matchingEnabledSystemBindings": 1,
+        "systemBindingsRead": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionEmptyDisplay": {
+      "numbers": {
+        "focusUnchanged": 1,
+        "spaceDowns": 2,
+        "spaceUps": 2,
+        "unpromptedCancel": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionEmptyExcluded": {
+      "numbers": {
+        "focusUnchanged": 1,
+        "spaceDowns": 2,
+        "spaceUps": 2,
+        "unpromptedCancel": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionFocusChange": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionListingTimeout": {
+      "numbers": {
+        "spaceDowns": 1,
+        "spaceUps": 1,
+        "stayedClosedAfterListing": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionOutsideClick": {
+      "numbers": {
+        "fixtureReceivedClick": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionPendingReturn": {
+      "numbers": {
+        "verifiedQuickChoice": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionPendingTyping": {
+      "numbers": {
+        "listingStillPending": 1,
+        "spaceDowns": 1,
+        "spaceUps": 1,
+        "stayedClosedAfterListing": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "functionSession": {
+      "numbers": {
+        "configuredDelayMs": 140,
+        "exactFocus": 1,
+        "revealMs": 3.477792,
+        "visibleSpaceDowns": 0,
+        "visibleSpaceUps": 0
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 10.782833
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "mirroredPanels": {
+      "numbers": {
+        "displayCount": 2,
+        "picturesAcrossPanels": 6,
+        "picturesRequested": 3,
+        "sharedKeyboardAndHover": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "ownPreferenceWindow": {
+      "numbers": {
+        "exactSettingsFocus": 1,
+        "originSettings": 1,
+        "ownPicture": 1,
+        "panelAbsent": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "ownSetupWindow": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "ownWindowBusyMain": {
+      "numbers": {
+        "listingMs": 42.793084
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "panelPlacement": {
+      "numbers": {
+        "activeCount": 2,
+        "cursorCount": 1,
+        "reusedWindow": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "permissionsTab": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsClose": {
+      "numbers": {
+        "nextSwitchVisible": 1,
+        "previousExactWindow": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsCloseShortcut": {
+      "numbers": {
+        "closedSettings": 1,
+        "closedSetup": 1,
+        "otherCapturePreserved": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsConfirmation": {
+      "numbers": {
+        "capturedSettingsOnly": 1,
+        "closedPendingCapture": 1,
+        "failedCapture": 1,
+        "lateResultIgnored": 1,
+        "observedRevocation": 1,
+        "successfulRetry": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsExclusions": {
+      "numbers": {
+        "focusUnchanged": 1,
+        "restoredTargets": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsLive": {
+      "numbers": {
+        "displays": 2,
+        "heightPt": 96,
+        "layoutAndMaterialMs": 1.058875,
+        "orderAndDisplayMs": 6.976042,
+        "picturesRequested": 0,
+        "requestedDelayMs": 140,
+        "revealMs": 152.702083,
+        "tilesMs": 5.64675,
+        "windowCount": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsMenu": {
+      "numbers": {
+        "settingsItemAXPress": 1,
+        "settingsKey": 1,
+        "statusItemAXPress": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsReopen": {
+      "numbers": {
+        "hiddenStatusItem": 1,
+        "settingsKeyWindow": 1,
+        "workspaceOpenedWorker": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "settingsSetup": {
+      "numbers": {
+        "doneReturnedExactWindow": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "counts": {
+    "Passed": 29
+  },
+  "diagnostics": {
+    "fixtureFront": 1,
+    "fixtureWindowFocused": 1,
+    "fixtureWindowKey": 1,
+    "iconVisible": 0,
+    "idleGateWaitMs": 54053.284125,
+    "mirrorHoverKeptKeyboardSelection": 0,
+    "mirrorPointOnPanel": 1,
+    "mirrorPointerReachedTile": 1,
+    "originalFocusAtExit": 1,
+    "originalPointerRestored": 1,
+    "settingsKey": 1,
+    "settingsPressResult": 0,
+    "settingsVisible": 1,
+    "statusPressResult": -25204,
+    "verifiedWorkspaceReopens": 4,
+    "workerActive": 1,
+    "workerFront": 0,
+    "workerStatusItems": 1,
+    "workspaceOpenedCoordinator": 0,
+    "workspaceOpenedWorker": 1
+  },
+  "phase": "settingsOwnWindowConfirmation",
+  "run": "B808ECC7-B164-4CD3-B385-B43AA50B9796",
+  "termination": "completed"
+}

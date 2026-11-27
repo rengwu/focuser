@@ -65,6 +65,7 @@ final class TestChild: @unchecked Sendable {
 struct TestSample: Sendable {
     var listingMs = -1.0, panelMs = -1.0, focusMs = -1.0
     var selected: CGWindowID = 0, failure = 0, releaseToListMs = 0.0, finishedRelativeToReleaseMs = -1.0
+    var frameMainMs = 0.0
     var inventoryCount = 0
     var stages: [Double] = []
     var peak: UInt64 = 0
@@ -152,12 +153,14 @@ final class BlockedMainControl: @unchecked Sendable {
     }
     private var renderURL: URL?
     func owns(_ pid: pid_t?) -> Bool { pid.map(pids.contains) == true }
-    func listen(_ app: Switcher, listingQueue: DispatchQueue) {
+    func listen(_ app: Switcher, listingQueue: DispatchQueue, reader: InventoryReader) {
         let blockedMain = self.blockedMain, listingDelay = self.listingDelay
         Thread.detachNewThread {
             while let line = readLine() {
                 let result: [Double]
-                if line == "listing-drained" {
+                if line == "measure-inventory-reads" {
+                    result = listingQueue.sync { [Double(reader.readCount)] }
+                } else if line == "listing-drained" {
                     // The control thread waits; AppKit stays free to process published listings.
                     listingQueue.sync {}
                     result = [listingDelay.take() == 0 ? 1 : 0]
@@ -223,6 +226,22 @@ final class BlockedMainControl: @unchecked Sendable {
                   let p = app.panel.testPoint(other) else { return [] }
             return [p.x, p.y, Double(other.id), Double(app.panel.surfaceNumber)]
         case "live-command": defaults.set(Shortcut.commandTab.stored, forKey: Settings.Key.shortcut.rawValue); return [1]
+        case "measure-f13":
+            guard let shortcut = try? Shortcut.record(ControlKey(code: Int64(TestKey.f13.rawValue)), flags: []) else { return [] }
+            defaults.set(shortcut.stored, forKey: Settings.Key.shortcut.rawValue)
+            return [1]
+        case "measure-f13-ready": return [installed && app.tap?.trigger.staysOpen == true ? 1 : 0]
+        case "measure-main-ms": return [current.frameMainMs]
+        case "measure-views": return [app.panel.hasTileViews ? 1 : 0]
+        case "measure-frame-costs":
+            return app.sessionPanels.filter(\.isVisible).map { $0.frameStages.reduce(0, +) }
+        case "measure-placement":
+            return app.sessionPanels.filter(\.isVisible).compactMap { $0.testDisplay.first }
+        case "measure-picture-tiles": return app.sessionPanels.filter(\.isVisible).map { Double($0.pictureCount) }
+        case "measure-place-cursor", "measure-place-all":
+            let placement: PanelPlacement = op == "measure-place-all" ? .allDisplays : .cursor
+            defaults.set(placement.rawValue, forKey: Settings.Key.panelPlacement.rawValue)
+            return [1]
         case "command-ready": return [installed && app.tap?.trigger == .commandTab ? 1 : 0]
         case "grants": return [AXIsProcessTrusted() ? 1 : 0, CGPreflightScreenCaptureAccess() ? 1 : 0,
                                 Double(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0]
@@ -264,6 +283,7 @@ final class BlockedMainControl: @unchecked Sendable {
         case "stall": app.tap?.stallNextCallback(); return [Double(watchdogs)]
         case "watchdogs": return [Double(watchdogs)]
         case "last-focus": return [Double(latest.selected),Double(latest.failure),latest.releaseToListMs,latest.listingMs,latest.finishedRelativeToReleaseMs]
+        case "frame-stages": return app.panel.frameStages
         case "timing":
             let cost = app.tap?.callbackCost
             return [latest.listingMs, moveMs.last ?? -1, Double(cost?.count ?? 0), Double(cost?.ns ?? 0), Double(latest.inventoryCount)] + latest.stages

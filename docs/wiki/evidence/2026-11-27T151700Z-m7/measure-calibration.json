@@ -1,0 +1,97 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 7.949833
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "idleWork": {
+      "numbers": {
+        "captures": 0,
+        "discoveries": 0,
+        "inventoryReads": 0,
+        "quietMs": 5008.48925
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "memory": {
+      "numbers": {
+        "discoveries": 0,
+        "idleAfterBytes": 16237456,
+        "idleBeforeBytes": 16270224,
+        "panels": 0,
+        "releaseToVerifiedP50Ms": 8.562375,
+        "releaseToVerifiedP95Ms": 19.286708,
+        "requests": 0,
+        "sampledPeakBytes": 16335760,
+        "sessions": 100,
+        "verified": 100
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "performance": {
+      "numbers": {
+        "fixtureWindows": 10,
+        "frameAfterDelayP50Ms": 4.685374999999993,
+        "frameAfterDelayP95Ms": 6.377958000000007,
+        "frontP50Ms": 0.329125,
+        "frontP95Ms": 0.463333,
+        "heldSessions": 50,
+        "listedMax": 16,
+        "listedMin": 16,
+        "listingP50Ms": 10.754,
+        "listingP95Ms": 15.693292,
+        "meanCallbackMicroseconds": 10.413492204899779,
+        "moveP50Ms": 0.106875,
+        "moveP95Ms": 0.303291,
+        "ownerChecksP50Ms": 2.083417,
+        "ownerChecksP95Ms": 6.515209,
+        "peak30Bytes": 67716032,
+        "peakWindowCount": 30,
+        "quartzAndSetupP50Ms": 7.108417,
+        "quartzAndSetupP95Ms": 12.246209,
+        "quartzSnapshotP50Ms": 6.884917,
+        "quartzSnapshotP95Ms": 12.06175,
+        "tapEvents": 449
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "counts": {
+    "Passed": 6
+  },
+  "diagnostics": {
+    "idleGateWaitMs": 0.235542,
+    "originalFocusAtExit": 1
+  },
+  "phase": "quickAndWarm",
+  "run": "D4960558-93B2-43A6-9D0E-39AE867831B0",
+  "termination": "noFixtureFocus"
+}

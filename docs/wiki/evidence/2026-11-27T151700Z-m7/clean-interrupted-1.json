@@ -1,0 +1,65 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 2,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 13.27525
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "installedQuit": {
+      "numbers": {},
+      "outcome": "Untested",
+      "reason": "interrupted"
+    },
+    "installedShortcut": {
+      "numbers": {
+        "eligibleFixtureWindows": 2,
+        "exactFocusChanged": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "productionIdle": {
+      "numbers": {},
+      "outcome": "Untested",
+      "reason": "interrupted"
+    }
+  },
+  "counts": {
+    "Passed": 4,
+    "Untested": 2
+  },
+  "diagnostics": {
+    "idleGateWaitMs": 12013.990167,
+    "launchedExtractedCopy": 1,
+    "originalFocusAtExit": 1,
+    "persistentDefaultsUnchanged": 1,
+    "productionTapEnabled": 1
+  },
+  "phase": "productionIdle",
+  "run": "99DC418B-C4C4-437C-8285-609C27BFAADB",
+  "termination": "interrupted"
+}

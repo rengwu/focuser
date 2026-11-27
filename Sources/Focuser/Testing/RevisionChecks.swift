@@ -237,14 +237,16 @@ extension SelfTest {
         try preferenceAction("scope-active")
         try preferenceAction("place-active")
         let active = try functionSession(), activeDisplay = try worker.ask("panel-display").first
-        let activeOrder = try worker.ask("preferences-order")
+        let activeOrder = try worker.ask("preferences-order"), activeSurface = try worker.ask("panel-surface")
         try press(.escape); _ = try completed(active.samples)
         try preferenceAction("place-cursor")
         let cursor = try functionSession(), cursorDisplay = try worker.ask("panel-display").first
-        let cursorOrder = try worker.ask("preferences-order")
+        let cursorOrder = try worker.ask("preferences-order"), cursorSurface = try worker.ask("panel-surface")
         try press(.escape); _ = try completed(cursor.samples)
-        try record("panelPlacement", activeDisplay == 0 && cursorDisplay == 1 && Set(activeOrder) == Set(ids.prefix(2)) &&
-                   cursorOrder == Array(ids.suffix(1)), ["activeCount":Double(activeOrder.count),"cursorCount":Double(cursorOrder.count)])
+        let reusedWindow = activeSurface.count == 1 && activeSurface == cursorSurface
+        try record("panelPlacement", activeDisplay == 0 && cursorDisplay == 1 && reusedWindow &&
+                   Set(activeOrder) == Set(ids.prefix(2)) && cursorOrder == Array(ids.suffix(1)),
+                   ["activeCount":Double(activeOrder.count), "cursorCount":Double(cursorOrder.count), "reusedWindow":reusedWindow ? 1 : 0])
         guard try fixture.ask("render-display 0") == [1] else { throw TestIssue.fixtureUnavailable }
         try wait {
             let windows = WindowInventory.read(onlyOwner: fixture.pid).targets

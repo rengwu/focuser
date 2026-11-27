@@ -129,3 +129,21 @@ Run `swift test`, `swift test -c release`, then the two signed checks below. The
 The live run requires the existing grants, an idle desktop and two displays for the placement cases. It changes controls in a disposable suite. When the driver posts input to Settings, it requires the registered worker process and the exact key window number. The permission and login actions use the fixture provider. Picture checks use real ScreenCaptureKit on owned surfaces.
 
 Inspect the run’s exact focus, key cleanup and pointer restoration. Each custom shortcut records whether the host has that symbolic binding enabled, how many key-down events reached the fixture, and whether the chosen window gained focus. The mirrored run records the number of displays, captures and displayed pictures. An outside click must reach the fixture. For F13, the empty-list and stalled-inventory cases check that the original fixture receives both halves of a plain Space press. They also check that a late inventory cannot reopen the panel. [M6 verification](runs/2026-11-27T143821Z-m6-settings.md)
+
+## M7 measurements and clean install
+
+Build a production archive first. Run the signed checks one at a time with the desktop available.
+
+```sh
+./build.sh
+./selftest.sh --clean-install
+./selftest.sh --measure-switching
+./selftest.sh --measure-retention
+./selftest.sh
+./selftest.sh --settings
+./selftest.sh --settings-renders
+```
+
+The clean-install check extracts that archive into a fresh folder, checks its signature and designated requirement, and records Gatekeeper’s assessment. It passes temporary preferences to the production copy at launch. The guard verifies two eligible fixture windows, observes the exact switch, measures the production process over five idle minutes and checks termination and persistent defaults.
+
+The measurement driver records the 80 ms delay separately from drawing time. It profiles matched 30-window sessions on one and two panels and measures each footprint after 100 held switches. It reads the footprint at one second and after the ten-second view retention interval. A final switch measures the main-thread work and first frame after rebuilding the hidden views. The lone function key has zero configured delay. On mirrored displays, the frame and selection timings include every visible panel. The picture trace distinguishes a tile filled from cache at reveal from a new capture delivered to the visible panels. The retention command keeps the same worker and ten windows through 100, 200 and 300 held sessions. It takes a VM snapshot at each checkpoint after the quiet interval, then checks the registered worker with leaks. It repeats on two panels. The three run records contain the production archive check, timing distributions, visible and idle memory, fixture-only demo and coverage boundaries. [Clean installation](runs/2026-11-27T151700Z-m7-clean-install.md) · [Measurements](runs/2026-11-27T151700Z-m7-measurements.md) · [Final regression](runs/2026-11-27T151700Z-m7-regression.md)

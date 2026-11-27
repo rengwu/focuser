@@ -17,6 +17,8 @@ With the panel on all displays, each display lays out the same sequence of windo
 
 Glass uses one 46% backing around all the tiles. Titles sit directly on it. The lowest caption contrast measured over gradient, white and black wallpaper was 7.27:1. [Glass comparison](../verification/runs/2026-11-27T135946Z-m5-glass.md)
 
+While a modifier remains held and the window list is ready, Focuser can lay out tiles offscreen during the reveal delay. The panel and picture requests wait until the delay expires. A single panel moves between displays. Mirroring adds a native panel on each other display and shares one set of captured pictures. After ten seconds without another switching session, Focuser releases the hidden tile views and keeps the bounded picture cache for the next switch.
+
 Each tile starts with its app icon and title or a picture cached from an earlier switch. Once the panel appears, ScreenCaptureKit refreshes the selected window first and then the visible tiles nearest the selection. The caption and placeholder share an app icon rasterized for the panel’s display. The picture is centred and fitted to the same rectangle as the placeholder. Turning off window pictures or losing Screen Recording returns the tiles to icons. A quick switch ends before discovery and capture. [Pictures brief](../build/m3-pictures.md)
 
 ## Verify

@@ -201,12 +201,16 @@ enum FocusOutcome: Int {
 final class InventoryReader: @unchecked Sendable {
     private var owners: [pid_t: WindowOwner] = [:]
     private var displayMap: DisplayMap?
+    #if FOCUSER_TESTING
+    private(set) var readCount = 0
+    #endif
     func screensChanged() { displayMap = nil }
     func forget(_ pid: pid_t) { owners.removeValue(forKey: pid) }
 
     func read(audit: Bool = false, onlyOwner: pid_t? = nil, excluded: Set<String> = [],
               onlyWindow: CGWindowID? = nil) -> WindowInventory {
         #if FOCUSER_TESTING
+        readCount += 1
         let start = now()
         #endif
         let trusted = AXIsProcessTrusted(), pid = frontPID()
@@ -217,6 +221,9 @@ final class InventoryReader: @unchecked Sendable {
         let options: CGWindowListOption = onlyWindow != nil ? [.optionIncludingWindow] :
             (audit ? [.excludeDesktopElements] : [.excludeDesktopElements, .optionOnScreenOnly])
         let rows = CGWindowListCopyWindowInfo(options, onlyWindow ?? 0) as? [NSDictionary] ?? []
+        #if FOCUSER_TESTING
+        let quartzMs = elapsed(start) - frontMs
+        #endif
         let map = displayMap ?? DisplayMap()
         displayMap = map
         let desktops = Desktops(map)
@@ -253,7 +260,7 @@ final class InventoryReader: @unchecked Sendable {
                                                validating: onlyWindow != nil)
         }
         #if FOCUSER_TESTING
-        inventory.stages = [frontMs,inputsMs,elapsed(checking)]
+        inventory.stages = [frontMs,inputsMs,elapsed(checking),quartzMs]
         #endif
         for row in batches.flatMap(\.checked).sorted(by: { $0.index < $1.index }) {
             if let target = row.target { inventory.targets.append(target) }

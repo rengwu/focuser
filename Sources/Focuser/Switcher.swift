@@ -2,8 +2,9 @@ import AppKit
 import FocuserCore
 
 @MainActor final class Switcher: NSObject, NSApplicationDelegate {
-    private(set) var panel = SwitchPanel()
-    private var panelsByDisplay: [CGDirectDisplayID: SwitchPanel] = [:]
+    let panel = SwitchPanel()
+    static let hiddenViewRetention: TimeInterval = 10
+    private var mirrors: [SwitchPanel] = []
     private(set) var sessionPanels: [SwitchPanel] = []
     private var screens: [NSScreen] = []
     private var cursorDisplay: CGDirectDisplayID?
@@ -116,7 +117,7 @@ import FocuserCore
         })
         configure()
         #if FOCUSER_TESTING
-        worker?.listen(self, listingQueue: queue)
+        worker?.listen(self, listingQueue: queue, reader: reader)
         if let idleRun { measureIdle(idleRun) }
         if worker != nil || idleRun != nil { return }
         #endif
@@ -139,21 +140,26 @@ import FocuserCore
         let ids = settings.panelPlacement.panels(available: connected.compactMap(\.displayNumber), focused: focused, cursor: cursorDisplay)
         screens = ids.compactMap { id in connected.first { $0.displayNumber == id } }
         screen = screens.first
-        sessionPanels = ids.map { id in
-            if let existing = panelsByDisplay[id] { return existing }
-            let surface: SwitchPanel
-            if panelsByDisplay.isEmpty { surface = panel } else { surface = SwitchPanel(); bind(surface) }
-            panelsByDisplay[id] = surface
-            return surface
+    }
+
+    private func preparePanels() {
+        // A single panel moves with its chosen display. Only simultaneous
+        // mirrors require additional windows and their backing surfaces.
+        let needed = max(0, screens.count - 1)
+        if mirrors.count > needed { mirrors.removeLast(mirrors.count - needed) }
+        while mirrors.count < needed {
+            let surface = SwitchPanel()
+            bind(surface)
+            mirrors.append(surface)
         }
-        if let reference = sessionPanels.first { panel = reference }
+        sessionPanels = [panel] + mirrors
     }
 
     private func refreshDisplays() {
-        let connected = Set(NSScreen.screens.compactMap(\.displayNumber))
-        for (id, surface) in panelsByDisplay where !connected.contains(id) {
-            surface.close()
-            panelsByDisplay.removeValue(forKey: id)
+        if session == nil {
+            let available = max(0, NSScreen.screens.count - 1)
+            if mirrors.count > available { mirrors.removeLast(mirrors.count - available) }
+            return
         }
         guard let id = session, listed, tap?.isActive(id) == true else { return }
         let oldReference = screen?.displayNumber
@@ -194,6 +200,7 @@ import FocuserCore
     private func configure() {
         let previousExclusions = settings.excludedBundleIDs
         settings = Settings(defaults: defaults)
+        if session == nil && settings.panelPlacement != .allDisplays { mirrors.removeAll() }
         if !settings.showPictures { pictures.clear() }
         preferences?.item.isVisible = !settings.hideMenuBarIcon
         #if FOCUSER_TESTING
@@ -295,7 +302,10 @@ import FocuserCore
                 guard id == session, pendingRelease == nil else { return }
                 if listed { move(direction) } else { pendingMoves.append(direction) }
                 #if FOCUSER_TESTING
-                if panel.isVisible { panel.flush(); worker?.moveMs.append(elapsed(uptime)) }
+                if panel.isVisible {
+                    sessionPanels.forEach { $0.flush() }
+                    worker?.moveMs.append(elapsed(uptime))
+                }
                 #endif
             }
         }
@@ -386,18 +396,31 @@ import FocuserCore
 
     private func reveal(_ id: UInt64) {
         guard session == id, listed, !panel.isVisible, pendingRelease == nil,
-              let tap, tap.canReveal(id, began: began, delay: delay) else { return }
-        guard selection.selected != nil, !screens.isEmpty, sessionPanels.count == screens.count else {
+              let tap, tap.isActive(id) else { return }
+        #if FOCUSER_TESTING
+        let drawingStarted = now()
+        defer { worker?.current.frameMainMs += elapsed(drawingStarted) }
+        #endif
+        guard selection.selected != nil, !screens.isEmpty else {
             failedPresentation(id)
             return
         }
         let enabled = settings.showPictures && pictures.permitted
         if !enabled { pictures.clear() }
-        let ordered = selection.order.compactMap { targets[$0] }
+        // Use the remainder of the reveal delay for offscreen layout. A release
+        // interrupts preparation and only an active session can order a window.
+        if panel.layout == nil {
+            preparePanels()
+            let ordered = selection.order.compactMap { targets[$0] }
+            for (surface, display) in zip(sessionPanels, screens) {
+                guard surface.prepare(ordered, screen: display, settings: settings, cached: pictures.image,
+                                      held: { tap.isActive(id) }) else { failedPresentation(id); return }
+            }
+        }
+        guard tap.canReveal(id, began: began, delay: delay) else { return }
         var sizes: [WindowKey: CGSize] = [:]
         for (surface, display) in zip(sessionPanels, screens) {
-            guard surface.show(ordered, selected: selection.selected, screen: display, settings: settings,
-                               cached: pictures.image, held: { tap.isActive(id) }), let layout = surface.layout else {
+            guard surface.present(selection.selected, held: { tap.isActive(id) }), let layout = surface.layout else {
                 failedPresentation(id)
                 return
             }
@@ -460,6 +483,17 @@ import FocuserCore
         targets.removeAll(keepingCapacity: true)
         selection = Selection(order: [], current: nil, direction: .next)
         pendingMoves.removeAll(keepingCapacity: true)
+        if panel.hasTileViews || !mirrors.isEmpty {
+            // Keep the backing surfaces across rapid switches. Once switching
+            // stops, only the bounded picture cache needs to survive.
+            let ended = ticket
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.hiddenViewRetention) { [weak self] in
+                guard let self, ticket == ended, session == nil else { return }
+                panel.discardHiddenViews()
+                mirrors.forEach { $0.discardHiddenViews() }
+                mirrors.removeAll()
+            }
+        }
     }
     private func cancel() {
         permit.cancel()

@@ -6,14 +6,14 @@ Native Swift and AppKit. Hold ⌘Tab to see individual windows and release ⌘ t
 
 There is no release yet. [Build Focuser from source](#build).
 
-![Focuser showing three fixture windows in the Glass panel](docs/wiki/evidence/2026-11-27T135946Z-m5-glass/glass-medium-dark-gradient.png)
+![Focuser showing three fixture windows in the Glass panel](docs/wiki/evidence/2026-11-27T151700Z-m7/demo.png)
 
 ## Features
 
 - Tap ⌘Tab to switch back to the previous window. Hold ⌘ and use Tab, ⇧Tab or the arrow keys to choose another. Click a tile to focus it, or press Escape to cancel.
 - See windows on the current desktop of each display. Limit the list to the active display or leave out individual apps. Focuser’s Settings and setup windows appear alongside other ordinary windows.
-- See a picture of each window, refreshed while the panel is open. Turn pictures off to use app icons and titles.
-- Record a shortcut with ⌘, ⌥ or ⌃, or use a lone F1–F20 key to open the panel until you choose. Put the panel on the active display, the cursor’s display or every display.
+- Cached window pictures appear as soon as the panel opens. Focuser refreshes visible pictures, starting with the selection. Turn pictures off to use app icons and titles.
+- Record a shortcut with ⌘, ⌥ or ⌃, or use a lone F1–F20 key to open the panel. Press Return or click a tile to choose. Put the panel on the active display, the cursor’s display or every display.
 - Choose Glass or Blurred, and adjust picture size and panel delay in Settings.
 - Launch at login or hide the menu bar icon. Reopen the app to get back to Settings. Window pictures stay in memory. Focuser runs locally without telemetry.
 

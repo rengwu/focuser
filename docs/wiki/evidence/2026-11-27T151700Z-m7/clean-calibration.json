@@ -1,0 +1,75 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 2,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 14.045333
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "installedQuit": {
+      "numbers": {
+        "persistentDefaultsUnchanged": 1,
+        "terminated": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "installedShortcut": {
+      "numbers": {
+        "eligibleFixtureWindows": 2,
+        "exactFocusChanged": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "productionIdle": {
+      "numbers": {
+        "cpuSeconds": 0.007310041666666667,
+        "endFootprintBytes": 16139128,
+        "interruptWakeups": 10,
+        "packageIdleWakeups": 0,
+        "percentOfOneCore": 0.0024362573536317322,
+        "startFootprintBytes": 16892792,
+        "wallSeconds": 300.052112958
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "counts": {
+    "Passed": 6
+  },
+  "diagnostics": {
+    "idleGateWaitMs": 205202.488542,
+    "launchedExtractedCopy": 1,
+    "originalFocusAtExit": 1,
+    "persistentDefaultsUnchanged": 1,
+    "productionTapEnabled": 1
+  },
+  "phase": "productionQuit",
+  "run": "B8444750-1FA9-49DB-AF0B-8724AA1ECF26",
+  "termination": "completed"
+}
