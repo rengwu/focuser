@@ -79,7 +79,7 @@ No third-party packages. Settings live in UserDefaults. Nothing is written to di
 ### M5. Measurement and release
 
 - Measure every [budget](research/alignment.md#merged-budgets) on the release build; fix or record what misses.
-- App icon, README, release notes, a release archive. Publishing waits for the user.
+- README, release notes, a release archive. Publishing waits for the user. The app icon is deferred ([DEC-024](decisions.md#round-3-2026-11-27)).
 
 ## Questions for the user, by milestone
 
@@ -87,4 +87,4 @@ Batched into a grill form when that milestone needs them:
 
 - **Before M3 verification:** grant Screen Recording to Focuser (only the user can).
 - **Before M4:** the tab grouping (with a preview), the picture-size and delay ranges, and how apps are left out.
-- **Before M5:** the app icon direction, and whether and where to publish.
+- **Before M5:** whether and where to publish. (The icon is deferred.)

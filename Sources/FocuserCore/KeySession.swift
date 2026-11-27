@@ -13,6 +13,7 @@ public enum Gesture: Equatable, Sendable {
 }
 
 public struct KeyResponse: Sendable {
+    public init(consume: Bool, gesture: Gesture?) { self.consume = consume; self.gesture = gesture }
     public var consume: Bool
     public var gesture: Gesture?
 }

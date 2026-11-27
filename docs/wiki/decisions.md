@@ -33,13 +33,32 @@ Source: the user's submitted grill form ("Focuser — round 1"), asked after the
 | DEC-018 | Next: a spike proves the risky parts, then the plan, then the build. | User choice. Claude had suggested writing the plan during the spike; the user chose the plan after it. |
 | DEC-019 | The spike runs on the user's own login, with the user watching. | User choice; Claude's position. Codex had recommended a separate test login or a VM. |
 
+## Round 2 — 2026-11-27
+
+Source: the user's submitted grill form ("Focuser — round 2"), asked before M4 while M1 was being built. The user also granted Screen Recording to `local.focuser` (question 19).
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| DEC-020 | Settings has three toolbar tabs. **General:** switch windows with, show windows from, launch at login, show menu bar icon, and permission status. **Appearance:** show window pictures, picture size, panel material, delay before the panel appears. **Apps:** apps to leave out. | User choice; matched Claude's recommendation. Refines DEC-014. |
+| DEC-021 | The picture-size slider covers 64–256 pt; the default stays 128 pt. The panel still shrinks to fit the display, down to 40 pt. | User choice. Claude had recommended 80–200 pt. |
+| DEC-022 | The delay slider covers 0–250 ms; the default stays 80 ms. | User choice; matched the recommendation. |
+| DEC-023 | In Apps, + shows a menu of running apps plus **Choose Other App…** (a file panel); − removes the selected app. Apps are stored by bundle identifier. | User choice; matched the recommendation. |
+
+## Round 3 — 2026-11-27
+
+Source: the user's submitted grill form ("Focuser — round 3 (icon)"), which offered four first icon directions (Spotlight, Lens, Brackets, Panel).
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| DEC-024 | Icon design is deferred. Until it resumes, Focuser has no custom app icon, and the menu bar uses an SF Symbol as a stand-in. | User's note: "leave icon design alone for now. defer it". |
+
 ## Corrections
 
 - **2026-11-27, DEC-001.** The round-1 form said that if Focuser "quits, crashes or hangs, the system's ⌘Tab works again on the next press". The [spike](spikes/2026-11-27-switching.md) measured it: a quit or `kill -9` gives the system ⌘Tab back at once, and a busy main thread doesn't delay typing, because the tap has its own thread. But while the *whole process* is stopped, macOS holds keyboard input for about 5.5 s until it disables the tap; then typing and the system ⌘Tab work again, and the first held key arrives late. The build keeps the tap callback light on its own thread and adds an in-process watchdog that turns the tap off if that thread stops responding; a process stopped by a debugger can still cause the pause. The decision stands; this corrects its basis.
 
 ## Open questions
 
-- **Settings tabs.** How the ten settings split into tabs. Claude will propose a grouping with a preview.
-- **Slider ranges.** Picture size 80–200 pt (Claude's proposal; the user asked for pushback and Claude has none, except that larger pictures cost more memory and capture time, and the panel still shrinks to fit the display). The range for the delay before the panel appears.
-- **Apps to leave out.** Chosen by app (bundle identifier), in a list with + and −, as Apparate's folder list. Not yet confirmed.
-- **Second display.** Whether the user has one for testing; the Mac had one display during research.
+- **App icon.** Deferred by the user ([DEC-024](#round-3-2026-11-27)); the four first directions are kept for when it resumes.
+- **Publishing.** Whether and where to publish, before release (M5).
+
+Settled since round 1: the settings tabs, slider ranges and how apps are left out (round 2); a second display is available for testing (2560 × 1440, used in the spike).

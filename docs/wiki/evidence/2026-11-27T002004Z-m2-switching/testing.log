@@ -1,0 +1,44 @@
+Building for production...
+[1 / 7]
+Build complete! (0.45 sec)
+build/Focuser.app: replacing existing signature
+Executable=~/Projects/focuser/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+Building for production...
+[1 / 4]
+Build complete! (0.43 sec)
+build/FocuserFixture.app: replacing existing signature
+Executable=~/Projects/focuser/build/Focuser.app/Contents/MacOS/Focuser
+Identifier=local.focuser
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2374 flags=0x2(adhoc) hashes=68+3 location=embedded
+VersionPlatform=1
+VersionMin=1769472
+VersionSDK=1769472
+Hash type=sha256 size=32
+CandidateCDHash sha256=b694e7d3eb9555ee8f6f9823100a1674c2d2b4dc
+CandidateCDHashFull sha256=b694e7d3eb9555ee8f6f9823100a1674c2d2b4dcd91487e6a7ff2ebfc6bd0cbd
+Hash choices=sha256
+CMSDigest=b694e7d3eb9555ee8f6f9823100a1674c2d2b4dcd91487e6a7ff2ebfc6bd0cbd
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=540672
+Executable Segment flags=0x1
+Page size=16384
+CDHash=b694e7d3eb9555ee8f6f9823100a1674c2d2b4dc
+Signature=adhoc
+Info.plist entries=9
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=1 size=56
+Total signatures=1
+Chosen signature=1
+Build 1 CDHash=64cebeedfdc34e0599a963ec5b9808d46c5284db
+Build 2 CDHash=d6a0f88f68d5faaeeb954154537af82183e75ddb
+Termination: completed
+Build 1 CDHash=64cebeedfdc34e0599a963ec5b9808d46c5284db
+Build 2 CDHash=d6a0f88f68d5faaeeb954154537af82183e75ddb
+Termination: completed
+Build 1 CDHash=b694e7d3eb9555ee8f6f9823100a1674c2d2b4dc
+Build 2 CDHash=bb31ec05b54e86f578616ba2cec80a77f3addc84
+Termination: completed

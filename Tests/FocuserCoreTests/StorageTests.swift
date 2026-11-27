@@ -40,7 +40,7 @@ import FocuserCore
     #expect(s.showPictures && s.pictureHeight == 128 && s.panelMaterial == .glass)
     #expect(s.panelDelayMilliseconds == 80 && !s.hideMenuBarIcon && s.excludedBundleIDs.isEmpty)
     s.shortcut = .optionTab; s.displayScope = .thisDisplay; s.showPictures = false
-    s.pictureHeight = 199; s.panelMaterial = .blurred; s.panelDelayMilliseconds = 0
+    s.pictureHeight = 224; s.panelMaterial = .blurred; s.panelDelayMilliseconds = 0
     s.hideMenuBarIcon = true; s.excludedBundleIDs = ["fixture.one","fixture.two"]
     s.save(to: store)
     let reopened = try #require(UserDefaults(suiteName: name))
@@ -52,7 +52,7 @@ import FocuserCore
     let name = "test.focuser.core." + UUID().uuidString
     let store = try #require(UserDefaults(suiteName: name))
     defer { store.removePersistentDomain(forName: name) }
-    for (height, delay, expectedHeight, expectedDelay) in [(-7,999,80,250),(999,-7,200,0)] {
+    for (height, delay, expectedHeight, expectedDelay) in [(-7,999,64,250),(64,0,64,0),(72,120,72,120),(256,250,256,250),(999,-7,256,0)] {
         store.set(height, forKey: "pictureHeight"); store.set(delay, forKey: "panelDelayMilliseconds")
         let s = Settings(defaults: store)
         #expect(s.pictureHeight == expectedHeight && s.panelDelayMilliseconds == expectedDelay)
@@ -61,7 +61,7 @@ import FocuserCore
     store.set(3, forKey: "showPictures"); store.set("future", forKey: "shortcut")
     #expect(Settings(defaults: store) == Settings())
     var s = Settings(); s.pictureHeight = Int.max; s.panelDelayMilliseconds = Int.min
-    #expect(s.pictureHeight == 200 && s.panelDelayMilliseconds == 0)
+    #expect(s.pictureHeight == 256 && s.panelDelayMilliseconds == 0)
 }
 
 @Test func revealDelayUsesConfiguredValueAndCallbackClock() {

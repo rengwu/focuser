@@ -1,0 +1,18 @@
+Building for production...
+[2 / 4] Focuser-product
+[4 / 5] Focuser-product
+[6 / 8] Focuser-product
+[7 / 8] Focuser-product
+Build complete! (12.27 sec)
+build/Focuser.app: replacing existing signature
+Executable=~/Projects/focuser/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+Building for production...
+Build complete! (0.25 sec)
+build/FocuserFixture.app: replacing existing signature
+Build 1 CDHash=b694e7d3eb9555ee8f6f9823100a1674c2d2b4dc
+Build 2 CDHash=bb31ec05b54e86f578616ba2cec80a77f3addc84
+local/m2/selftest-1B2EA995-83BA-421C-9F2A-9E19FED8A522.json
+{'Passed': 37, 'Untested': 10, 'Failed': 1}
+Failed freeze {'deliveredWhileStopped': 0, 'deliveryMs': 8011.373291, 'secondKeyPostedAfterStopMs': 5508.780791, 'secondPlainKeyMs': 1.836125, 'stopMs': 8003.495708}
+Termination: completed

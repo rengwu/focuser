@@ -1,0 +1,111 @@
+import AppKit
+import PrivateWindowAPI
+
+func axValue(_ element: AXUIElement, _ attribute: String) -> CFTypeRef? {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return nil }
+    return value
+}
+
+func appElement(_ pid: pid_t) -> AXUIElement {
+    let app = AXUIElementCreateApplication(pid)
+    AXUIElementSetMessagingTimeout(app, 0.08)
+    return app
+}
+
+func axElement(_ parent: AXUIElement, _ key: String) -> AXUIElement? {
+    guard let value = axValue(parent, key), CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
+    return (value as! AXUIElement)
+}
+
+func frontPID() -> pid_t? {
+    guard let front = NSWorkspace.shared.frontmostApplication, !front.isTerminated else { return nil }
+    return front.processIdentifier
+}
+
+func focusedKey(_ pid: pid_t) -> WindowKey? {
+    guard let element = axElement(appElement(pid), kAXFocusedWindowAttribute) else { return nil }
+    let id = FSWindowID(element)
+    return id == 0 ? nil : WindowKey(pid: pid, id: id)
+}
+
+// AX messaging can wait on another app. Only observer installation on the main
+// run loop and delivery to recency belong on the AppKit thread.
+private struct ObserverHandle: @unchecked Sendable {
+    let value: AXObserver?
+}
+
+@MainActor final class FocusTracker {
+    var onFocus: ((WindowKey) -> Void)?
+    private let queue = DispatchQueue(label: "Focuser.recency", qos: .userInitiated)
+    private var observer: AXObserver?
+    private var observedPID: pid_t?
+    private var notification: NSObjectProtocol?
+    private var generation: UInt64 = 0
+    private var reading = false
+    private var readAgain = false
+
+    func start() {
+        if notification == nil {
+            notification = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification,
+                object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.sync() }
+            }
+        }
+        sync()
+    }
+    private func detach() {
+        generation &+= 1
+        if let observer { CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes) }
+        observer = nil; observedPID = nil
+        reading = false; readAgain = false
+    }
+    func stop() {
+        if let notification { NSWorkspace.shared.notificationCenter.removeObserver(notification) }
+        notification = nil
+        detach()
+    }
+    private func sync() {
+        let front = frontPID()
+        if front == observedPID { readFocus(); return }
+        detach()
+        guard let front else { return }
+        observedPID = front
+        let token = generation
+        queue.async { [self] in
+            var new: AXObserver?
+            let callback: AXObserverCallback = { _, _, _, context in
+                guard let context else { return }
+                let tracker = Unmanaged<FocusTracker>.fromOpaque(context).takeUnretainedValue()
+                MainActor.assumeIsolated { tracker.readFocus() }
+            }
+            let created = AXObserverCreate(front, callback, &new) == .success
+            let installed = created && new.map {
+                AXObserverAddNotification($0, appElement(front), kAXFocusedWindowChangedNotification as CFString,
+                    Unmanaged.passUnretained(self).toOpaque()) == .success
+            } == true
+            let handle = ObserverHandle(value: installed ? new : nil)
+            DispatchQueue.main.async { [self] in
+                guard generation == token else { return }
+                observer = handle.value
+                if let observer { CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes) }
+                readFocus()
+            }
+        }
+    }
+    private func readFocus() {
+        guard let pid = observedPID else { return }
+        if reading { readAgain = true; return }
+        reading = true
+        let token = generation
+        queue.async { [self] in
+            let key = focusedKey(pid)
+            DispatchQueue.main.async { [self] in
+                guard generation == token else { return }
+                reading = false
+                if readAgain { readAgain = false; readFocus() }
+                else if frontPID() == pid, let key { onFocus?(key) }
+            }
+        }
+    }
+}

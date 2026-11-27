@@ -1,0 +1,1543 @@
+{
+  "cases" : {
+    "accessory" : {
+      "numbers" : {
+        "expected" : 1,
+        "extra" : 0,
+        "missing" : 0,
+        "precondition" : 1,
+        "waitMs" : 10.747875
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "arrows" : {
+      "numbers" : {
+        "columns" : 2,
+        "down" : 1,
+        "expectedDown" : 1,
+        "firstSelection" : 1,
+        "left" : 1,
+        "next" : 0,
+        "right" : 0,
+        "up" : 1,
+        "windowCount" : 2
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "busy" : {
+      "numbers" : {
+        "addedP95Ms" : -6.747291000000001,
+        "busyAfterTapP50Ms" : 1.245458,
+        "busyAfterTapP95Ms" : 3.145708,
+        "busyAfterTapWorstMs" : 8.144042,
+        "busyBeforeTapP50Ms" : 0.528333,
+        "busyBeforeTapP95Ms" : 1.193583,
+        "busyBeforeTapWorstMs" : 8.197208,
+        "busyBlocks" : 10,
+        "busyInsideTapP50Ms" : 0.017959,
+        "busyInsideTapP95Ms" : 0.033333,
+        "busyInsideTapWorstMs" : 0.127042,
+        "busyTotalP50Ms" : 1.831292,
+        "busyTotalP95Ms" : 4.15475,
+        "busyTotalWorstMs" : 16.349708,
+        "controlP50Ms" : 1.651083,
+        "controlP95Ms" : 10.902041,
+        "controlWorstMs" : 24.58625,
+        "longestPairedBlockMs" : 585.213292,
+        "normalAfterTapP50Ms" : 0.598083,
+        "normalAfterTapP95Ms" : 2.239167,
+        "normalAfterTapWorstMs" : 6.481209,
+        "normalBeforeTapP50Ms" : 0.470333,
+        "normalBeforeTapP95Ms" : 3.104292,
+        "normalBeforeTapWorstMs" : 11.469208,
+        "normalInsideTapP50Ms" : 0.016375,
+        "normalInsideTapP95Ms" : 0.025042,
+        "normalInsideTapWorstMs" : 0.026084,
+        "normalSamples" : 20,
+        "normalTotalP50Ms" : 1.313667,
+        "normalTotalP95Ms" : 3.814958,
+        "normalTotalWorstMs" : 17.959542,
+        "samplesPerBlockedState" : 100
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "closeDuringHold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "commandInterception" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "continuity" : {
+      "numbers" : {
+        "axAfter" : 1,
+        "axBefore" : 1,
+        "releaseToFocusMs" : 47.6705,
+        "screenAfter" : 1,
+        "screenBefore" : 1,
+        "versionAfter" : 2,
+        "versionBefore" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "cycle" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "escapeEarly" : {
+      "numbers" : {
+        "canceled" : 1,
+        "panelMs" : -1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "escapeVisible" : {
+      "numbers" : {
+        "canceled" : 1,
+        "panelMs" : 99.093625
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "freeze" : {
+      "numbers" : {
+        "deliveredWhileStopped" : 0,
+        "deliveryMs" : 8012.353875,
+        "secondKeyPostedAfterStopMs" : 5505.381041,
+        "secondPlainKeyMs" : 5.552667,
+        "stopMs" : 8004.268
+      },
+      "outcome" : "Failed",
+      "reason" : "expectationMismatch"
+    },
+    "freezeDisable" : {
+      "numbers" : {
+        "enabledBeforeStop" : 1,
+        "keyToDisableMs" : 5518.57875,
+        "readableTapSamples" : 604,
+        "stopToDisableMs" : 5518.95075,
+        "timeoutNotifications" : 0
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "freezeNative" : {
+      "numbers" : {
+        "addedSurfaceCount" : 1,
+        "probeAfterStopMs" : 5521.467208,
+        "signatureHeight" : 1117,
+        "signatureWidth" : 1728,
+        "surface0Height" : 1117,
+        "surface0Layer" : 20,
+        "surface0Width" : 1728,
+        "systemSwitcherDetected" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "fullscreen" : {
+      "numbers" : {
+        "expected" : 1,
+        "extra" : 0,
+        "missing" : 0,
+        "precondition" : 1,
+        "waitMs" : 683.283209
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "guard" : {
+      "numbers" : {
+        "accessibility" : 1,
+        "postAccess" : 1,
+        "screenRecording" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "hidden" : {
+      "numbers" : {
+        "expected" : 0,
+        "extra" : 0,
+        "missing" : 0,
+        "precondition" : 1,
+        "waitMs" : 33.483458
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "identical" : {
+      "numbers" : {
+        "expected" : 2,
+        "extra" : 0,
+        "missing" : 0,
+        "precondition" : 1,
+        "waitMs" : 16.646875
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "indicator" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "deferredToM3"
+    },
+    "listingDeadline" : {
+      "numbers" : {
+        "acceptedMs" : 96.894333,
+        "lateMainVerifiedMs" : 190.276125,
+        "listReadyRelativeToReleaseMs" : 5.175084,
+        "mainDeliveryMs" : 175.506459,
+        "timeoutObservedMs" : 171.024
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "liveShortcut" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "makeKeyOff" : {
+      "numbers" : {
+        "contentClicks" : 0,
+        "keyRecipientMatches" : 5,
+        "localMouseDownEvents" : 0,
+        "maxMs" : 45.0725,
+        "minMs" : 10.399167,
+        "rejected" : 0,
+        "requested" : 5,
+        "verified" : 5
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "makeKeyOn" : {
+      "numbers" : {
+        "contentClicks" : 0,
+        "keyRecipientMatches" : 5,
+        "localMouseDownEvents" : 5,
+        "maxMs" : 35.028708,
+        "minMs" : 8.351709,
+        "rejected" : 0,
+        "requested" : 5,
+        "verified" : 5
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "memory" : {
+      "numbers" : {
+        "idleAfterBytes" : 17924936,
+        "idleBeforeBytes" : 17056584,
+        "panels" : 0,
+        "releaseToVerifiedP50Ms" : 8.720291,
+        "releaseToVerifiedP95Ms" : 93.973333,
+        "sampledPeakBytes" : 18170696,
+        "sessions" : 100,
+        "verified" : 100
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "minimized" : {
+      "numbers" : {
+        "expected" : 1,
+        "extra" : 0,
+        "missing" : 0,
+        "precondition" : 1,
+        "waitMs" : 596.828625
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "missionControlDesktop" : {
+      "numbers" : {
+        "buttons" : 0,
+        "cards" : 0,
+        "displayGroups" : 0,
+        "groups" : 1,
+        "identified" : 0,
+        "lists" : 1,
+        "otherRoles" : 17,
+        "overview" : 1,
+        "overviewChildren" : 0,
+        "windowGroup" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "dockCardIdentityUnavailable"
+    },
+    "missionControlFixtures" : {
+      "numbers" : {
+        "buttons" : 0,
+        "cards" : 0,
+        "displayGroups" : 0,
+        "groups" : 1,
+        "identified" : 0,
+        "lists" : 1,
+        "otherRoles" : 18,
+        "overview" : 1,
+        "overviewChildren" : 0,
+        "windowGroup" : 0
+      },
+      "outcome" : "Untested",
+      "reason" : "dockCardIdentityUnavailable"
+    },
+    "nativeCalibration" : {
+      "numbers" : {
+        "repeats" : 2,
+        "surfaceLayer" : 20
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "nativeTabs" : {
+      "numbers" : {
+        "expected" : 1,
+        "extra" : 0,
+        "missing" : 0,
+        "precondition" : 1,
+        "waitMs" : 15.085167
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "option" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "optionNative" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "performance" : {
+      "numbers" : {
+        "fixtureWindows" : 10,
+        "frameAfterDelayP50Ms" : 5.102833000000004,
+        "frameAfterDelayP95Ms" : 8.858249999999998,
+        "frontP50Ms" : 0.367042,
+        "heldSessions" : 50,
+        "listedMax" : 19,
+        "listedMin" : 19,
+        "listingP50Ms" : 13.142125,
+        "listingP95Ms" : 21.182,
+        "meanCallbackMicroseconds" : 15.512385,
+        "moveP50Ms" : 0.108459,
+        "moveP95Ms" : 0.28975,
+        "ownerChecksP50Ms" : 4.605334,
+        "peak30Bytes" : 23593776,
+        "peakWindowCount" : 30,
+        "quartzAndSetupP50Ms" : 8.395166999999999,
+        "tapEvents" : 400
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "pictures10Cold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "deferredToM3"
+    },
+    "pictures10Warm" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "deferredToM3"
+    },
+    "pictures24Cold" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "deferredToM3"
+    },
+    "pictures24Warm" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "deferredToM3"
+    },
+    "pointerClick" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "pointerMove" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "pointerRest" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "quick" : {
+      "numbers" : {
+        "firstMs" : 9.374208,
+        "secondMs" : 108.073209,
+        "sessions" : 2
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "recovery" : {
+      "numbers" : {
+        "forwardFocusMs" : 36.151083,
+        "resumeToEnabledObservationMs" : 10.175583,
+        "reverseFocusMs" : 13.252917
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "return" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "secondDisplay" : {
+      "numbers" : {
+        "expected" : 2,
+        "extra" : 0,
+        "missing" : 0,
+        "precondition" : 1,
+        "waitMs" : 72.660917
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "secureInput" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "secureTyping" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "noKeysDuringSecureInput"
+    },
+    "sheet" : {
+      "numbers" : {
+        "expected" : 2,
+        "extra" : 0,
+        "missing" : 0,
+        "precondition" : 1,
+        "waitMs" : 18.593625
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "shiftRelease" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "stageManagerOn" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Untested",
+      "reason" : "settingsUnchanged"
+    },
+    "unassigned" : {
+      "numbers" : {
+
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    },
+    "watchdog" : {
+      "numbers" : {
+        "arrowMs" : 0.501083,
+        "deliveredWhileDisabled" : 1,
+        "disableMs" : 258.760958,
+        "verifiedAfterRecovery" : 1,
+        "watchdogNotifications" : 1
+      },
+      "outcome" : "Passed",
+      "reason" : "observed"
+    }
+  },
+  "desktops" : {
+    "appKitSeparateSpaces" : 1,
+    "appKitSeparateSpacesBeforeAppInit" : 0,
+    "currentRegularDesktops" : 2,
+    "distinctCurrentSpaces" : 2,
+    "distinctCurrentSpacesBeforeAppInit" : 2,
+    "managedDisplayRecords" : 2,
+    "screens" : 2,
+    "separateDespiteAppKit" : 0,
+    "separateDespiteAppKitBeforeAppInit" : 1
+  },
+  "diagnostics" : {
+    "busyBlock" : 10,
+    "busyBlockElapsedMs" : 499.185917,
+    "busyControlCount" : 100,
+    "busyEnabledCount" : 100,
+    "busyEndStillBlocked" : 1,
+    "busyMatchedTraceCount" : 100,
+    "busySwitchConfirmed" : 1,
+    "busySwitchDuringBlock" : 1,
+    "busySwitchEnabled" : 1,
+    "busyTraceCount" : 10,
+    "idleGateWaitMs" : 1.009875,
+    "missionControlDesktopCloseMs" : 27.969333,
+    "missionControlFixturesCloseMs" : 13.178333,
+    "originalFocusAtExit" : 1
+  },
+  "fixtureObservations" : [
+    {
+      "front" : false,
+      "instance" : "regular",
+      "stage" : "created",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 195.851041,
+      "front" : false,
+      "instance" : "regular",
+      "requestedSlot" : 1,
+      "stage" : "focusPending",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 268.226708,
+      "focusedSlot" : 1,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 1,
+      "stage" : "fixtureReady",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 15.75925,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "identical",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 36.327125,
+      "front" : false,
+      "instance" : "accessory",
+      "requestedSlot" : 0,
+      "stage" : "focusPending",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 0,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 94.444541,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "accessory",
+      "requestedSlot" : 0,
+      "stage" : "fixtureReady",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 9.912,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "accessory",
+      "stage" : "accessory",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 32.583292,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "hidden",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "hiddenOwner",
+          "slot" : 0,
+          "visible" : false
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "hiddenOwner",
+          "slot" : 1,
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 24.727792,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 0,
+      "stage" : "focusPending",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 139.681917,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 0,
+      "stage" : "fixtureReady",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 595.847375,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "minimized",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 1,
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 565.203667,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 0,
+      "stage" : "focusPending",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 684.235292,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 0,
+      "stage" : "fixtureReady",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 17.261666,
+      "focusedSlot" : 2,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "sheet",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "noExactWindow",
+          "slot" : 2,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 14.212583,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "nativeTabs",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "noExactWindow",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 27.086333,
+      "focusedSlot" : 1,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 1,
+      "stage" : "fixtureReady",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 71.319417,
+      "focusedSlot" : 1,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "secondDisplay",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 682.370084,
+      "focusedSlot" : 1,
+      "front" : true,
+      "instance" : "regular",
+      "stage" : "fullscreen",
+      "windows" : [
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "desktop(FocuserCore.DesktopAdmission.nonDesktop)",
+          "slot" : 1,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 58.392625,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 0,
+      "stage" : "focusPending",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 2,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 3,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 4,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 5,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 6,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 7,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 8,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 9,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 126.025042,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 0,
+      "stage" : "fixtureReady",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 2,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 3,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 4,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 5,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 6,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 7,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 8,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 9,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 83.355875,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 0,
+      "stage" : "focusPending",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 2,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 3,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 4,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 5,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 6,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 7,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 8,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 9,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 10,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 11,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 12,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 13,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 14,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 15,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 16,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 17,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 18,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 19,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 20,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 21,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 22,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 23,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 24,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 25,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 26,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 27,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 28,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "offScreen",
+          "slot" : 29,
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "elapsedMs" : 166.567667,
+      "focusedSlot" : 0,
+      "front" : true,
+      "instance" : "regular",
+      "requestedSlot" : 0,
+      "stage" : "fixtureReady",
+      "windows" : [
+        {
+          "appKitKey" : true,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 0,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 1,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 2,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 3,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 4,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 5,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 6,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 7,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 8,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 9,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 10,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 11,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 12,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 13,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 14,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 15,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 16,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 17,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 18,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 19,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 20,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 21,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 22,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 23,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 24,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 25,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 26,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 27,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 28,
+          "visible" : true
+        },
+        {
+          "appKitKey" : false,
+          "onActiveSpace" : true,
+          "reason" : "Included",
+          "slot" : 29,
+          "visible" : true
+        }
+      ]
+    }
+  ],
+  "missedSwitches" : [
+
+  ],
+  "phase" : "performance",
+  "termination" : "completed"
+}

@@ -1,0 +1,314 @@
+{
+  "absoluteBusyCriterion": {
+    "busy": {
+      "numbers": {
+        "busyAfterTapP50Ms": 0.591167,
+        "busyAfterTapP95Ms": 16.597875,
+        "busyAfterTapWorstMs": 16.61875,
+        "busyBatchMs": 571.271458,
+        "busyBeforeTapP50Ms": 0.655625,
+        "busyBeforeTapP95Ms": 14.368416,
+        "busyBeforeTapWorstMs": 15.988625,
+        "busyInsideTapP50Ms": 0.010917,
+        "busyInsideTapP95Ms": 0.021625,
+        "busyInsideTapWorstMs": 0.022666,
+        "busyTotalP50Ms": 1.506042,
+        "busyTotalP95Ms": 25.380375,
+        "busyTotalWorstMs": 26.5425,
+        "normalAfterTapP50Ms": 1.522084,
+        "normalAfterTapP95Ms": 2.330166,
+        "normalAfterTapWorstMs": 2.550583,
+        "normalBeforeTapP50Ms": 0.294125,
+        "normalBeforeTapP95Ms": 1.9825,
+        "normalBeforeTapWorstMs": 2.300292,
+        "normalInsideTapP50Ms": 0.009709,
+        "normalInsideTapP95Ms": 0.021,
+        "normalInsideTapWorstMs": 0.021375,
+        "normalTotalP50Ms": 2.250375,
+        "normalTotalP95Ms": 3.829709,
+        "normalTotalWorstMs": 4.554083,
+        "samplesPerState": 20
+      },
+      "outcome": "Failed",
+      "reason": "expectationMismatch"
+    },
+    "listingDeadline": {
+      "numbers": {
+        "acceptedMs": 83.556125,
+        "lateMainVerifiedMs": 196.037959,
+        "listReadyRelativeToReleaseMs": 3.4275,
+        "mainDeliveryMs": 178.899542,
+        "timeoutObservedMs": 161.234334
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "phase": "performance",
+    "termination": "completed"
+  },
+  "frontGuard": {
+    "diagnostics": {
+      "baselineFocusedWindowKnown": 0,
+      "baselineFrontKnown": 0,
+      "baselineIncludedCount": 9
+    },
+    "phase": "preflight",
+    "termination": "unsafeBaseline"
+  },
+  "fullscreenWait": {
+    "diagnostics": {
+      "missionControlDesktopCloseMs": 23.810084,
+      "missionControlFixturesCloseMs": 29.076125,
+      "originalFocusAtExit": 1
+    },
+    "phase": "fixtureFullscreen",
+    "termination": "timeout"
+  },
+  "interruption": {
+    "diagnostics": {
+      "missionControlDesktopCloseMs": 23.639833,
+      "missionControlFixturesCloseMs": 13.12075,
+      "originalFocusAtExit": 0
+    },
+    "phase": "rebuild",
+    "termination": "interrupted"
+  },
+  "missedSwitch": {
+    "cases": {
+      "busy": {
+        "numbers": {
+          "baselineMs": 3.062875,
+          "baselineP50Ms": 1.565708,
+          "busyMs": 41.34625,
+          "busyP50Ms": 1.313083,
+          "samplesPerState": 5
+        },
+        "outcome": "Failed",
+        "reason": "expectationMismatch"
+      },
+      "listingDeadline": {
+        "numbers": {
+          "acceptedMs": 89.969792,
+          "timeoutObservedMs": 170.394583
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "memory": {
+        "numbers": {
+          "idleAfterBytes": 18137928,
+          "idleBeforeBytes": 17089328,
+          "panels": 0,
+          "releaseToVerifiedP50Ms": 8.140416,
+          "releaseToVerifiedP95Ms": 108.464916,
+          "sampledPeakBytes": 18187080,
+          "sessions": 100,
+          "verified": 99
+        },
+        "outcome": "Failed",
+        "reason": "expectationMismatch"
+      },
+      "performance": {
+        "numbers": {
+          "fixtureWindows": 10,
+          "frameAfterDelayP50Ms": 5.298749999999998,
+          "frameAfterDelayP95Ms": 8.994,
+          "frontP50Ms": 0.400916,
+          "heldSessions": 50,
+          "listedMax": 19,
+          "listedMin": 19,
+          "listingP50Ms": 14.296041,
+          "listingP95Ms": 20.764917,
+          "meanCallbackMicroseconds": 13.448834999999999,
+          "moveP50Ms": 0.109167,
+          "moveP95Ms": 0.237625,
+          "ownerChecksP50Ms": 5.25,
+          "peak30Bytes": 22954824,
+          "peakWindowCount": 30,
+          "quartzAndSetupP50Ms": 9.06425,
+          "tapEvents": 400
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      }
+    },
+    "diagnostics": {
+      "idleGateWaitMs": 5005.794625,
+      "missionControlDesktopCloseMs": 23.293625,
+      "missionControlFixturesCloseMs": 20.539375,
+      "originalFocusAtExit": 1
+    },
+    "missedSwitches": [
+      {
+        "focusAfter200Ms": "original",
+        "focusAtCompletion": "original",
+        "listingMs": 85.518333,
+        "ordinal": 96,
+        "reason": "listingDeadline",
+        "releaseToListMs": 187.31275,
+        "requested": false,
+        "selectedExpected": true,
+        "verified": false
+      }
+    ],
+    "phase": "performance",
+    "termination": "completed"
+  },
+  "secondDeadlineMiss": {
+    "memory": {
+      "numbers": {
+        "idleAfterBytes": 17892144,
+        "idleBeforeBytes": 17417008,
+        "panels": 0,
+        "releaseToVerifiedP50Ms": 8.2185,
+        "releaseToVerifiedP95Ms": 116.670667,
+        "sampledPeakBytes": 18154288,
+        "sessions": 100,
+        "verified": 99
+      },
+      "outcome": "Failed",
+      "reason": "expectationMismatch"
+    },
+    "missedSwitches": [
+      {
+        "focusAfter200Ms": "original",
+        "focusAtCompletion": "original",
+        "listingMs": 84.383125,
+        "ordinal": 88,
+        "reason": "listingDeadline",
+        "releaseToListMs": 159.07175,
+        "requested": false,
+        "selectedExpected": true,
+        "verified": false
+      }
+    ],
+    "phase": "performance",
+    "termination": "completed"
+  },
+  "serialInventory": {
+    "cases": {
+      "busy": {
+        "numbers": {
+          "baselineMs": 1.293042,
+          "busyMs": 4.294958
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "listingDeadline": {
+        "numbers": {
+          "acceptedMs": 113.009417,
+          "timeoutObservedMs": 177.235291
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "memory": {
+        "numbers": {
+          "idleAfterBytes": 17777456,
+          "idleBeforeBytes": 16892720,
+          "panels": 0,
+          "releaseToVerifiedP50Ms": 28.7765,
+          "releaseToVerifiedP95Ms": 141.611667,
+          "sampledPeakBytes": 17875760,
+          "sessions": 100,
+          "verified": 97
+        },
+        "outcome": "Failed",
+        "reason": "expectationMismatch"
+      },
+      "performance": {
+        "numbers": {
+          "fixtureWindows": 10,
+          "frameAfterDelayP50Ms": 4.384124999999997,
+          "frameAfterDelayP95Ms": 4.857292000000001,
+          "heldSessions": 50,
+          "listedMax": 19,
+          "listedMin": 19,
+          "listingP50Ms": 30.508209,
+          "listingP95Ms": 39.661458,
+          "meanCallbackMicroseconds": 9.560025,
+          "moveP50Ms": 0.084333,
+          "moveP95Ms": 0.128959,
+          "peak30Bytes": 23774000,
+          "peakWindowCount": 30,
+          "tapEvents": 400
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      }
+    },
+    "diagnostics": {
+      "missionControlDesktopCloseMs": 36.121292,
+      "missionControlFixturesCloseMs": 17.533958,
+      "originalFocusAtExit": 1
+    },
+    "phase": "performance",
+    "termination": "completed"
+  },
+  "timingOrigin": {
+    "cases": {
+      "busy": {
+        "numbers": {
+          "baselineMs": 25.861791,
+          "busyMs": 47.179417
+        },
+        "outcome": "Failed",
+        "reason": "expectationMismatch"
+      },
+      "listingDeadline": {
+        "numbers": {
+          "acceptedMs": 110.884417,
+          "timeoutObservedMs": 174.558167
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "memory": {
+        "numbers": {
+          "idleAfterBytes": 17908528,
+          "idleBeforeBytes": 17105712,
+          "panels": 0,
+          "releaseToVerifiedP50Ms": 8.737458,
+          "releaseToVerifiedP95Ms": 120.09075,
+          "sampledPeakBytes": 17941296,
+          "sessions": 100,
+          "verified": 100
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "performance": {
+        "numbers": {
+          "fixtureWindows": 10,
+          "frameAfterDelayP50Ms": 5.543625000000006,
+          "frameAfterDelayP95Ms": 8.534374999999997,
+          "frontP50Ms": 0.385666,
+          "heldSessions": 50,
+          "listedMax": 19,
+          "listedMin": 19,
+          "listingP50Ms": 14.62825,
+          "listingP95Ms": 19.5755,
+          "meanCallbackMicroseconds": 13.204347499999999,
+          "moveP50Ms": 0.111792,
+          "moveP95Ms": 0.210583,
+          "ownerChecksP50Ms": 5.253125,
+          "peak30Bytes": 23970632,
+          "peakWindowCount": 30,
+          "quartzAndSetupP50Ms": 8.7605,
+          "tapEvents": 400
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      }
+    },
+    "diagnostics": {
+      "idleGateWaitMs": 55053.907,
+      "missionControlDesktopCloseMs": 50.074583,
+      "missionControlFixturesCloseMs": 19.632417,
+      "originalFocusAtExit": 1
+    },
+    "phase": "performance",
+    "termination": "completed"
+  }
+}

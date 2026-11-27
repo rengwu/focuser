@@ -1,0 +1,241 @@
+import AppKit
+import Carbon
+import FocuserCore
+
+enum TapNotice: Sendable {
+    case gesture(Gesture, callbackUptime: UInt64, callbackMinusRawEvent: Double?)
+    #if FOCUSER_TESTING
+    case testInputHandled
+    #endif
+    case watchdogDisabled
+    case ready(Bool), disabledByTimeout, disabledByUser, accessLost
+}
+
+// The tap thread never waits for the AppKit thread. The lock protects only the gesture and port bookkeeping.
+final class InputTap: @unchecked Sendable {
+    let location: CGEventTapLocation
+    #if FOCUSER_TESTING
+    var testTag: Int64?
+    var omitActivityForIdleControl = false
+    private var callbackSamples = (count: 0, ns: UInt64(0))
+    var callbackCost: (count: Int, ns: UInt64) { lock.withLock { callbackSamples } }
+    private var tracePlainTabs = false
+    private var tabTrace: [(UInt64,UInt64)] = []
+    func setTracing(_ enabled: Bool) -> [(UInt64,UInt64)] {
+        lock.withLock {
+            tracePlainTabs = enabled
+            let result = tabTrace
+            tabTrace.removeAll(keepingCapacity: true)
+            return result
+        }
+    }
+    private var forceStall = false
+    private var controlPaused = false
+    func measureWithTap(enabled: Bool) -> Bool {
+        lock.withLock {
+            guard running, let port else { return false }
+            controlPaused = !enabled
+            if CGEvent.tapIsEnabled(tap: port) != enabled { CGEvent.tapEnable(tap: port, enable: enabled) }
+            return CGEvent.tapIsEnabled(tap: port) == enabled
+        }
+    }
+    func stallNextCallback() { lock.withLock { forceStall = true } }
+    #endif
+    private let watchdog = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "Focuser.tap-watchdog", qos: .userInteractive))
+    private var callbackStart: UInt64?
+    private var suspendedByWatchdog = false
+    let trigger: CGEventFlags
+    private let report: @Sendable (TapNotice) -> Void
+    private let lock = NSLock()
+    private var session = KeySession()
+    private var running = false
+    private var responsiveness: NSObjectProtocol?
+    private var epoch = 0
+    private var loop: CFRunLoop?
+    private var port: CFMachPort?
+
+    init(location: CGEventTapLocation, trigger: CGEventFlags, report: @escaping @Sendable (TapNotice) -> Void) {
+        self.location = location
+        self.trigger = trigger
+        self.report = report
+        watchdog.setEventHandler { [weak self] in self?.checkCallback() }
+        watchdog.schedule(deadline: .distantFuture)
+        watchdog.resume()
+    }
+    deinit { watchdog.cancel() }
+
+    private func checkCallback() {
+        let old: Gesture? = lock.withLock {
+            guard let start = callbackStart, now() - start >= 250_000_000, let port, !suspendedByWatchdog else { return nil }
+            suspendedByWatchdog = true
+            CGEvent.tapEnable(tap: port, enable: false)
+            report(.watchdogDisabled)
+            return session.interrupted()
+        }
+        if let old { report(.gesture(old, callbackUptime: now(), callbackMinusRawEvent: nil)) }
+    }
+    func start() {
+        guard AXIsProcessTrusted() else { stop(); report(.accessLost); return }
+        let token: Int? = lock.withLock {
+            guard !running else { return nil }
+            running = true
+            // WindowServer waits for this accessory process on every subscribed key.
+            // Keep the listener responsive to input while allowing the computer to sleep.
+            #if FOCUSER_TESTING
+            let useActivity = !omitActivityForIdleControl
+            #else
+            let useActivity = true
+            #endif
+            if useActivity {
+                responsiveness = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
+                                                                       reason: "Respond to the global window shortcut")
+            }
+            epoch += 1
+            return epoch
+        }
+        guard let token else { return }
+        let thread = Thread { [self] in install(token) }
+        thread.name = "Focuser shortcut"
+        thread.qualityOfService = .userInteractive
+        thread.start()
+    }
+    func stop() {
+        let (oldPort, oldLoop) = lock.withLock {
+            epoch += 1
+            running = false
+            if let responsiveness { ProcessInfo.processInfo.endActivity(responsiveness) }
+            responsiveness = nil
+            _ = session.interrupted()
+            defer { port = nil; loop = nil }
+            return (port, loop)
+        }
+        if let oldPort { CFMachPortInvalidate(oldPort) }
+        if let oldLoop { CFRunLoopStop(oldLoop) }
+    }
+    func isActive(_ id: UInt64) -> Bool { lock.withLock { session.active == id } }
+    func canReveal(_ id: UInt64, began: UInt64, delay: UInt64) -> Bool {
+        lock.withLock { session.canReveal(id, began: began, now: now(), delay: delay) }
+    }
+    func end(_ id: UInt64) { lock.withLock { session.end(id) } }
+
+    private func install(_ token: Int) {
+        let mask = [CGEventType.keyDown, .keyUp, .flagsChanged].reduce(UInt64(0)) { $0 | (1 << $1.rawValue) }
+        guard let tap = CGEvent.tapCreate(tap: location, place: .headInsertEventTap, options: .defaultTap,
+            eventsOfInterest: mask, callback: { _, type, event, info in
+                guard let info else { return .passUnretained(event) }
+                let input = Unmanaged<InputTap>.fromOpaque(info).takeUnretainedValue()
+                return input.handle(type, event) ? nil : .passUnretained(event)
+            }, userInfo: Unmanaged.passUnretained(self).toOpaque()) else {
+            lock.withLock { if epoch == token { running = false } }
+            report(.ready(false))
+            return
+        }
+        let runLoop = CFRunLoopGetCurrent()!
+        let source = CFMachPortCreateRunLoopSource(nil, tap, 0)
+        CFRunLoopAddSource(runLoop, source, .commonModes)
+        let current = lock.withLock {
+            guard epoch == token else { return false }
+            port = tap
+            loop = runLoop
+            return true
+        }
+        if current {
+            CGEvent.tapEnable(tap: tap, enable: true)
+            report(.ready(CGEvent.tapIsEnabled(tap: tap)))
+            CFRunLoopRun()
+        }
+        CFMachPortInvalidate(tap)
+        CFRunLoopRemoveSource(runLoop, source, .commonModes)
+        lock.withLock { if epoch == token { running = false; port = nil; loop = nil } }
+    }
+
+    private func handle(_ type: CGEventType, _ event: CGEvent) -> Bool {
+        let time = now()
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            #if FOCUSER_TESTING
+            if lock.withLock({ controlPaused }) { return false }
+            #endif
+            let (old, tap) = lock.withLock { (session.interrupted(), port) }
+            if let old { report(.gesture(old, callbackUptime: time, callbackMinusRawEvent: nil)) }
+            report(type == .tapDisabledByTimeout ? .disabledByTimeout : .disabledByUser)
+            if AXIsProcessTrusted(), let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            else { report(.accessLost) }
+            return false
+        }
+        #if FOCUSER_TESTING
+        if let testTag, event.getIntegerValueField(.eventSourceUserData) != testTag { return false }
+        #endif
+        lock.withLock {
+            callbackStart = time
+            watchdog.schedule(deadline: DispatchTime(uptimeNanoseconds: time + 250_000_000))
+        }
+        defer {
+            lock.withLock {
+                callbackStart = nil
+                watchdog.schedule(deadline: .distantFuture)
+                let watchdogFired = suspendedByWatchdog
+                suspendedByWatchdog = false
+                // A callback queued before machine sleep or process suspension can return
+                // after WindowServer disabled the port, ahead of its timeout notification.
+                let timestamp = event.timestamp
+                let lateDelivery = timestamp > 0 && time >= timestamp && time - timestamp >= 250_000_000
+                let lateReturn = now() - time >= 250_000_000
+                if running, let port, watchdogFired || ((lateDelivery || lateReturn) && !CGEvent.tapIsEnabled(tap: port)) {
+                    CGEvent.tapEnable(tap: port, enable: true)
+                }
+                #if FOCUSER_TESTING
+                if !watchdogFired {
+                    callbackSamples.count += 1
+                    let end = now()
+                    callbackSamples.ns += end - time
+                    if tracePlainTabs && type == .keyDown &&
+                        event.getIntegerValueField(.keyboardEventKeycode) == ControlKey.tab.code &&
+                        event.flags.intersection([.maskCommand,.maskAlternate,.maskControl,.maskShift]).isEmpty {
+                        tabTrace.append((time,end))
+                    }
+                }
+                #endif
+            }
+            #if FOCUSER_TESTING
+            if testTag != nil && (type == .keyUp || type == .flagsChanged) { report(.testInputHandled) }
+            #endif
+        }
+        #if FOCUSER_TESTING
+        let stall = lock.withLock { let value = forceStall; forceStall = false; return value }
+        if stall { Thread.sleep(forTimeInterval: 0.85) }
+        #endif
+        if lock.withLock({ suspendedByWatchdog }) { return false }
+        func reportGesture(_ gesture: Gesture?) {
+            guard let gesture else { return }
+            let difference = Double(time) - Double(event.timestamp)
+            report(.gesture(gesture, callbackUptime: time, callbackMinusRawEvent: difference))
+        }
+        let held = event.flags.contains(trigger)
+        if type == .flagsChanged {
+            let secure = IsSecureEventInputEnabled()
+            let result: Gesture? = lock.withLock {
+                guard !suspendedByWatchdog else { return nil }
+                if session.active != nil && secure { return session.cancel() }
+                return session.flags(held: held)
+            }
+            reportGesture(result)
+            return false
+        }
+        let key = ControlKey(code: event.getIntegerValueField(.keyboardEventKeycode))
+        let other: CGEventFlags = trigger == .maskCommand ? .maskAlternate : .maskCommand
+        let extra = !event.flags.intersection([other, .maskControl]).isEmpty || (key == .tab && event.flags.contains(.maskSecondaryFn))
+        if type == .keyDown && key == .tab && held && !extra && !AXIsProcessTrusted() {
+            report(.accessLost)
+            return false
+        }
+        let secureInput = type == .keyDown && held && IsSecureEventInputEnabled()
+        let response = lock.withLock {
+            guard !suspendedByWatchdog else { return KeyResponse(consume: false, gesture: nil) }
+            return session.key(key, down: type == .keyDown, held: held, shift: event.flags.contains(.maskShift),
+                        extra: extra, repeatKey: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
+                        secureInput: secureInput)
+        }
+        reportGesture(response.gesture)
+        return response.consume
+    }
+}

@@ -1,0 +1,11 @@
+# Independent Mission Control comparison
+
+The orchestrator inspected both displays with separate Spaces enabled and Stage Manager off. The built-in display had two desktops. Launch Services ran the signed testing app with stdout and stderr attached to a spare terminal TTY. The comparison used the current regular desktop on each display.
+
+| Display | Mission Control cards | Included windows | Missing | Extra |
+| --- | ---: | ---: | ---: | ---: |
+| Built-in, 3456 × 2234 | 5 | 5 | 0 | 0 |
+| External, 2560 × 1440 | 4 | 4 | 0 | 0 |
+| Total | 9 | 9 | 0 | 0 |
+
+Two same-title windows were counted separately. Ten hidden-owner surfaces were excluded by both. One on-screen surface with an unread owner-running fact was excluded and had no corresponding card. The orchestrator closed Mission Control and deleted the screenshots. **Passed** for the observed desktop state.

@@ -25,9 +25,17 @@ Claude and Codex researched the topic independently, at the user's request, and 
 - [Listing and capture spike](spikes/2026-11-27-listing-and-capture.md) — listing the windows costs 0.2 ms; a picture costs 25–40 ms per window, one at a time.
 - [Switching on macOS 27](spikes/2026-11-27-switching.md) — automated results and the supervised switching tests.
 
+## Design
+
+- [App icon](design-icon.md) — deferred; the four first directions.
+
 ## Build
 
 - [Briefs](build/index.md) — Claude's brief for each piece of work, which Codex builds from.
+
+## Features
+
+- [Feature map](features/index.md) — switching, desktop membership and exact window focus.
 
 ## Verification
 

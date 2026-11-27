@@ -10,5 +10,8 @@ Claude (orchestrator) writes a brief before each piece of work; Codex (implement
 - [Research brief](research.md) — independent research by Codex, alongside Claude's.
 - [Spike brief](spike.md) — switching on macOS 27: owning ⌘Tab, the keyboard session, the window set, order, exact focus, pictures and permissions.
 - [Spike self-test brief](spike-selftest.md) — the rest of the supervised recipe as a self-test Claude can run, at the user's request.
-- [M1 brief — Core](m1-core.md) — FocuserCore: the keyboard session, selection, recency, admission, layout, picture cache and settings model. Queued behind the spike.
+- [M1 brief — Core](m1-core.md) — FocuserCore: the keyboard session, selection, recency, admission, layout, picture cache and settings model. Committed `78f63cb`.
 - [M2 brief — Switching](m2-switching.md) — the app: shortcut, watchdog, inventory, recency, exact focus, the panel without pictures, and the verification driver. Queued behind M1.
+- [M3 brief — Pictures](m3-pictures.md) — window pictures through ScreenCaptureKit while the panel is open, the cache, and the recording-indicator check. Queued behind M2.
+- [M4 brief — Settings, setup and menu bar](m4-settings-setup-menu.md) — the three-tab settings window, the setup window and the menu. Queued behind M3.
+- [M5 brief — Measurement and release](m5-release.md) — budgets, a release build without test code, the archive, README, release notes, a privacy review and a clean-install check. Publishing waits for the user. Queued behind M4.

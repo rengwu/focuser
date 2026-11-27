@@ -1,0 +1,53 @@
+{
+  "baseline" : {
+    "available" : 1,
+    "sample0SystemMatches" : 1,
+    "sample0SystemStatus" : 0,
+    "sample0WindowExact" : 1,
+    "sample0WindowStatus" : 0,
+    "sample1SystemMatches" : 1,
+    "sample1SystemStatus" : 0,
+    "sample1WindowExact" : 1,
+    "sample1WindowStatus" : 0,
+    "sample2SystemMatches" : 1,
+    "sample2SystemStatus" : 0,
+    "sample2WindowExact" : 1,
+    "sample2WindowStatus" : 0,
+    "workspaceMatched" : 1
+  },
+  "chromium" : {
+    "available" : 1,
+    "sample0SystemMatches" : 1,
+    "sample0SystemStatus" : -25212,
+    "sample0WindowExact" : 1,
+    "sample0WindowStatus" : 0,
+    "sample1SystemMatches" : 1,
+    "sample1SystemStatus" : -25212,
+    "sample1WindowExact" : 1,
+    "sample1WindowStatus" : 0,
+    "sample2SystemMatches" : 1,
+    "sample2SystemStatus" : -25212,
+    "sample2WindowExact" : 1,
+    "sample2WindowStatus" : 0,
+    "workspaceMatched" : 1
+  },
+  "electron" : {
+    "available" : 1,
+    "sample0SystemMatches" : 1,
+    "sample0SystemStatus" : -25212,
+    "sample0WindowExact" : 1,
+    "sample0WindowStatus" : 0,
+    "sample1SystemMatches" : 1,
+    "sample1SystemStatus" : -25212,
+    "sample1WindowExact" : 1,
+    "sample1WindowStatus" : 0,
+    "sample2SystemMatches" : 1,
+    "sample2SystemStatus" : -25212,
+    "sample2WindowExact" : 1,
+    "sample2WindowStatus" : 0,
+    "workspaceMatched" : 1
+  },
+  "restoration" : {
+    "originalAppFront" : 1
+  }
+}

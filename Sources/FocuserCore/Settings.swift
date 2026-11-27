@@ -9,7 +9,7 @@ public struct Settings: Equatable, Sendable {
     public enum Key: String, CaseIterable, Sendable {
         case shortcut, displayScope, showPictures, pictureHeight, panelMaterial, panelDelayMilliseconds, hideMenuBarIcon, excludedBundleIDs
     }
-    public static let pictureHeights = 80...200
+    public static let pictureHeights = 64...256
     public static let panelDelays = 0...250
     public static let defaultPictureHeight = 128
     public static let defaultPanelDelay = 80
@@ -63,5 +63,5 @@ public struct Settings: Equatable, Sendable {
 }
 
 private extension ClosedRange where Bound == Int {
-    func clamp(_ value: Int) -> Int { min(upperBound, max(lowerBound, value)) }
+    func clamp(_ value: Int) -> Int { Swift.min(upperBound, Swift.max(lowerBound, value)) }
 }
