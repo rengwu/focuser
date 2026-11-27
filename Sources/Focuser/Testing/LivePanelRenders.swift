@@ -6,6 +6,7 @@ import ScreenCaptureKit
 /// the foreground of the crop. User windows are never included in the filter.
 private struct FixtureScene {
     let panel, backdrop: WindowKey
+    let margin: CGFloat
     private func bounds(_ row: [String: Any]) -> CGRect? {
         (row[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
     }
@@ -16,8 +17,9 @@ private struct FixtureScene {
         let rows = visibleRows()
         guard let front = rows.firstIndex(where: { matches($0, panel) }),
               let back = rows.firstIndex(where: { matches($0, backdrop) }), front < back,
-              let crop = bounds(rows[front]), !crop.isEmpty, let covered = bounds(rows[back]),
-              covered.contains(crop.insetBy(dx: -24, dy: -24)) else { return nil }
+              let panelFrame = bounds(rows[front]), !panelFrame.isEmpty, let covered = bounds(rows[back]),
+              covered.contains(panelFrame.insetBy(dx: -max(24, margin), dy: -max(24, margin))) else { return nil }
+        let crop = panelFrame.insetBy(dx: -margin, dy: -margin)
         for (index,row) in rows.prefix(back).enumerated() where index != front {
             if (row[kCGWindowAlpha as String] as? Double ?? 1) > 0, bounds(row)?.intersects(crop) == true { return nil }
         }
@@ -141,14 +143,25 @@ extension SelfTest {
         try wait(4) { result != nil }
         return try result!.get()
     }
-    func livePanelRenders() throws {
+    func livePanelRenders(compareGlass: Bool = false) throws {
         let display = try prepareRenderFixtures()
-        let styles = [("glass","light","gradient"), ("glass","dark","gradient"),
+        let controls = [("glass","light","gradient"), ("glass","dark","gradient"),
                       ("blurred","light","gradient"), ("blurred","dark","gradient"),
                       ("glass","dark","white"), ("glass","light","black")]
+        let styles: [(String, String, String, String?)]
+        if compareGlass {
+            styles = ["subtle", "medium", "strong"].flatMap { strength in
+                ["light", "dark"].flatMap { appearance in
+                    ["gradient", "white", "black"].map { ("glass", appearance, $0, strength) }
+                }
+            }
+        } else {
+            styles = controls.map { ($0.0, $0.1, $0.2, nil) }
+        }
         var ratios: [String: Double] = [:]
-        for (material, appearance, backdrop) in styles {
-            let name = "live-\(material)-\(appearance)" + (backdrop == "gradient" ? "" : "-\(backdrop)")
+        for (material, appearance, backdrop, strength) in styles {
+            if let strength, try worker.ask("glass-strength \(strength)") != [1] { throw TestIssue.missingSignal }
+            let name = strength.map { "glass-\($0)-\(appearance)-\(backdrop)" } ?? "live-\(material)-\(appearance)" + (backdrop == "gradient" ? "" : "-\(backdrop)")
             report.phase = name
             try save()
             guard try worker.ask("render-style \(material) \(appearance) pictures 128") == [1] else { throw TestIssue.preflight }
@@ -174,7 +187,7 @@ extension SelfTest {
             let gradient = WindowKey(pid: fixture.pid, id: CGWindowID(id))
             report.phase += "-backdrop"; try save()
             try pause(0.8)
-            let scene = FixtureScene(panel: owned, backdrop: gradient)
+            let scene = FixtureScene(panel: owned, backdrop: gradient, margin: compareGlass ? 20 : 0)
             // A cursor-level or system surface can cover the centre of an idle
             // display. Only move our fixture panel. Every candidate must pass
             // the same two-window, on-display, unobstructed-crop checks.
@@ -190,7 +203,9 @@ extension SelfTest {
             }
             guard let crop = scene.frame() else { throw TestIssue.panelUnavailable }
             report.phase += "-capture"; try save()
-            let bounds = try worker.ask("caption-bounds")
+            let bounds = try worker.ask("caption-bounds").enumerated().map { index, value in
+                index % 4 < 2 ? value + scene.margin : value
+            }
             let image = try screenshot(scene, crop: crop)
             ratios[name] = try CaptionPixels(image).minimumCaptionContrast(bounds: bounds, scale: Double(image.width) / crop.width)
             let state = try state()
@@ -206,7 +221,7 @@ extension SelfTest {
         let passed = ratios.count == styles.count && ratios.values.allSatisfy { $0 >= 4.5 }
         ratios["captures"] = Double(ratios.count)
         ratios["allowedWindowsPerCapture"] = 2
-        try record("livePanelRenders", passed, ratios)
+        try record(compareGlass ? "glassComparison" : "livePanelRenders", passed, ratios)
     }
 }
 #endif

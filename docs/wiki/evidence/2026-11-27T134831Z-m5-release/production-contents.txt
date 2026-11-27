@@ -1,0 +1,36 @@
+Archive SHA-256 6d505acc26a415ac3cc70b202725ba35ab0cf8d972354de0283212fb16bb4649
+Executable SHA-256 94e5b76fbd6bb05dd5be32beb5cff480cab222e5ea3f5110dbbeff3fd9441e70
+Architecture arm64
+Archive bytes 258896
+Executable bytes 827760
+Archive members
+Focuser.app/Contents/Info.plist
+Focuser.app/Contents/MacOS/Focuser
+Focuser.app/Contents/Resources/LICENSE
+Focuser.app/Contents/_CodeSignature/CodeResources
+Absent from strings and undefined imports
+--selftest
+--inventory
+--measure-idle
+--front-probe
+--clean-install
+--settings-renders
+--glass-comparison
+glass-strength
+comparisonStrength
+--measure-switching
+local.focuser.fixture
+TestChild
+SwitchingFixture
+InputGuard
+PictureTrace
+FixturePreferenceServices
+preferences-window-state
+--shortcut=
+outsideFixture
+CGEventPost
+CGEventCreateKeyboardEvent
+CGEventCreateMouseEvent
+CGEventPostToPid
+Absolute build-home and per-user temporary path prefixes absent.
+Present: SLPSPostEventRecordTo, _SLPSSetFrontProcessWithOptions (exact-window activation); GetProcessForPID import.

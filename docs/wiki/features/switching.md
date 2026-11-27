@@ -9,6 +9,8 @@ updated: 2026-11-27
 
 While holding the modifier, Tab and ⇧Tab cycle in reading order. Left and right move one tile. Up and down choose the nearest tile in the adjacent row. Return, a click or releasing the modifier chooses the selection. Escape cancels. Moving the pointer selects the tile underneath it. A stationary pointer preserves the keyboard selection. If another app or window gains focus during a hold, Focuser cancels the switch. The release path checks the original app and exact window again before bringing the selection forward.
 
+Glass uses one 46% backing around all the tiles. Titles sit directly on it. The lowest caption contrast measured over gradient, white and black wallpaper was 7.27:1. [Glass comparison](../verification/runs/2026-11-27T135946Z-m5-glass.md)
+
 Each tile starts with its app icon and title or a picture cached from an earlier switch. Once the panel appears, ScreenCaptureKit refreshes the selected window first and then the visible tiles nearest the selection. The caption and placeholder share an app icon rasterized for the panel’s display. The picture is centred and fitted to the same rectangle as the placeholder. Turning off window pictures or losing Screen Recording returns the tiles to icons. A quick switch ends before discovery and capture. [Pictures brief](../build/m3-pictures.md)
 
 ## Verify

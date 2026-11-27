@@ -76,7 +76,17 @@ No third-party packages. Settings live in UserDefaults. Nothing is written to di
 - The setup window with the two permission steps ([DEC-015](decisions.md#round-1-2026-11-27)).
 - The menu bar item: Settings… and Quit; with the icon hidden, opening the app again shows Settings.
 
-### M5. Measurement and release
+### M5. Release preparation
+
+Split on 2026-11-27 after the user's first test (round 5): the release build without test code, the local archive, README, release notes, the privacy review and the Glass backdrop ([brief](build/m5-release.md)). The measurement and publishing items below moved to M7.
+
+### M6. Settings revisions
+
+From the user's first test ([DEC-028 to DEC-032](decisions.md#round-5-2026-11-27)): Focuser's own windows in the switcher, a shortcut field, where the panel appears, Active display only, and a Permissions tab ([brief](build/m6-settings-revisions.md)).
+
+### M7. Measurement, clean install and publish
+
+The M5 items that need the final build ([brief](build/m7-measure-publish.md)):
 
 - Measure every [budget](research/alignment.md#merged-budgets) on the release build; fix or record what misses.
 - README, release notes, a release archive. Publishing waits for the user. The app icon is deferred ([DEC-024](decisions.md#round-3-2026-11-27)).
@@ -87,4 +97,4 @@ Batched into a grill form when that milestone needs them:
 
 - **Before M3 verification:** grant Screen Recording to Focuser (only the user can).
 - **Before M4:** the tab grouping (with a preview), the picture-size and delay ranges, and how apps are left out.
-- **Before M5:** whether and where to publish. (The icon is deferred.)
+- **Before M5:** whether and where to publish. Answered in round 4: a public repository, no release yet ([DEC-025](decisions.md#round-4-2026-11-27)). (The icon is deferred.)

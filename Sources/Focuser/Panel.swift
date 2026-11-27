@@ -7,10 +7,36 @@ import FocuserCore
     override var allowsVibrancy: Bool { false }
 }
 
+/// A single wash between the native glass and the tile content.
+@MainActor private final class GlassBacking: NSView {
+    private let selectedStrength: CGFloat = 0.46
+    #if FOCUSER_TESTING
+    var comparisonStrength: CGFloat? { didSet { needsDisplay = true } }
+    #endif
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+    override func draw(_ dirtyRect: NSRect) {
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let shade: CGFloat = dark ? 0.12 : 0.88
+        #if FOCUSER_TESTING
+        let strength = comparisonStrength ?? selectedStrength
+        #else
+        let strength = selectedStrength
+        #endif
+        NSColor(srgbRed: shade, green: shade, blue: shade, alpha: strength).setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 14, yRadius: 14).fill()
+        (dark ? NSColor.white : .black).withAlphaComponent(0.20).setStroke()
+        let edge = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 13.5, yRadius: 13.5)
+        edge.stroke()
+    }
+}
+
 @MainActor private final class Tile: FlippedView {
     let key: WindowKey
     let icon = NSImageView(), placeholder = NSImageView(), well = NSView()
-    private let preview = NSImageView(), captionBacking = NSView()
+    private let preview = NSImageView()
     private var glassCaption = false
     let title = CaptionLabel(labelWithString: "")
     var pointer: ((WindowKey, Bool) -> Void)?
@@ -27,9 +53,8 @@ import FocuserCore
         title.lineBreakMode = .byTruncatingMiddle
         title.maximumNumberOfLines = 1
         title.font = .systemFont(ofSize: 12)
-        captionBacking.wantsLayer = true; captionBacking.layer?.cornerRadius = 4
         placeholder.imageScaling = .scaleProportionallyUpOrDown
-        for child in [well,icon,captionBacking,title,placeholder] { addSubview(child) }
+        for child in [well,icon,title,placeholder] { addSubview(child) }
         setAccessibilityElement(true); setAccessibilityRole(.button)
     }
     required init?(coder: NSCoder) { nil }
@@ -45,9 +70,6 @@ import FocuserCore
         icon.image = appIcon; placeholder.image = appIcon
         icon.frame = NSRect(x: caption.minX, y: caption.midY - 8, width: 16, height: 16)
         title.frame = NSRect(x: caption.minX + 20, y: caption.minY, width: max(0,caption.width - 20), height: 20)
-        captionBacking.frame = NSRect(x: title.frame.minX - 2, y: title.frame.minY - 1,
-                                      width: min(title.intrinsicContentSize.width, title.frame.width) + 4,
-                                      height: title.frame.height - 2)
         well.frame = picture
         preview.frame = well.bounds
         let side = min(48, picture.height * 0.65, picture.width * 0.7)
@@ -58,12 +80,9 @@ import FocuserCore
         updateCaptionColors()
     }
     private func updateCaptionColors() {
-        captionBacking.isHidden = !glassCaption
         guard glassCaption else { title.textColor = .labelColor; return }
         let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         title.textColor = dark ? .white : .black
-        let backing: NSColor = dark ? .black : .white
-        captionBacking.layer?.backgroundColor = backing.withAlphaComponent(0.56).cgColor
     }
     func setPicture(_ image: CGImage?) {
         preview.image = image.map { NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height)) }
@@ -94,6 +113,13 @@ import FocuserCore
     private var previousPoint = NSPoint.zero
     private var selected: WindowKey?
     private var backdrop: String?
+    #if FOCUSER_TESTING
+    private var testGlassStrength: CGFloat?
+    func setGlassStrength(_ value: CGFloat) {
+        testGlassStrength = value
+        window.contentView?.subviews.compactMap { $0 as? GlassBacking }.first?.comparisonStrength = value
+    }
+    #endif
     private var viewportConstraints: [NSLayoutConstraint] = []
     private(set) var layout: PanelLayout?
     var isVisible: Bool { window.isVisible }
@@ -139,6 +165,12 @@ import FocuserCore
             // Keep the tile content out of the glass compositor. Its adaptive
             // foreground treatment can turn even opaque black or white ink grey.
             base.addSubview(glass)
+            let backing = GlassBacking(frame: base.bounds)
+            backing.autoresizingMask = [.width, .height]
+            #if FOCUSER_TESTING
+            if let testGlassStrength { backing.comparisonStrength = testGlassStrength }
+            #endif
+            base.addSubview(backing)
         } else if style == "opaque" {
             base = NSView(); base.wantsLayer = true
             base.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor

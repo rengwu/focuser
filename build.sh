@@ -11,7 +11,8 @@ fi
 swift build "${args[@]}" --product Focuser
 bin="$(swift build "${args[@]}" --show-bin-path)"
 bundle="build/Focuser.app"
-mkdir -p "$bundle/Contents/MacOS"
+mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
+cp LICENSE "$bundle/Contents/Resources/LICENSE"
 install -m 755 "$bin/Focuser" "$bundle/Contents/MacOS/Focuser.new"
 mv -f "$bundle/Contents/MacOS/Focuser.new" "$bundle/Contents/MacOS/Focuser"
 cp Info.plist "$bundle/Contents/Info.plist"
@@ -33,7 +34,14 @@ if [[ "${FOCUSER_BUILD_TESTING:-0}" == 1 ]]; then
   plutil -remove NSScreenCaptureUsageDescription "$fixture/Contents/Info.plist"
   codesign --force --sign - "$fixture"
   codesign --verify --deep --strict "$fixture"
-elif [[ -f build/FocuserFixture.app/Contents/Info.plist ]] &&
-    [[ "$(plutil -extract CFBundleIdentifier raw build/FocuserFixture.app/Contents/Info.plist)" == local.focuser.fixture ]]; then
-  rm -rf build/FocuserFixture.app
+else
+  if [[ -f build/FocuserFixture.app/Contents/Info.plist ]] &&
+      [[ "$(plutil -extract CFBundleIdentifier raw build/FocuserFixture.app/Contents/Info.plist)" == local.focuser.fixture ]]; then
+    rm -rf build/FocuserFixture.app
+  fi
+  temporary_archive="$(mktemp build/.Focuser.XXXXXX.zip)"
+  trap 'rm -f "$temporary_archive"' EXIT
+  ditto -c -k --norsrc --noextattr --keepParent "$bundle" "$temporary_archive"
+  mv -f "$temporary_archive" build/Focuser.zip
+  shasum -a 256 build/Focuser.zip
 fi

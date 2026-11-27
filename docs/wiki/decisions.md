@@ -52,6 +52,36 @@ Source: the user's submitted grill form ("Focuser — round 3 (icon)"), which of
 | --- | --- | --- |
 | DEC-024 | Icon design is deferred. Until it resumes, Focuser has no custom app icon, and the menu bar uses an SF Symbol as a stand-in. | User's note: "leave icon design alone for now. defer it". |
 
+## Round 4 — 2026-11-27
+
+Source: the user's submitted grill form ("Focuser — round 4 (publishing)").
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| DEC-025 | Publish a public repository at github.com/rengwu/focuser, with no release yet. The README explains how to build from source. `Focuser.zip` and the release notes stay local drafts until a release is wanted. This defers the GitHub Releases part of DEC-016. | User's choice "Something else" with the note "public repository with no release yet", and the repository option. |
+| DEC-026 | Before the first push, rewrite the local history: absolute home paths become `~`, the per-user temporary-directory token is removed, and the real menu-bar screenshot (`indicator-observation.png`) is dropped. The milestone commits stay. The commit name and email stay as they are. | User's choices from the privacy review's findings. |
+| DEC-027 | Remove the translucent backing behind each window title, added in M3. Captions should be legible because the Glass panel has a visible backdrop of its own that encompasses the tiles. The strength of that backdrop goes to the user as a visual review. | User chose "Remove them", with the note "i don't see a encompassing backdrop..". Claude reads the note as the Glass panel showing no backdrop over bright wallpaper. |
+
+## Round 5 — 2026-11-27
+
+Source: the user's first hands-on test of the M4 build, their notes on four screenshots, and the grill form that followed ("Focuser — round 5 (your test feedback)").
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| DEC-028 | Focuser's own ordinary windows (Settings and setup) appear in the switcher, as they do in Mission Control. The switcher panel itself never does. This replaces M1's rule that excluded every window owned by Focuser. Minimized windows, other desktops and hidden apps stay out (DEC-002, DEC-003). | User chose only "Focuser's own Settings and setup windows", noting "focuser settings IS in mission control … but was left out in focuser's switcher". |
+| DEC-029 | The shortcut is a field that records the keys you press, replacing the ⌘Tab / ⌥Tab choice. ⌘Tab stays the default. It accepts any key held with ⌘, ⌥ or ⌃: hold the modifier to keep the panel open, as now. It also accepts a function key on its own (F1–F20): the panel stays open until Return, Escape or a click. Shift is never part of the shortcut, because adding it goes backwards. | User's note "this should just be a shortcut key input that accepts a wide range", and their choice of "Also keys on their own" in the form. Claude limited lone keys to function keys so that typing isn't affected. |
+| DEC-030 | New setting **Show switcher panel on**: Active display (default) / Display with the cursor / All displays. All displays shows the same panel on every display, with one shared selection. This amends DEC-012's "always one panel". | User's request and form choice. |
+| DEC-031 | "Show windows from" becomes **Active display only** / All displays. The active display is the display the panel is on: the cursor's display when the panel follows the cursor; otherwise the focused window's display (or the pointer's display when nothing is focused, as DEC-012 says), including when the panel is on all displays. | User's note "active display only" and their form choice. |
+| DEC-032 | Permissions move to their own fourth Settings tab, **Permissions**, after Apps. This amends DEC-020. | User's question "can permissions be shown in a separate tab?" |
+
+## Round 6 — 2026-11-27
+
+Source: the user's submitted grill form ("Focuser — round 6 (Glass backdrop)"), comparing three backdrop strengths in light and dark over bright, white and black wallpaper ([captures](verification/runs/2026-11-27T135946Z-m5-glass.md)).
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| DEC-033 | The Glass panel's whole-panel backdrop is Medium: 46%. The weakest title in the comparison measured 7.27:1. | User's choice; matched Codex's and Claude's recommendation. |
+
 ## Corrections
 
 - **2026-11-27, DEC-001.** The round-1 form said that if Focuser "quits, crashes or hangs, the system's ⌘Tab works again on the next press". The [spike](spikes/2026-11-27-switching.md) measured it: a quit or `kill -9` gives the system ⌘Tab back at once, and a busy main thread doesn't delay typing, because the tap has its own thread. But while the *whole process* is stopped, macOS holds keyboard input for about 5.5 s until it disables the tap; then typing and the system ⌘Tab work again, and the first held key arrives late. The build keeps the tap callback light on its own thread and adds an in-process watchdog that turns the tap off if that thread stops responding; a process stopped by a debugger can still cause the pause. The decision stands; this corrects its basis.
@@ -59,6 +89,5 @@ Source: the user's submitted grill form ("Focuser — round 3 (icon)"), which of
 ## Open questions
 
 - **App icon.** Deferred by the user ([DEC-024](#round-3-2026-11-27)); the four first directions are kept for when it resumes.
-- **Publishing.** Whether and where to publish, before release (M5).
 
 Settled since round 1: the settings tabs, slider ranges and how apps are left out (round 2); a second display is available for testing (2560 × 1440, used in the spike).

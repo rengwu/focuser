@@ -1,0 +1,67 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "glassComparison": {
+      "numbers": {
+        "allowedWindowsPerCapture": 2,
+        "captures": 18,
+        "glass-medium-dark-black": 14.678562856495962,
+        "glass-medium-dark-gradient": 7.502312368184608,
+        "glass-medium-dark-white": 7.272457925604894,
+        "glass-medium-light-black": 8.515735322203492,
+        "glass-medium-light-gradient": 10.69265017573171,
+        "glass-medium-light-white": 14.42656186480524,
+        "glass-strong-dark-black": 14.295836720929096,
+        "glass-strong-dark-gradient": 9.870774364939594,
+        "glass-strong-dark-white": 9.510448799613387,
+        "glass-strong-light-black": 10.456651695054699,
+        "glass-strong-light-gradient": 11.8400307602462,
+        "glass-strong-light-white": 14.018178410685191,
+        "glass-subtle-dark-black": 15.202715309553271,
+        "glass-subtle-dark-gradient": 5.285084890448483,
+        "glass-subtle-dark-white": 5.627889832761526,
+        "glass-subtle-light-black": 6.958362995865786,
+        "glass-subtle-light-gradient": 9.823239447199754,
+        "glass-subtle-light-white": 14.854289427145208
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 13.528916
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "diagnostics": {
+    "idleGateWaitMs": 32041.036959,
+    "livePanelBackingScale": 2,
+    "livePanelOnBuiltIn": 1,
+    "originalFocusAtExit": 1
+  },
+  "run": "2D8F0529-B6A8-42FA-A1F3-F97190816687",
+  "termination": "completed"
+}

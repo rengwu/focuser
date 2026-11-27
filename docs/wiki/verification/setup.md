@@ -102,3 +102,16 @@ Run the hidden renderer first. It uses AppKit with activation prohibited, an iso
 The second command uses the existing idle-gated signed driver. Its JSON is at the printed `local/m3/selftest-<UUID>.json` path. It changes native controls, checks the next held switch and restores a left-out fixture. It presses the status item and **Settings…** through Accessibility, checks the previous fixture window regains focus after the close button and setup Done, and verifies a subsequent held switch. Both displays are needed to observe the display filter across displays.
 
 For the hidden-icon reopen check, the script stages a signed copy of the testing executable at `local/m4/FocuserPreferencesFixture.app`. Its distinct bundle identifier lets the frontmost fixture call `NSWorkspace.openApplication` and check the returned PID. The fixture keeps activation until Launch Services opens the running copy. This preferences worker uses the fixture permission provider and skips the switcher’s input tap. The driver exercises ⌘W through AppKit’s local menu dispatch, capture ownership across two windows, cancellation, late completion, retry and revocation. Inspect the eight `settings` cases, original focus at exit, and the guard and key cleanup. [Original M4 run](runs/2026-11-27T095811Z-m4-preferences.md) · [Review verification](runs/2026-11-27T133338Z-m4-preferences-review.md)
+
+## M5 release preparation
+
+```sh
+./selftest.sh --glass-comparison
+./selftest.sh --panel-renders
+./selftest.sh --settings-renders
+./build.sh
+```
+
+Run the signed Glass comparison on an available desktop. It captures the three strengths on gradient, white and black fixture backdrops in each appearance. Each capture includes 20 pt of surrounding wallpaper. Inspect the title contrast measured against nearby pixels in the same frame. The hidden renderer exercises the native Settings tabs and setup. The production build writes the local draft archive to `build/Focuser.zip` and prints its SHA-256. Test builds preserve that archive.
+
+[Glass comparison](runs/2026-11-27T135946Z-m5-glass.md) · [Release preparation](runs/2026-11-27T134831Z-m5-release.md) · [Clean-install calibration](runs/2026-11-27T135628Z-m5-clean-install.md) · [Privacy inventory](runs/2026-11-27T134831Z-m5-privacy.md)

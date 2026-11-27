@@ -1,0 +1,65 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 10.051167
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "livePanelRenders": {
+      "numbers": {
+        "allowedWindowsPerCapture": 2,
+        "captures": 6,
+        "live-blurred-dark": 5.200647076276955,
+        "live-blurred-light": 6.4820521233698285,
+        "live-glass-dark": 7.514832694376528,
+        "live-glass-dark-white": 7.272457925604894,
+        "live-glass-light": 10.69265017573171,
+        "live-glass-light-black": 8.515735322203492
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureRenders": {
+      "numbers": {
+        "renders": 11,
+        "requestedHeightMatched": 11,
+        "wrappedRows": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "diagnostics": {
+    "idleGateWaitMs": 0.235541,
+    "livePanelBackingScale": 2,
+    "livePanelOnBuiltIn": 1,
+    "originalFocusAtExit": 1
+  },
+  "run": "00FB8960-CAC6-4D61-84CA-FAF364E7B156",
+  "termination": "completed",
+  "testingCDHash": "cce0b04b016b591fabb9e3eaefc1e0aa8c4ab336"
+}

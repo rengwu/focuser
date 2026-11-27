@@ -168,6 +168,12 @@ final class BlockedMainControl: @unchecked Sendable {
     private func command(_ op: String, _ app: Switcher) -> [Double] {
         if op.hasPrefix("preferences-") { return settingsCommand(String(op.dropFirst("preferences-".count)), app) }
         if preferencesOnly { return [] }
+        if op.hasPrefix("glass-strength ") {
+            let name = String(op.dropFirst("glass-strength ".count))
+            guard let strength = ["subtle": 0.24, "medium": 0.46, "strong": 0.68][name] else { return [] }
+            app.panel.setGlassStrength(strength)
+            return [1]
+        }
         if op.hasPrefix("render-style ") {
             let parts = op.split(separator: " ")
             guard parts.count == 5, let material = PanelMaterial(rawValue: String(parts[1])),

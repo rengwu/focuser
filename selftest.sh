@@ -6,7 +6,7 @@ if pgrep -x Focuser >/dev/null || pgrep -x FocuserFixture >/dev/null; then
   exit 1
 fi
 mode="${1:-}"
-case "$mode" in ""|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-focus-loss|--cleanup-custodian-crash|--cleanup-coordinator-crash|--cleanup-interruption) ;; *) echo "Usage: ./selftest.sh [--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-{focus-loss,interruption,custodian-crash,coordinator-crash}]" >&2; exit 2 ;; esac
+case "$mode" in ""|--glass-comparison|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-focus-loss|--cleanup-custodian-crash|--cleanup-coordinator-crash|--cleanup-interruption) ;; *) echo "Usage: ./selftest.sh [--glass-comparison|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-{focus-loss,interruption,custodian-crash,coordinator-crash}]" >&2; exit 2 ;; esac
 if [[ "$mode" == "--settings-renders" ]]; then
   FOCUSER_BUILD_TESTING=1 ./build.sh
   exec build/Focuser.app/Contents/MacOS/Focuser "--settings-renders=$(uuidgen)"
