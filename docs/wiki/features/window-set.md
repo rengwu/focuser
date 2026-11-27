@@ -19,6 +19,6 @@ The Dock can expose its overview without exposing exact card IDs. That limits th
 
 ## Verification history
 
-[M2 switching verification](../verification/runs/2026-11-27T002004Z-m2-switching.md) on the M2 worktree based on `78f63cb`.
+[M2 switching verification](../verification/runs/2026-11-27T002004Z-m2-switching.md) on the M2 worktree based on `db67492`.
 
 [M6 verification](../verification/runs/2026-11-27T143821Z-m6-settings.md) covers both ordinary Focuser windows and the active-display filter.

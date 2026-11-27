@@ -1,4 +1,4 @@
-Starting revision 90dd1e63ad0b20ac560a9cac296cd1136d28e2b6
+Starting revision 2ea6221c2f850d60e79fb33d4bd9cac8027fbef3
 swift test: 28 passed
 swift test -c release: 28 passed
 Testing bundle and fixture: codesign --verify --deep --strict passed

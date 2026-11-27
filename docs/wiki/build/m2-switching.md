@@ -66,7 +66,7 @@ The Focuser app switches windows: the shortcut, the window list, recency, exact 
 ## Checks
 
 - `swift test`; production and testing builds; strict signature with the requirement.
-- The self-test, three complete runs in a row, all cases Passed except the known freeze row and those needing Screen Recording. Claude's own run of the spike self-test after commit `c037e1e` failed the minimized case once (expected 1, missing 1) because fixture transitions use fixed pauses: wait for the expected state instead (bounded, polling the inventory), and record every missing or extra window's exclusion reason on any membership mismatch.
+- The self-test, three complete runs in a row, all cases Passed except the known freeze row and those needing Screen Recording. Claude's own run of the spike self-test after commit `84a7d42` failed the minimized case once (expected 1, missing 1) because fixture transitions use fixed pauses: wait for the expected state instead (bounded, polling the inventory), and record every missing or extra window's exclusion reason on any membership mismatch.
 - The watchdog: a forced stuck callback in the testing build turns the tap off within 500 ms, typing continues, and the tap comes back.
 - Measurements on the testing build, recorded against the [budgets](../research/alignment.md#merged-budgets): warm listing, shortcut → first panel frame after the delay, Tab → selection moved, quick release → verified focus (p50 and p95 over at least 50 switches), idle CPU and wake-ups over five minutes, memory idle and after 100 switches.
 - Claude's Mission Control comparison using `--inventory`.

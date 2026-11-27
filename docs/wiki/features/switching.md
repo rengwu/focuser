@@ -38,7 +38,7 @@ Read the [window set](window-set.md) for listing and display scope and [exact fo
 
 ## Verification history
 
-[M2 switching verification](../verification/runs/2026-11-27T002004Z-m2-switching.md) on the M2 worktree based on `78f63cb`.
+[M2 switching verification](../verification/runs/2026-11-27T002004Z-m2-switching.md) on the M2 worktree based on `db67492`.
 
 [M3 pictures verification](../verification/runs/2026-11-27T012718Z-m3-pictures.md) covers window pictures, foreground changes, materials and the system recording indicator.
 

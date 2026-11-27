@@ -6,7 +6,7 @@ result: Passed
 ---
 # M4 review — preferences windows and opening Settings
 
-**Passed.** Two consecutive signed settings runs passed all 11 cases on the two-display macOS 27.0 arm64 host. Both restored the original focus with zero keyboard repairs and zero remaining keys. The source builds on M3 commit `2fcfbb9` with Swift 6.4.2 and SDK 27.2. Source manifest SHA-256 is `22ea6f42a4a33b4263b6b5407194d208abe04bcc203093bfa11c0c8d42a9b512`. [First run](../../evidence/2026-11-27T133338Z-m4-preferences-review/signed-settings.json) · [Repeat](../../evidence/2026-11-27T133338Z-m4-preferences-review/signed-repeat.json) · [Source hashes](../../evidence/2026-11-27T133338Z-m4-preferences-review/source-sha256.txt) · [Recipe](../setup.md)
+**Passed.** Two consecutive signed settings runs passed all 11 cases on the two-display macOS 27.0 arm64 host. Both restored the original focus with zero keyboard repairs and zero remaining keys. The source builds on M3 commit `459c602` with Swift 6.4.2 and SDK 27.2. Source manifest SHA-256 is `22ea6f42a4a33b4263b6b5407194d208abe04bcc203093bfa11c0c8d42a9b512`. [First run](../../evidence/2026-11-27T133338Z-m4-preferences-review/signed-settings.json) · [Repeat](../../evidence/2026-11-27T133338Z-m4-preferences-review/signed-repeat.json) · [Source hashes](../../evidence/2026-11-27T133338Z-m4-preferences-review/source-sha256.txt) · [Recipe](../setup.md)
 
 ## Windows, menus and capture
 

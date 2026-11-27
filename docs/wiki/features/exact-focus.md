@@ -19,4 +19,4 @@ For the Chromium/Electron check, keep those apps running and start `open -gnW bu
 
 ## Verification history
 
-[M2 switching verification](../verification/runs/2026-11-27T002004Z-m2-switching.md) on the M2 worktree based on `78f63cb`.
+[M2 switching verification](../verification/runs/2026-11-27T002004Z-m2-switching.md) on the M2 worktree based on `db67492`.

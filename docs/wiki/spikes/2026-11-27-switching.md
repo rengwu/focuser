@@ -135,7 +135,7 @@ Three consecutive fresh launches completed all 44 cases and restored the origina
 
 ### Post-commit fixture observation
 
-A later orchestrator run of commit `c037e1e` completed with **33 Passed, 2 Failed and 9 Untested**. Arrows passed. In addition to the known freeze failure, the minimized case expected one window and found none. Its `fixtureObservations` entry recorded “No exact AX ID” for both slots. Slot 0 was AppKit-visible, key and on the active Space. Slot 1 was no longer visible. The sample explains why the inventory omitted slot 0; it does not establish how long the mismatch lasted. The [M2 brief](../build/m2-switching.md) calls for bounded waits during fixture transitions and per-window reasons on a mismatch. [Orchestrator’s run](../evidence/2026-11-27T000228Z-m1-core/post-commit-spike.json)
+A later orchestrator run of commit `84a7d42` completed with **33 Passed, 2 Failed and 9 Untested**. Arrows passed. In addition to the known freeze failure, the minimized case expected one window and found none. Its `fixtureObservations` entry recorded “No exact AX ID” for both slots. Slot 0 was AppKit-visible, key and on the active Space. Slot 1 was no longer visible. The sample explains why the inventory omitted slot 0; it does not establish how long the mismatch lasted. The [M2 brief](../build/m2-switching.md) calls for bounded waits during fixture transitions and per-window reasons on a mismatch. [Orchestrator’s run](../evidence/2026-11-27T000228Z-m1-core/post-commit-spike.json)
 
 ## Supervised recipe
 
