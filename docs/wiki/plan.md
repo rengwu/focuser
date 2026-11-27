@@ -1,7 +1,7 @@
 ---
 title: Implementation plan
 section: Planning
-updated: 2026-11-27
+updated: 2026-11-28
 status: Final
 ---
 # Implementation plan
@@ -86,10 +86,12 @@ From the user's first test ([DEC-028 to DEC-032](decisions.md#round-5-2026-11-27
 
 ### M7. Measurement, clean install and publish
 
+Completed 2026-11-28. The source was published at `af06935` without a GitHub release. [Publication record](build/index.md)
+
 The M5 items that need the final build ([brief](build/m7-measure-publish.md)):
 
 - Measure every [budget](research/alignment.md#merged-budgets) on the release build; fix or record what misses.
-- README, release notes, a release archive. Publishing waits for the user. The app icon is deferred ([DEC-024](decisions.md#round-3-2026-11-27)).
+- README, release notes, a local release archive. The app icon is deferred ([DEC-024](decisions.md#round-3-2026-11-27)).
 
 ## Questions for the user, by milestone
 
@@ -97,4 +99,4 @@ Batched into a grill form when that milestone needs them:
 
 - **Before M3 verification:** grant Screen Recording to Focuser (only the user can).
 - **Before M4:** the tab grouping (with a preview), the picture-size and delay ranges, and how apps are left out.
-- **Before M5:** whether and where to publish. Answered in round 4: a public repository, no release yet ([DEC-025](decisions.md#round-4-2026-11-27)). (The icon is deferred.)
+- **Before M5 (settled).** In round 4, the user chose a public source repository and deferred a GitHub release. [DEC-025](decisions.md#round-4-2026-11-27)

@@ -1,7 +1,7 @@
 ---
 title: Briefs
 section: Build
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Briefs
 
@@ -16,4 +16,4 @@ Claude (orchestrator) writes a brief before each piece of work; Codex (implement
 - [M4 brief — Settings, setup and menu bar](m4-settings-setup-menu.md) — the three-tab settings window, the setup window and the menu. Committed `2ea6221`.
 - [M5 brief — Release preparation](m5-release.md) — a release build without test code, the local archive, README, release notes, the privacy review and the Glass panel backdrop. Committed `e03e006`. The final measurements and publishing moved to M7.
 - [M6 brief — Settings revisions](m6-settings-revisions.md) — from the user's first test: Focuser's own windows in the switcher, a shortcut field, where the panel appears, Active display only, and a Permissions tab. Committed `725c890`.
-- [M7 brief — Measurement, clean install and publish](m7-measure-publish.md) — budgets on the final build, the clean install, the README check, the history rewrite and the push. Committed `36d17a7`. [Local history verification](../verification/runs/2026-11-27T225258Z-m7-history-rewrite.md).
+- [M7 brief — Measurement, clean install and publish](m7-measure-publish.md) — budgets on the final build, the clean install and the README check. Committed `36d17a7`. On 2026-11-28, Claude published `main` at `af06935` without a GitHub release. [Public repository](https://github.com/rengwu/focuser) · [History verification](../verification/runs/2026-11-27T225258Z-m7-history-rewrite.md).
