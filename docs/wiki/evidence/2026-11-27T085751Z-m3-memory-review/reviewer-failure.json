@@ -1,0 +1,116 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "pictureMemory": {
+      "numbers": {
+        "beforeBytes": 65192848,
+        "heldSwitchesWithPictures": 100,
+        "idleAfterBytes": 62882704,
+        "sampledPeakBytes": 64095120
+      },
+      "outcome": "Failed",
+      "reason": "expectationMismatch"
+    },
+    "pictures10Cold": {
+      "numbers": {
+        "allAvailableMs": 108.321042,
+        "allFreshMs": 108.321042,
+        "cacheBytes": 4259840,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 1,
+        "discoveryMs": 8.93275,
+        "firstFiveAvailableMs": 65.431667,
+        "firstFiveFreshMs": 65.431667,
+        "fixtureWindows": 10,
+        "frameAfterDelayMs": 5.749207999999996,
+        "inFlight": 0,
+        "lateDiscarded": 0,
+        "maxCacheBytes": 4259840,
+        "maxInFlight": 2,
+        "published": 10,
+        "requests": 10,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 63636368,
+        "selectedAvailableMs": 28.760375,
+        "selectedFreshMs": 28.760375,
+        "selectedRequestedFirst": 1,
+        "totalDiscoveries": 5,
+        "totalRequests": 40,
+        "visibleWindows": 10
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures24Cold": {
+      "numbers": {
+        "allAvailableMs": 288.504708,
+        "allFreshMs": 288.504708,
+        "cacheBytes": 10223616,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 1,
+        "discoveryMs": 24.793709,
+        "firstFiveAvailableMs": 96.081208,
+        "firstFiveFreshMs": 96.081208,
+        "fixtureWindows": 24,
+        "frameAfterDelayMs": 20.615832999999995,
+        "inFlight": 0,
+        "lateDiscarded": 0,
+        "maxCacheBytes": 10223616,
+        "maxInFlight": 2,
+        "published": 24,
+        "requests": 24,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 64652176,
+        "selectedAvailableMs": 49.803041,
+        "selectedFreshMs": 49.803041,
+        "selectedRequestedFirst": 1,
+        "totalDiscoveries": 7,
+        "totalRequests": 64,
+        "visibleWindows": 24
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures30Cold": {
+      "numbers": {
+        "allAvailableMs": 324.542208,
+        "allFreshMs": 324.542208,
+        "cacheBytes": 12779520,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 1,
+        "discoveryMs": 12.887541,
+        "firstFiveAvailableMs": 83.093417,
+        "firstFiveFreshMs": 83.093417,
+        "fixtureWindows": 30,
+        "frameAfterDelayMs": 12.471665999999999,
+        "inFlight": 0,
+        "lateDiscarded": 0,
+        "maxCacheBytes": 12779520,
+        "maxInFlight": 2,
+        "published": 30,
+        "requests": 30,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 65274768,
+        "selectedAvailableMs": 34.028792,
+        "selectedFreshMs": 34.028792,
+        "selectedRequestedFirst": 1,
+        "totalDiscoveries": 9,
+        "totalRequests": 94,
+        "visibleWindows": 30
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "pictureFootprints": {},
+  "run": "ECADFF21-34A9-4757-BD40-2B33D3EA2E62",
+  "termination": "completed"
+}

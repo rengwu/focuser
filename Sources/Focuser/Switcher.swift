@@ -3,6 +3,7 @@ import FocuserCore
 
 @MainActor final class Switcher: NSObject, NSApplicationDelegate {
     let panel = SwitchPanel()
+    let pictures = WindowPictures()
     private let reader = InventoryReader()
     private let queue = DispatchQueue(label: "Focuser.windows", qos: .userInteractive)
     private let tracker = FocusTracker()
@@ -22,7 +23,9 @@ import FocuserCore
     private var pendingMoves: [Move] = []
     private var listed = false
     private var listedAt: UInt64?
-    private var origin: WindowKey?
+    private var origin: ForegroundWindow?
+    private var originReadAt: UInt64 = 0
+    private var lastObserved: (focus: ForegroundWindow, time: UInt64)?
     private var firstMove = Move.next
     private var screen: NSScreen?
     private var targets: [WindowKey: Target] = [:]
@@ -48,11 +51,30 @@ import FocuserCore
         menu.addItem(withTitle: "Quit Focuser", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
         item.menu = menu
         status = item
-        tracker.onFocus = { [weak self] key in self?.recency.focused(key) }
+        tracker.onOwnerChange = { [weak self] owner in
+            guard let self, let origin, owner != origin.owner else { return }
+            interrupt()
+        }
+        tracker.onFocus = { [weak self] focus, sampledAt in
+            guard let self else { return }
+            if let key = focus.window { recency.focused(key) }
+            lastObserved = (focus, sampledAt)
+            if let origin, sampledAt >= originReadAt, focus != origin { interrupt() }
+        }
+        pictures.held = { [weak self] id in
+            guard let self else { return false }
+            return session == id && panel.isVisible && tap?.isActive(id) == true
+        }
+        pictures.changed = { [weak panel] key, image in panel?.setPicture(key, image) }
+        panel.onScroll = { [weak self] in self?.prioritizePictures() }
+        #if FOCUSER_TESTING
+        pictures.trace = worker?.pictures
+        #endif
         panel.onPointer = { [weak self] key, clicked in
             guard let self, let id = session, tap?.isActive(id) == true else { return }
             selection.hover(key)
             panel.select(key)
+            prioritizePictures()
             if clicked { tap?.end(id); release(id, at: now()) }
         }
         for key in Settings.Key.allCases {
@@ -67,7 +89,10 @@ import FocuserCore
         let space = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
             tokens.append(space.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.interrupt() }
+                MainActor.assumeIsolated {
+                    self?.interrupt()
+                    if name != NSWorkspace.activeSpaceDidChangeNotification { self?.pictures.clear() }
+                }
             })
         }
         tokens.append(space.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] note in
@@ -79,7 +104,7 @@ import FocuserCore
         })
         let distributed = DistributedNotificationCenter.default()
         tokens.append(distributed.addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.interrupt() }
+            MainActor.assumeIsolated { self?.interrupt(); self?.pictures.clear() }
         })
         tokens.append(distributed.addObserver(forName: .init("com.apple.accessibility.api"), object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.configure() }
@@ -98,6 +123,7 @@ import FocuserCore
     private func configure() {
         let previousExclusions = settings.excludedBundleIDs
         settings = Settings(defaults: defaults)
+        if !settings.showPictures { pictures.clear() }
         status?.isVisible = !settings.hideMenuBarIcon
         let trigger: CGEventFlags = settings.shortcut == .commandTab ? .maskCommand : .maskAlternate
         let granted = AXIsProcessTrusted()
@@ -211,6 +237,7 @@ import FocuserCore
         delay = UInt64(settings.panelDelayMilliseconds) * 1_000_000
         #if FOCUSER_TESTING
         worker?.current = TestSample()
+        worker?.pictures.begin(at: uptime)
         #endif
         DispatchQueue.main.asyncAfter(deadline: .init(uptimeNanoseconds: uptime + delay)) { [weak self] in
             guard let self, ticket == currentTicket else { return }
@@ -221,7 +248,13 @@ import FocuserCore
     private func acceptListing(_ work: WorkPermit) {
         guard work === permit, let id = session, !listed, let result = work.takeListing() else { return }
         listedAt = result.completed
-        origin = result.inventory.focused
+        let foreground = ForegroundWindow(owner: result.inventory.front, window: result.inventory.focused)
+        origin = foreground
+        originReadAt = result.started
+        if frontPID() != foreground.owner || (lastObserved.map { $0.time >= result.started && $0.focus != foreground } == true) {
+            interrupt()
+            return
+        }
         #if FOCUSER_TESTING
         worker?.current.listingMs = Double(result.completed - result.started) / 1e6
         worker?.current.inventoryCount = result.inventory.targets.count
@@ -243,6 +276,7 @@ import FocuserCore
             targets[target.key] = target
         }
         selection = Selection(order: order.filter { targets[$0] != nil }, current: inventory.focused, direction: direction)
+        pictures.prune(Set(targets.keys))
         listed = true
         for direction in pendingMoves { move(direction) }
         pendingMoves.removeAll()
@@ -256,24 +290,36 @@ import FocuserCore
             layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: settings.pictureHeight, visibleFrame: screen.visibleFrame)
         }
         selection.move(direction, layout: layout)
-        if panel.isVisible { panel.select(selection.selected) }
+        if panel.isVisible { panel.select(selection.selected); prioritizePictures() }
     }
 
     private func reveal(_ id: UInt64) {
         guard session == id, listed, !panel.isVisible, pendingRelease == nil,
               let screen, let tap, tap.canReveal(id, began: began, delay: delay) else { return }
-        let shown = panel.show(selection.order.compactMap { targets[$0] }, selected: selection.selected,
-                               screen: screen, settings: settings, held: { tap.isActive(id) })
+        let enabled = settings.showPictures && pictures.permitted
+        if !enabled { pictures.clear() }
+        guard panel.show(selection.order.compactMap { targets[$0] }, selected: selection.selected,
+                         screen: screen, settings: settings, cached: pictures.image, held: { tap.isActive(id) }),
+              let layout = panel.layout else { return }
         #if FOCUSER_TESTING
-        if shown { worker?.current.panelMs = elapsed(began); worker?.current.peak = footprint() ?? 0 }
-        #else
-        _ = shown
+        worker?.current.panelMs = elapsed(began)
+        worker?.current.peak = footprint() ?? 0
+        worker?.pictures.reveal(order: selection.order, selected: selection.selected,
+                                hits: selection.order.filter { pictures.image($0) != nil })
         #endif
+        guard enabled else { return }
+        let scale = screen.backingScaleFactor
+        let sizes = layout.tiles.map { CGSize(width: $0.picture.width * scale, height: $0.picture.height * scale) }
+        pictures.start(id, sizes: Dictionary(uniqueKeysWithValues: zip(selection.order, sizes)), visible: panel.visibleByPriority)
+    }
+
+    private func prioritizePictures() {
+        if session != nil, panel.isVisible { pictures.prioritize(panel.visibleByPriority) }
     }
 
     private func release(_ id: UInt64, at uptime: UInt64) {
         guard session == id else { return }
-        panel.close()
+        dismissPanel()
         if listed { choose(at: uptime); return }
         pendingRelease = uptime
         acceptListing(permit)
@@ -286,8 +332,15 @@ import FocuserCore
         }
     }
 
-    private func clearSession() {
+    private func dismissPanel() {
+        pictures.stop()
+        #if FOCUSER_TESTING
+        worker?.pictures.dismiss()
+        #endif
         panel.close()
+    }
+    private func clearSession() {
+        dismissPanel()
         session = nil; pendingRelease = nil; listed = false; listedAt = nil; origin = nil
         targets.removeAll(keepingCapacity: true)
         selection = Selection(order: [], current: nil, direction: .next)
@@ -310,9 +363,9 @@ import FocuserCore
         #endif
         let receivedInTime = listedAt.map { $0 <= uptime + 150_000_000 } ?? false
         let lateDelivery = elapsed(uptime) > 150
-        let requiredOrigin = lateDelivery ? origin : nil
+        let requiredOrigin = origin
         clearSession()
-        guard receivedInTime, elapsed(uptime) < 300, !lateDelivery || requiredOrigin != nil, let target else {
+        guard receivedInTime, elapsed(uptime) < 300, !lateDelivery || requiredOrigin?.window != nil, let target else {
             permit.cancel()
             #if FOCUSER_TESTING
             worker?.current.failure = elapsed(uptime) >= 150 ? 1 : 2
@@ -322,16 +375,16 @@ import FocuserCore
         }
         let excluded = settings.excludedBundleIDs, permission = permit
         #if FOCUSER_TESTING
-        let allowed = worker?.pids
+        permission.allowedFront = worker?.pids
+        permission.requestGate = worker?.requestGate
         let makeKey = worker == nil || !CommandLine.arguments.contains("--make-key=off")
         let measurement = worker?.current
         #else
-        let allowed: Set<pid_t>? = nil
         let makeKey = true
         #endif
         queue.async { [weak self, reader] in
             let result = reader.focus(target, makeKey: makeKey, excluded: excluded, permit: permission,
-                                      allowedFront: allowed, requiredOrigin: requiredOrigin,
+                                      requiredOrigin: requiredOrigin,
                                       deadline: min(now() + 150_000_000, uptime + 300_000_000))
             #if FOCUSER_TESTING
             let latency = elapsed(uptime)

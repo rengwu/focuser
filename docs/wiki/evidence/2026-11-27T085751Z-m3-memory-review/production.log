@@ -1,0 +1,50 @@
+Building for production...
+[Pre-planning 1 / 95]
+[Planning deferred tasks]
+[26 / 41]
+[28 / 42] FocuserCore
+[40 / 110]
+[49 / 110]
+[57 / 110]
+[61 / 110]
+[63 / 110]
+[70 / 110]
+[74 / 110]
+[82 / 110]
+[84 / 110]
+[87 / 110]
+/private/var/folders/6p/<temporary-directory>/T/focuser-m3-package-n8wfukaz/Sources/PrivateWindowAPI/PrivateWindowAPI.c:94:58: warning: 'GetProcessForPID' is deprecated: first deprecated in macOS 10.9 [-Wdeprecated-declarations]
+   94 |     if (!front || (makeKey && !postRecord) || !window || GetProcessForPID(pid, &process) != noErr) return false;
+      |                                                          ^
+In module 'ApplicationServices' imported from /private/var/folders/6p/<temporary-directory>/T/focuser-m3-package-n8wfukaz/Sources/PrivateWindowAPI/include/PrivateWindowAPI.h:2:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/Headers/Processes.h:762:1: note: 'GetProcessForPID' has been explicitly marked deprecated here
+  762 | GetProcessForPID(
+      | ^
+1 warning generated.
+[91 / 110]
+[94 / 110]
+[96 / 110]
+[97 / 110]
+[98 / 110]
+[99 / 110] FocuserCore
+[106 / 111] Focuser-product
+[119 / 151]
+[127 / 151]
+[132 / 151]
+[137 / 151]
+[142 / 151]
+[144 / 151]
+[145 / 151]
+[146 / 151]
+[147 / 151] Focuser-product
+[149 / 151] Focuser-product
+[150 / 151] Focuser-product
+Build complete! (12.10 sec)
+build/Focuser.app: replacing existing signature
+Executable=/private/var/folders/6p/<temporary-directory>/T/focuser-m3-package-n8wfukaz/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+/var/folders/6p/<temporary-directory>/T/focuser-m3-package-n8wfukaz/build/Focuser.app: valid on disk
+/var/folders/6p/<temporary-directory>/T/focuser-m3-package-n8wfukaz/build/Focuser.app: satisfies its Designated Requirement
+/var/folders/6p/<temporary-directory>/T/focuser-m3-package-n8wfukaz/build/Focuser.app: explicit requirement satisfied
+Executable bytes 628240
+Production excluded worker commands, fixture admission and timing strings, and the fixture bundle.

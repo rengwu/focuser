@@ -1,0 +1,28 @@
+Sampled signed worker, first ten-icon panel, built-in 2× display.
+MallocStackLoggingNoCompact run 0D9B0118-F0DB-40DC-817E-111BC9FEE175.
+One allocation from a region later marked Malloc Large (empty). Addresses omitted.
+
+ALLOC (address)-(address) [size=4202552]:
+0   libsystem_malloc.dylib                (address) _malloc_zone_calloc_instrumented_or_legacy + 244
+1   libsystem_malloc.dylib                (address) _malloc_zone_calloc + 64
+2   com.apple.CoreGraphics                (address) create_image_data_handle + 288
+3   com.apple.CoreGraphics                (address) img_data_lock + 7420
+4   com.apple.CoreGraphics                (address) CGSImageDataLock + 1160
+5   com.apple.CoreGraphics                (address) ripc_AcquireRIPImageData + 840
+6   com.apple.CoreGraphics                (address) ripc_DrawImage + 812
+7   com.apple.CoreGraphics                (address) CGContextDrawImageWithOptions + 1052
+8   com.apple.CoreGraphics                (address) CGContextDrawImage + 576
+9   com.apple.QuartzCore                  (address) CA::Render::(anonymous namespace)::create_image_by_rendering(CGImage*, CGColorSpace*, unsigned int, double, CA::Render::ImageCopyType) + 876
+10  com.apple.QuartzCore                  (address) CA::Render::copy_image(CGImage*, CGColorSpace*, unsigned int, double, double) + 4420
+11  com.apple.QuartzCore                  (address) CA::Render::prepare_image(CGImage*, CGColorSpace*, unsigned int, double) + 24
+12  com.apple.AppKit                      (address) -[NSImageView asynchronousPreparation:prepareResultUsingParameters:] + 748
+13  com.apple.AppKit                      (address) ___NSAsynchronousPreparationPrepareIfNeeded_block_invoke + 60
+14  com.apple.AppKit                      (address) ___NSAsynchronousPreparationConditionallyPerformBlockOnBackgroundQueue_block_invoke + 68
+15  libdispatch.dylib                     (address) _dispatch_call_block_and_release + 32
+16  libdispatch.dylib                     (address) _dispatch_client_callout + 16
+17  libdispatch.dylib                     (address) _dispatch_continuation_pop + 596
+18  libdispatch.dylib                     (address) _dispatch_async_redirect_invoke + 580
+19  libdispatch.dylib                     (address) _dispatch_root_queue_drain + 360
+20  libdispatch.dylib                     (address) _dispatch_worker_thread2 + 184
+21  libsystem_pthread.dylib               (address) _pthread_wqthread + 232
+22  libsystem_pthread.dylib               (address) start_wqthread + 8

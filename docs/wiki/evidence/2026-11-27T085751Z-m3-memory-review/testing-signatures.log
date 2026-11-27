@@ -1,0 +1,8 @@
+build/Focuser.app/Contents/MacOS/Focuser: Mach-O 64-bit executable arm64
+build/Focuser.app: valid on disk
+build/Focuser.app: satisfies its Designated Requirement
+build/Focuser.app: explicit requirement satisfied
+Executable=~/Projects/focuser/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+build/FocuserFixture.app: valid on disk
+build/FocuserFixture.app: satisfies its Designated Requirement

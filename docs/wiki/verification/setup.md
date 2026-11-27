@@ -42,7 +42,7 @@ FOCUSER_BUILD_TESTING=1 ./build.sh
 ./selftest.sh
 ```
 
-The self-test requires an unlocked idle macOS desktop, existing Accessibility and event-posting grants, a focused eligible window, and no running copy of Focuser or its fixture. Each attempt waits for 60 continuous seconds without HID keyboard, modifier, mouse, tablet or scroll events, then installs the guard and checks inactivity again. An interruption starts a fresh guarded attempt after the next idle interval. The script permits three retries and shares a 30-minute idle deadline across them. An exhausted wait records the outstanding cases as Untested. It launches through Launch Services and uses private pipes to disposable, child-owned fixture processes. A signed observer watches for untagged input, aborts on interruption and releases held modifiers. The custodian provides crash cleanup. The busy-thread check posts plain Tab to the fixture with the tap alternately enabled and disabled during the same two-second main-thread blocks. It records 500 events per blocked condition, compares adjacent enabled/disabled pairs in counterbalanced order, and retains medians and p95s for every block. The point estimate and paired block-bootstrap interval describe the end-to-end difference. The in-tap measurement uses the same keyboard events. The driver opens and closes Mission Control, takes a worker through a deliberate eight-second process stop and rebuilds the testing bundle with version 2. A full-process freeze can hold the first plain fixture key until the system times the tap out. The script prints the JSON path under `local/m2` and returns nonzero when any measured case fails. Check both `termination` and individual outcomes. A later run rebuilds version 1 before testing.
+The self-test requires an unlocked idle macOS desktop, existing Accessibility and event-posting grants, a focused eligible window, and no running copy of Focuser or its fixture. Each attempt waits for 60 continuous seconds without HID keyboard, modifier, mouse, tablet or scroll events, then installs the guard and checks inactivity again. An interruption starts a fresh guarded attempt after the next idle interval. The script permits three retries and shares a 30-minute idle deadline across them. An exhausted wait records the outstanding cases as Untested. It launches through Launch Services and uses private pipes to disposable, child-owned fixture processes. A signed observer watches for untagged input and stops the run on interruption. The coordinator arms its crash custodian before posting a fixture key. At shutdown it releases pending keys and samples the HID key and modifier state for every key it posted. The cleanup case fails if the audit needs a repair or a key remains held. The custodian performs the release and writes its own numeric receipt if the coordinator exits unexpectedly. The busy-thread check posts plain Tab to the fixture with the tap alternately enabled and disabled during the same two-second main-thread blocks. It records 500 events per blocked condition, compares adjacent enabled/disabled pairs in counterbalanced order, and retains medians and p95s for every block. The point estimate and paired block-bootstrap interval describe the end-to-end difference. The in-tap measurement uses the same keyboard events. The driver opens and closes Mission Control, takes a worker through a deliberate eight-second process stop and rebuilds the testing bundle with version 2. A full-process freeze can hold the first plain fixture key until the system times the tap out. The script prints the JSON path under `local/m3` and returns nonzero when any measured case fails. Check both `termination` and individual outcomes. A later run rebuilds version 1 before testing.
 
 For the separate idle check, build the testing bundle, quit running copies, and launch this command. A random per-run tag keeps ordinary shortcuts available during measurement. After settling for five seconds the app samples its own process CPU time, interrupt and package wakeups, and physical footprint over five minutes. It writes `local/m2/idle-<uuid>.json` and quits.
 
@@ -61,3 +61,31 @@ open -n -g build/Focuser.app --stdout /dev/ttysNNN --stderr /dev/ttysNNN --args 
 [M2 switching verification](runs/2026-11-27T002004Z-m2-switching.md)
 
 For the testing build’s matched idle control, add `--idle-control` after the `--measure-idle` argument. The normal launch holds the listener activity while allowing system sleep.
+
+## Fixture input cleanup
+
+Run each command separately on the idle fixture desktop. These cases turn pictures off before holding a modifier and an ordinary arrow key. Each uses the signed coordinator’s normal unwind path or its surviving custodian. Inspect `midHoldCleanup`, `cleanup` and the HID repair and remaining-key counts. The coordinator-crash case obtains its result from the custodian receipt.
+
+```sh
+./selftest.sh --cleanup-focus-loss
+./selftest.sh --cleanup-interruption
+./selftest.sh --cleanup-custodian-crash
+./selftest.sh --cleanup-coordinator-crash
+```
+
+## M3 picture checks
+
+```sh
+./selftest.sh --pictures
+./selftest.sh --pictures-memory-first
+./selftest.sh --picture-display-memory
+./selftest.sh --panel-renders
+./selftest.sh --panel-level
+./selftest.sh --indicator
+```
+
+These modes use the same guarded desktop and signed child fixtures. Run them separately. The first records timings and memory in `local/m3/selftest-<UUID>.json` and writes the app-owned panel renders under `local/m3/renders-<UUID>/`. The default picture suite runs both render sets and the 30-window batch before measuring idle after 100 held switches. The memory-first variant measures those 100 switches on a fresh worker, then runs the same heavy cases. The display-memory mode starts a fresh worker for each of the first two displays, places ten disposable windows there, and samples launch, icons, pictures and idle. The reports include dirty bytes by category from the macOS `footprint` tool. [Memory run](runs/2026-11-27T085751Z-m3-memory-review.md) The panel-only mode repeats the eleven view renders and six on-screen captures. The live renderer places the fixture windows on the built-in display (the primary display on a desktop Mac) and verifies the panel appears there. The fixture draws an opaque full-display gradient, white or black behind the panel. Each capture includes only the panel and the fixture backdrop, cropped to the panel frame. The driver measures the rendered text against nearby background pixels in each title of the same captured frame. The six minimum caption contrast ratios are in `livePanelRenders`. The denial case overrides the testing worker’s preflight result while preserving the system grant. On macOS 27 a granted process can still raise the direct-capture confirmation. M4 setup should give the user a live Focuser process in which to answer it. An old background confirmation can remain visible after its requester exits.
+
+The panel-level test opens a floating palette and an app-modal alert in the disposable fixture. It checks the held switcher’s actual WindowServer order and bounds, then enters a fullscreen fixture Space on the second display and checks the panel there.
+
+For the indicator, the observer samples both menu bars independently. Align the samples with `local/m3/indicator-<UUID>.txt`. The first field is monotonic uptime in nanoseconds. Phase markers include wall-clock time. The timeline contains fixture tile ordinals and covers quick switches, one hold, repeated holds and a final quiet interval. [M3 picture verification](runs/2026-11-27T012718Z-m3-pictures.md)

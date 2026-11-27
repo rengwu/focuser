@@ -37,6 +37,7 @@ final class TestChild: @unchecked Sendable {
         try output.fileHandleForWriting.close()
     }
     var pid: pid_t { process.processIdentifier }
+    func finishInput() { try? input.fileHandleForWriting.close() }
     func stop() {
         if process.isRunning { kill(pid, SIGKILL) }
     }
@@ -70,6 +71,21 @@ struct TestSample: Sendable {
     var canceled = false, requested = false, verified = false, rejected = false
 }
 
+/// Pauses just before the live foreground check, on the focus queue only.
+final class FocusRequestGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var latch: DispatchSemaphore?
+    private var waiting = false
+    var isWaiting: Bool { lock.withLock { waiting } }
+    func arm() { lock.withLock { latch = DispatchSemaphore(value: 0) } }
+    func arrive() {
+        guard let gate = lock.withLock({ waiting = latch != nil; return latch }) else { return }
+        _ = gate.wait(timeout: .now() + .milliseconds(150))
+        lock.withLock { latch = nil; waiting = false }
+    }
+    func resume() { lock.withLock { _ = latch?.signal() } }
+}
+
 final class ListingDelay: @unchecked Sendable {
     private let lock = NSLock()
     private var nextMs = 0
@@ -92,7 +108,9 @@ final class BlockedMainControl: @unchecked Sendable {
     var installed = false, timeouts = 0, watchdogs = 0
     var current = TestSample(), latest = TestSample(), count = 0
     var moveMs: [Double] = []
+    let pictures = PictureTrace()
     let listingDelay = ListingDelay()
+    let requestGate = FocusRequestGate()
     let blockedMain = BlockedMainControl()
     func finish(_ sample: TestSample? = nil) {
         latest = sample ?? current
@@ -110,6 +128,12 @@ final class BlockedMainControl: @unchecked Sendable {
               let owners = env["FOCUSER_FIXTURES"] else { return nil }
         guard let defaults = UserDefaults(suiteName: Self.suite(tag)) else { return nil }
         self.defaults = defaults
+        if let raw = env["FOCUSER_INDICATOR_RUN"], let id = UUID(uuidString: raw) {
+            let root = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+            let url = root.appendingPathComponent("local/m3/indicator-\(id.uuidString).txt")
+            FileManager.default.createFile(atPath: url.path, contents: nil)
+            pictures.timeline = try? FileHandle(forWritingTo: url)
+        }
         self.tag = tag
         pids = Set(owners.split(separator: ",").compactMap { Int32($0) })
         guard !pids.isEmpty, pids.allSatisfy({ binaryPath($0).hasSuffix("/FocuserFixture.app/Contents/MacOS/FocuserFixture") }) else { return nil }
@@ -117,6 +141,7 @@ final class BlockedMainControl: @unchecked Sendable {
         let shortcut: Shortcut = CommandLine.arguments.contains("--shortcut=option") ? .optionTab : .commandTab
         defaults.set(shortcut.rawValue, forKey: Settings.Key.shortcut.rawValue)
     }
+    private var renderURL: URL?
     func owns(_ pid: pid_t?) -> Bool { pid.map(pids.contains) == true }
     func listen(_ app: Switcher) {
         let blockedMain = self.blockedMain
@@ -133,13 +158,35 @@ final class BlockedMainControl: @unchecked Sendable {
         }
     }
     private func command(_ op: String, _ app: Switcher) -> [Double] {
+        if op.hasPrefix("render-style ") {
+            let parts = op.split(separator: " ")
+            guard parts.count == 5, let material = PanelMaterial(rawValue: String(parts[1])),
+                  ["dark","light"].contains(parts[2]), ["pictures","icons"].contains(parts[3]),
+                  let height = Int(parts[4]), [64,128,256].contains(height),
+                  let run = ProcessInfo.processInfo.environment["FOCUSER_PICTURE_RUN"].flatMap(UUID.init(uuidString:)) else { return [] }
+            defaults.set(material.rawValue, forKey: Settings.Key.panelMaterial.rawValue)
+            defaults.set(height, forKey: Settings.Key.pictureHeight.rawValue)
+            defaults.set(parts[3] == "pictures", forKey: Settings.Key.showPictures.rawValue)
+            app.panel.appearance(dark: parts[2] == "dark")
+            let root = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+            let folder = root.appendingPathComponent("local/m3/renders-\(run.uuidString)")
+            do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) } catch { return [] }
+            renderURL = folder.appendingPathComponent(parts.dropFirst().joined(separator: "-"))
+            return [1]
+        }
         switch op {
+        case "render":
+            let count = app.selection.order.count
+            guard let renderURL, count == 3 || count == 12, let layout = app.panel.layout else { return [] }
+            let url = URL(fileURLWithPath: renderURL.path + "-\(count).png")
+            let ok = app.panel.renderFixturePanel(to: url, owns: owns)
+            return [ok ? 1 : 0, Double(layout.pictureHeight), Double((layout.tiles.last?.row ?? -1) + 1)]
         case "state":
             let active = app.session.map { app.tap?.isActive($0) == true } ?? false
             let columns = app.panel.layout?.tiles.prefix { $0.row == 0 }.count ?? 0
             return [installed ? 1 : 0, active ? 1 : 0, app.panel.isVisible ? 1 : 0, Double(app.selection.selected?.id ?? 0),
                     Double(count), latest.canceled ? 1 : 0, latest.verified ? 1 : 0, latest.rejected ? 1 : 0,
-                    latest.panelMs, latest.focusMs, Double(latest.peak), 0, 0, latest.requested ? 1 : 0,
+                    latest.panelMs, latest.focusMs, Double(latest.peak), Double(pictures.starts), Double(pictures.discoveries), latest.requested ? 1 : 0,
                     Double(inputReceipts), Double(app.selection.index ?? -1), Double(columns), Double(app.selection.order.count)]
         case "point":
             guard let other = app.selection.order.first(where: { $0 != app.selection.selected }),
@@ -149,9 +196,29 @@ final class BlockedMainControl: @unchecked Sendable {
         case "command-ready": return [installed && app.tap?.trigger == .maskCommand ? 1 : 0]
         case "grants": return [AXIsProcessTrusted() ? 1 : 0, CGPreflightScreenCaptureAccess() ? 1 : 0,
                                 Double(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0]
+        case "pause-focus-request": requestGate.arm(); return [1]
+        case "focus-request-paused": return [requestGate.isWaiting ? 1 : 0]
+        case "resume-focus-request": requestGate.resume(); return [1]
+        case "caption-bounds": return app.panel.testCaptionBounds
+        case "panel-surface": return app.panel.isVisible ? [Double(app.panel.surfaceNumber)] : []
+        case "render-at-top", "render-at-bottom":
+            guard renderURL != nil, !app.selection.order.isEmpty, app.selection.order.allSatisfy({ owns($0.pid) })
+            else { return [] }
+            return [app.panel.positionForFixtureCapture(atTop: op == "render-at-top") ? 1 : 0]
+        case "icon-stats": return app.panel.testIcons
+        case "picture-setting": return [Settings(defaults: defaults).showPictures ? 1 : 0]
+        case "panel-display": return app.panel.testDisplay
+        case "picture-geometry": return app.panel.testGeometry
         case "list-soon": listingDelay.set(40); return [1]
         case "list-late": listingDelay.set(220); return [1]
         case "timeouts": return [Double(timeouts)]
+        case "picture-frame": return [current.panelMs]
+        case "pictures": return pictures.metrics(cacheBytes: app.pictures.cacheBytes)
+        case "clear-pictures": app.pictures.clear(); pictures.resetCaptureHistory(); return [1]
+        case "deny-pictures": app.pictures.denyAccess = true; return [1]
+        case "allow-pictures": app.pictures.denyAccess = false; return [1]
+        case "pictures-off", "pictures-on":
+            defaults.set(op == "pictures-on", forKey: Settings.Key.showPictures.rawValue); return [1]
         case "footprint": return [Double(footprint() ?? 0)]
         case "trace-tabs": _ = app.tap?.setTracing(true); return [1]
         case "tab-trace": return (app.tap?.setTracing(false) ?? []).flatMap { [Double($0.0), Double($0.1)] }
@@ -192,20 +259,25 @@ private func flags(_ keys: Set<TestKey>) -> CGEventFlags { keys.reduce([]) { $0.
 @discardableResult private func sendKey(_ key: TestKey, down: Bool, held: Set<TestKey>, tag: Int64) throws -> UInt64 {
     guard let e = CGEvent(keyboardEventSource: CGEventSource(stateID: .privateState),
                           virtualKey: key.rawValue, keyDown: down) else { throw TestIssue.preflight }
-    if !key.flag.isEmpty { e.type = .flagsChanged }
+    e.type = key.flag.isEmpty ? (down ? .keyDown : .keyUp) : .flagsChanged
     e.flags = flags(held)
     e.setIntegerValueField(.eventSourceUserData, value: tag)
     let posted = now()
     e.post(tap: .cghidEventTap)
+    if !down, !key.flag.isEmpty {
+        e.type = .keyUp
+        e.post(tap: .cghidEventTap)
+    }
     return posted
 }
 
 // Only the signed coordinator can start the crash custodian. Its protocol can arm
-// releases for three modifiers. It has no key-down or arbitrary-input command.
+// releases for the fixed fixture key set. It has no key-down command.
 func runCustodian() {
+    signal(SIGPIPE, SIG_IGN) // EOF recovery also runs if the parent dies during a reply.
     guard isTestChild(), let tag = ProcessInfo.processInfo.environment["FOCUSER_TEST_TAG"].flatMap(Int64.init),
           tag > 0, AXIsProcessTrusted(), CGPreflightPostEventAccess() else { return }
-    var held = Set<TestKey>()
+    var armed = Set<TestKey>(), held = Set<TestKey>()
     var frozen: (pid_t, UInt64, UInt64)?
     func identity(_ pid: pid_t) -> proc_bsdinfo? {
         var info = proc_bsdinfo()
@@ -215,7 +287,12 @@ func runCustodian() {
     while let line = readLine() {
         let words = line.split(separator: " ")
         if words.first == "ledger" {
-            held = Set(words.dropFirst().compactMap { UInt16($0).flatMap(TestKey.init(rawValue:)) }.filter { !$0.flag.isEmpty })
+            held = Set(words.dropFirst().compactMap { UInt16($0).flatMap(TestKey.init(rawValue:)) })
+            armed.formUnion(held)
+        } else if words.first == "disarm" {
+            // The coordinator has verified its final HID state. Physical keys
+            // observed since interruption were never placed in this final audit.
+            held.removeAll(); armed.removeAll()
         } else if words.first == "frozen", let raw = words.last, let pid = Int32(raw),
                   let info = identity(pid), info.pbi_ppid == UInt32(getppid()), binaryPath(pid) == binaryPath(getpid()) {
             frozen = (pid, info.pbi_start_tvsec, info.pbi_start_tvusec)
@@ -224,9 +301,14 @@ func runCustodian() {
     }
     if let (pid, sec, usec) = frozen, let info = identity(pid),
        info.pbi_start_tvsec == sec, info.pbi_start_tvusec == usec { kill(pid, SIGKILL) }
-    for key in held.sorted(by: { $0.rawValue < $1.rawValue }) {
-        held.remove(key)
-        _ = try? sendKey(key, down: false, held: held, tag: tag)
+    postRelease(held, tag: tag)
+    let audit = auditRelease(tag: tag) { armed }
+    if let raw = ProcessInfo.processInfo.environment["FOCUSER_CLEANUP_RUN"], let id = UUID(uuidString: raw) {
+        let root = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+        let file = root.appendingPathComponent("local/m3/custodian-\(id.uuidString).json")
+        var numbers = audit.numbers
+        numbers["armed"] = Double(armed.count); numbers["pending"] = Double(held.count)
+        if let data = try? JSONEncoder().encode(numbers) { try? data.write(to: file, options: .atomic) }
     }
 }
 
@@ -238,18 +320,27 @@ final class InputGuard: @unchecked Sendable {
     private var stopped = false
     private var children: [TestChild] = []
     private var held = Set<TestKey>()
+    private var armed = Set<TestKey>()
+    private var physical = Set<TestKey>()
+    private var repairs = Set<TestKey>()
+    private var intentionalShutdown = false
     private var fixturePIDs = Set<pid_t>()
     private var custodian: TestChild?
     private var observer: CFMachPort?
     var interrupted: Bool { lock.withLock { stopped } }
-    func start(_ executable: URL) throws {
+    func start(_ executable: URL, runID: String) throws {
         guard AXIsProcessTrusted(), CGPreflightPostEventAccess(), !IsSecureEventInputEnabled() else { throw TestIssue.preflight }
         let keys: CGEventFlags = [.maskCommand,.maskAlternate,.maskShift,.maskControl]
         guard CGEventSource.flagsState(.combinedSessionState).intersection(keys).isEmpty,
               !(0..<128).contains(where: { CGEventSource.keyState(.hidSystemState, key: CGKeyCode($0)) }),
               !(0..<3).contains(where: { CGEventSource.buttonState(.combinedSessionState, button: CGMouseButton(rawValue: UInt32($0))!) }) else { throw TestIssue.unsafeBaseline }
-        let custodian = try TestChild(executable, ["--selftest-custodian"], environment: ["FOCUSER_TEST_TAG": String(tag)])
+        let custodian = try TestChild(executable, ["--selftest-custodian"], environment: ["FOCUSER_TEST_TAG": String(tag), "FOCUSER_CLEANUP_RUN": runID])
         self.custodian = custodian
+        custodian.process.terminationHandler = { [weak self] _ in
+            guard let self, !lock.withLock({ intentionalShutdown }) else { return }
+            abort()
+            _ = verifyReleased()
+        }
         _ = try custodian.ask("ledger")
         let ready = DispatchSemaphore(value: 0)
         Thread.detachNewThread { [self] in
@@ -259,8 +350,11 @@ final class InputGuard: @unchecked Sendable {
             let port = CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .defaultTap,
                 eventsOfInterest: mask.reduce(0) { $0 | (1 << $1.rawValue) }, callback: { _, type, event, ref in
                     let g = Unmanaged<InputGuard>.fromOpaque(ref!).takeUnretainedValue()
-                    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput ||
-                       event.getIntegerValueField(.eventSourceUserData) != g.tag { g.abort() }
+                    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput { g.abort() }
+                    else if event.getIntegerValueField(.eventSourceUserData) != g.tag {
+                        g.notePhysical(type, event)
+                        g.abort()
+                    }
                     else if g.interrupted {
                         // Only clean-up releases may pass after a physical interruption.
                         if type != .flagsChanged && type != .keyUp && type != .leftMouseUp { return nil }
@@ -299,53 +393,76 @@ final class InputGuard: @unchecked Sendable {
     private func ledger(_ keys: Set<TestKey>) throws {
         guard let custodian, try custodian.ask("ledger " + keys.map { String($0.rawValue) }.joined(separator: " ")) == [1] else { throw TestIssue.guardUnavailable }
     }
+    private func notePhysical(_ type: CGEventType, _ event: CGEvent) {
+        guard [.keyDown,.keyUp,.flagsChanged].contains(type),
+              let key = TestKey(rawValue: UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))) else { return }
+        lock.withLock {
+            if type == .keyDown || (type == .flagsChanged && event.flags.contains(key.flag)) { physical.insert(key) }
+            else { physical.remove(key) }
+        }
+    }
     func abort() {
         lock.withLock {
             guard !stopped else { return }
             stopped = true
             for child in children.reversed() { child.stop() }
-            for key in held.sorted(by: { $0.rawValue < $1.rawValue }) {
-                held.remove(key)
-                _ = try? sendKey(key, down: false, held: held, tag: tag)
-            }
-            // Custodian releases on pipe EOF if the coordinator dies here.
+            postRelease(held.subtracting(physical), tag: tag)
         }
     }
-    func releaseHeld() {
-        lock.withLock {
-            for key in held.sorted(by: { $0.rawValue < $1.rawValue }) {
-                held.remove(key)
-                _ = try? sendKey(key, down: false, held: held, tag: tag)
-            }
-        }
-        try? ledger([])
+    private func verifyReleased() -> ReleaseAudit {
+        let audit = auditRelease(tag: tag) { lock.withLock { armed.subtracting(physical) } }
+        lock.withLock { repairs.formUnion(audit.repaired) }
+        return audit
     }
-    func close() {
+    @discardableResult func releaseHeld() -> ReleaseAudit {
+        let pending = lock.withLock { held.subtracting(physical) }
+        postRelease(pending, tag: tag)
+        let audit = verifyReleased()
+        if audit.remaining.isEmpty {
+            lock.withLock { held.removeAll() }
+            try? ledger([])
+        }
+        return audit
+    }
+    func close() -> [String: Double] {
         abort()
-        try? ledger([])
-        custodian?.stop()
+        var audit = releaseHeld()
+        // Keep the crash fallback armed until the coordinator proves release.
+        lock.withLock { intentionalShutdown = true }
+        if let custodian, custodian.process.isRunning {
+            if audit.remaining.isEmpty { _ = try? custodian.ask("disarm") }
+            custodian.finishInput()
+            custodian.process.waitUntilExit()
+        }
+        audit = verifyReleased()
+        var result = audit.numbers
+        result["repairCount"] = lock.withLock { Double(repairs.count) }
+        result["postedKeyCount"] = lock.withLock { Double(armed.count) }
         if let observer { CFMachPortInvalidate(observer) }
+        return result
     }
+    func simulateFocusLoss() { lock.withLock { fixturePIDs.removeAll() } }
+    func simulateCustodianCrash() { custodian?.stop() }
     @discardableResult func key(_ key: TestKey, down: Bool, sessionConfirmed: Bool = false) throws -> UInt64 {
         try check()
         guard let pid = frontPID(), lock.withLock({ fixturePIDs.contains(pid) }), focusedKey(pid) != nil, !IsSecureEventInputEnabled()
             else { throw TestIssue.noFixtureFocus }
         guard key != .q || sessionConfirmed else { throw TestIssue.sessionUnavailable }
         let modifier = !key.flag.isEmpty
-        if modifier && down {
+        if down {
             let planned = lock.withLock { held.union([key]) }
             try ledger(planned)
         }
         let (remaining, posted) = try lock.withLock {
             guard !stopped else { throw TestIssue.interrupted }
-            if modifier {
-                if down { held.insert(key) } else { held.remove(key) }
-            }
+            if down { held.insert(key); armed.insert(key) } else { held.remove(key) }
             let posted = try sendKey(key, down: down, held: held, tag: tag)
-            if modifier || !down { postedReceipts += 1 }
+            if modifier || !down { postedReceipts += modifier && !down ? 2 : 1 }
             return (held, posted)
         }
-        if modifier && !down { try ledger(remaining) }
+        // Re-arm the next down before posting it. A key that is still down
+        // after posting its up must stay in the crash custodian's ledger.
+        if !down { try ledger(key.isDown ? remaining.union([key]) : remaining) }
         return posted
     }
     func pointer(_ point: CGPoint, click: Bool, panel: CGWindowID? = nil) throws {

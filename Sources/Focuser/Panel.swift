@@ -3,39 +3,71 @@ import FocuserCore
 
 @MainActor private class FlippedView: NSView { override var isFlipped: Bool { true } }
 
+@MainActor private final class CaptionLabel: NSTextField {
+    override var allowsVibrancy: Bool { false }
+}
+
 @MainActor private final class Tile: FlippedView {
     let key: WindowKey
     let icon = NSImageView(), placeholder = NSImageView(), well = NSView()
-    let title = NSTextField(labelWithString: "")
+    private let preview = NSImageView(), captionBacking = NSView()
+    private var glassCaption = false
+    let title = CaptionLabel(labelWithString: "")
     var pointer: ((WindowKey, Bool) -> Void)?
     private var tracking: NSTrackingArea?
     init(_ key: WindowKey) {
         self.key = key
         super.init(frame: .zero)
         wantsLayer = true; layer?.cornerRadius = 8
-        well.wantsLayer = true; well.layer?.cornerRadius = 5
+        well.wantsLayer = true; well.layer?.cornerRadius = 5; well.layer?.masksToBounds = true
+        preview.imageScaling = .scaleProportionallyUpOrDown
+        preview.autoresizingMask = [.width,.height]
+        well.addSubview(preview)
         well.layer?.backgroundColor = NSColor.secondaryLabelColor.withAlphaComponent(0.09).cgColor
         title.lineBreakMode = .byTruncatingMiddle
         title.maximumNumberOfLines = 1
         title.font = .systemFont(ofSize: 12)
+        captionBacking.wantsLayer = true; captionBacking.layer?.cornerRadius = 4
         placeholder.imageScaling = .scaleProportionallyUpOrDown
-        for child in [well,icon,title,placeholder] { addSubview(child) }
+        for child in [well,icon,captionBacking,title,placeholder] { addSubview(child) }
         setAccessibilityElement(true); setAccessibilityRole(.button)
     }
     required init?(coder: NSCoder) { nil }
-    func configure(_ target: Target, geometry g: PanelTile) {
+    func configure(_ target: Target, geometry g: PanelTile, glass: Bool, appIcon: NSImage?) {
+        glassCaption = glass
+        updateCaptionColors()
         frame = g.frame
         let caption = g.caption.offsetBy(dx: -frame.minX, dy: -frame.minY)
         let picture = g.picture.offsetBy(dx: -frame.minX, dy: -frame.minY)
         let name = target.app.localizedName ?? ""
         title.stringValue = target.title.isEmpty ? name : target.title
         setAccessibilityLabel([target.title,name].filter { !$0.isEmpty }.joined(separator: ", "))
-        if icon.image == nil { icon.image = target.app.icon; placeholder.image = icon.image }
+        icon.image = appIcon; placeholder.image = appIcon
         icon.frame = NSRect(x: caption.minX, y: caption.midY - 8, width: 16, height: 16)
         title.frame = NSRect(x: caption.minX + 20, y: caption.minY, width: max(0,caption.width - 20), height: 20)
+        captionBacking.frame = NSRect(x: title.frame.minX - 2, y: title.frame.minY - 1,
+                                      width: min(title.intrinsicContentSize.width, title.frame.width) + 4,
+                                      height: title.frame.height - 2)
         well.frame = picture
+        preview.frame = well.bounds
         let side = min(48, picture.height * 0.65, picture.width * 0.7)
         placeholder.frame = NSRect(x: picture.midX-side/2, y: picture.midY-side/2, width: side, height: side)
+    }
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateCaptionColors()
+    }
+    private func updateCaptionColors() {
+        captionBacking.isHidden = !glassCaption
+        guard glassCaption else { title.textColor = .labelColor; return }
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        title.textColor = dark ? .white : .black
+        let backing: NSColor = dark ? .black : .white
+        captionBacking.layer?.backgroundColor = backing.withAlphaComponent(0.56).cgColor
+    }
+    func setPicture(_ image: CGImage?) {
+        preview.image = image.map { NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height)) }
+        placeholder.isHidden = image != nil
     }
     func highlight(_ selected: Bool) {
         layer?.backgroundColor = selected ? NSColor.controlAccentColor.withAlphaComponent(0.16).cgColor : nil
@@ -57,15 +89,28 @@ import FocuserCore
     private let window = NSPanel(contentRect: .zero, styleMask: [.borderless,.nonactivatingPanel], backing: .buffered, defer: true)
     private let scroll = NSScrollView(), document = FlippedView()
     private var tiles: [WindowKey: Tile] = [:]
+    private var appIcons: [NSRunningApplication: NSImage] = [:]
+    private var iconScale: CGFloat = 0
     private var previousPoint = NSPoint.zero
     private var selected: WindowKey?
     private var backdrop: String?
+    private var viewportConstraints: [NSLayoutConstraint] = []
     private(set) var layout: PanelLayout?
     var isVisible: Bool { window.isVisible }
+    var onScroll: (() -> Void)?
+    private var order: [WindowKey] = []
+    var visibleByPriority: [WindowKey] {
+        let index = selected.flatMap(order.firstIndex) ?? 0
+        return order.indices.filter { i in
+            tiles[order[i]].map { document.visibleRect.intersects($0.frame) } == true
+        }.sorted { (abs($0-index), $0) < (abs($1-index), $1) }.map { order[$0] }
+    }
+    func setPicture(_ key: WindowKey, _ image: CGImage?) { tiles[key]?.setPicture(image) }
     var onPointer: ((WindowKey, Bool) -> Void)?
     init() {
-        window.level = .statusBar
-        window.isFloatingPanel = true; window.hidesOnDeactivate = false
+        window.isFloatingPanel = true
+        window.level = NSWindow.Level(rawValue: NSWindow.Level.modalPanel.rawValue + 1)
+        window.hidesOnDeactivate = false
         window.collectionBehavior = [.canJoinAllSpaces,.transient,.ignoresCycle,.fullScreenAuxiliary]
         window.isOpaque = false; window.backgroundColor = .clear
         window.hasShadow = true; window.animationBehavior = .none
@@ -73,39 +118,88 @@ import FocuserCore
         scroll.drawsBackground = false; scroll.borderType = .noBorder
         scroll.scrollerStyle = .overlay; scroll.autohidesScrollers = true
         scroll.documentView = document
+        scroll.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
     }
+    @objc private func scrolled() { if isVisible { onScroll?() } }
     private func material(_ setting: PanelMaterial) {
         let style = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency ? "opaque" : setting.rawValue
         guard backdrop != style else { return }
         backdrop = style
+        NSLayoutConstraint.deactivate(viewportConstraints)
+        viewportConstraints.removeAll()
         scroll.removeFromSuperview()
+        let base: NSView
         if style == "glass" {
-            let glass = NSGlassEffectView(); glass.cornerRadius = 14; glass.contentView = scroll
-            window.contentView = glass
+            base = NSView()
+            let glass = NSGlassEffectView()
+            glass.cornerRadius = 14
+            glass.frame = base.bounds
+            glass.autoresizingMask = [.width, .height]
+            // Keep the tile content out of the glass compositor. Its adaptive
+            // foreground treatment can turn even opaque black or white ink grey.
+            base.addSubview(glass)
+        } else if style == "opaque" {
+            base = NSView(); base.wantsLayer = true
+            base.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
         } else {
-            let base: NSView
-            if style == "opaque" {
-                base = NSView(); base.wantsLayer = true
-                base.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
-            } else {
-                let effect = NSVisualEffectView(); effect.material = .popover; effect.blendingMode = .behindWindow; effect.state = .active
-                base = effect
-            }
-            base.wantsLayer = true; base.layer?.cornerRadius = 14; base.layer?.masksToBounds = true
-            window.contentView = base; base.addSubview(scroll)
-            scroll.frame = base.bounds; scroll.autoresizingMask = [.width,.height]
+            let effect = NSVisualEffectView()
+            effect.material = .popover; effect.blendingMode = .behindWindow; effect.state = .active
+            base = effect
         }
+        base.wantsLayer = true; base.layer?.cornerRadius = 14; base.layer?.masksToBounds = true
+        window.contentView = base
+        base.addSubview(scroll)
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        viewportConstraints = [scroll.leadingAnchor.constraint(equalTo: base.leadingAnchor),
+                               scroll.trailingAnchor.constraint(equalTo: base.trailingAnchor),
+                               scroll.topAnchor.constraint(equalTo: base.topAnchor),
+                               scroll.bottomAnchor.constraint(equalTo: base.bottomAnchor)]
+        NSLayoutConstraint.activate(viewportConstraints)
     }
-    func show(_ targets: [Target], selected: WindowKey?, screen: NSScreen, settings: Settings, held: () -> Bool) -> Bool {
+    /// Rasterize at the largest icon size used by a tile. Passing a multi-size
+    /// application icon to a layer-backed image view can decode its 1024 px artwork.
+    private func icon(for app: NSRunningApplication) -> NSImage? {
+        if let cached = appIcons[app] { return cached }
+        guard let source = app.icon, source.size.width > 0, source.size.height > 0 else { return nil }
+        let side: CGFloat = 48
+        let pixels = Int(ceil(side * iconScale))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let bitmap = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0,
+                                     space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        bitmap.clear(CGRect(x: 0, y: 0, width: pixels, height: pixels))
+        let fit = side / max(source.size.width, source.size.height)
+        let width = source.size.width * fit, height = source.size.height * fit
+        bitmap.scaleBy(x: iconScale, y: iconScale)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: bitmap, flipped: false)
+        source.draw(in: NSRect(x: (side-width)/2, y: (side-height)/2, width: width, height: height),
+                    from: .zero, operation: .copy, fraction: 1)
+        NSGraphicsContext.restoreGraphicsState()
+        guard let image = bitmap.makeImage() else { return nil }
+        let size = NSSize(width: side, height: side)
+        let representation = NSBitmapImageRep(cgImage: image)
+        representation.size = size
+        let result = NSImage(size: size)
+        result.cacheMode = .never
+        result.addRepresentation(representation)
+        appIcons[app] = result
+        return result
+    }
+    func show(_ targets: [Target], selected: WindowKey?, screen: NSScreen, settings: Settings, cached: (WindowKey) -> CGImage?, held: () -> Bool) -> Bool {
         guard !targets.isEmpty else { return false }
         let geometry = PanelLayout(windowSizes: targets.map(\.size), preferredPictureHeight: settings.pictureHeight, visibleFrame: screen.visibleFrame)
         layout = geometry; material(settings.panelMaterial)
         window.setFrame(geometry.panelFrame, display: false)
-        scroll.frame.size = geometry.panelFrame.size
+        window.contentView?.layoutSubtreeIfNeeded()
         scroll.hasVerticalScroller = geometry.contentSize.height > geometry.panelFrame.height
         scroll.hasHorizontalScroller = geometry.contentSize.width > geometry.panelFrame.width
         document.frame = NSRect(origin: .zero,size: geometry.contentSize)
-        let current = Set(targets.map(\.key))
+        if iconScale != screen.backingScaleFactor { appIcons.removeAll(); iconScale = screen.backingScaleFactor }
+        let owners = Set(targets.map(\.app))
+        appIcons = appIcons.filter { owners.contains($0.key) }
+        order = targets.map(\.key)
+        let current = Set(order)
         for key in tiles.keys where !current.contains(key) { tiles.removeValue(forKey: key)?.removeFromSuperview() }
         for (target,g) in zip(targets,geometry.tiles) {
             let tile: Tile
@@ -119,7 +213,8 @@ import FocuserCore
                     previousPoint = point; onPointer?(key,click)
                 }
             }
-            tile.configure(target, geometry: g)
+            tile.configure(target, geometry: g, glass: backdrop == "glass", appIcon: icon(for: target.app))
+            tile.setPicture(cached(target.key))
         }
         previousPoint = NSEvent.mouseLocation
         select(selected)
@@ -132,8 +227,55 @@ import FocuserCore
         selected = key
         if let key, let tile = tiles[key] { tile.highlight(true); document.scrollToVisible(tile.frame) }
     }
-    func close() { if window.isVisible { window.orderOut(nil) }; layout = nil }
+    func close() { if window.isVisible { window.orderOut(nil) }; layout = nil; order.removeAll() }
     #if FOCUSER_TESTING
+    /// Move only the test panel, keeping its size and its display. Production
+    /// layout always uses the centred frame supplied by PanelLayout.
+    func positionForFixtureCapture(atTop: Bool) -> Bool {
+        guard isVisible, let screen = window.screen else { return false }
+        let safe = screen.visibleFrame.insetBy(dx: 24, dy: 32)
+        let frame = window.frame
+        guard frame.width <= safe.width, frame.height <= safe.height else { return false }
+        window.setFrameOrigin(NSPoint(x: safe.midX - frame.width / 2, y: atTop ? safe.maxY - frame.height : safe.minY))
+        window.displayIfNeeded()
+        return true
+    }
+    var testIcons: [Double] {
+        let images = tiles.values.compactMap { $0.icon.image }
+        let maxPixels = images.flatMap(\.representations).map { max($0.pixelsWide, $0.pixelsHigh) }.max() ?? 0
+        return [Double(images.count), Double(Set(images.map(ObjectIdentifier.init)).count), Double(maxPixels)]
+    }
+    var testDisplay: [Double] {
+        guard isVisible, let screen = window.screen, let index = NSScreen.screens.firstIndex(of: screen) else { return [] }
+        return [Double(index), window.backingScaleFactor, window.frame.width, window.frame.height]
+    }
+    var testCaptionBounds: [Double] {
+        guard isVisible, let view = window.contentView else { return [] }
+        let rects = order.compactMap { key -> NSRect? in
+            guard let label = tiles[key]?.title else { return nil }
+            let r = label.convert(label.bounds, to: view)
+            return NSRect(x: r.minX, y: view.isFlipped ? r.minY : view.bounds.maxY - r.maxY,
+                          width: min(label.intrinsicContentSize.width, r.width), height: r.height)
+        }
+        return rects.flatMap { [$0.minX, $0.minY, $0.width, $0.height] }
+    }
+    var testGeometry: [Double] {
+        [Double(visibleByPriority.count), document.visibleRect.width, document.visibleRect.height,
+         Double(layout?.tiles.last?.row ?? -1) + 1, scroll.frame.width, scroll.frame.height,
+         window.frame.width, window.frame.height, Double(window.contentView?.bounds.width ?? 0), Double(window.contentView?.bounds.height ?? 0)]
+    }
+    func appearance(dark: Bool) {
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+    }
+    /// Render only this panel's view tree. The desktop is never a bitmap source.
+    func renderFixturePanel(to url: URL, owns: (pid_t) -> Bool) -> Bool {
+        guard isVisible, !order.isEmpty, order.allSatisfy({ owns($0.pid) }),
+              let view = window.contentView, let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return false }
+        window.displayIfNeeded()
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        guard let data = bitmap.representation(using: .png, properties: [:]) else { return false }
+        do { try data.write(to: url, options: .atomic); return true } catch { return false }
+    }
     func flush() { window.displayIfNeeded() }
     var surfaceNumber: Int { window.windowNumber }
     func testPoint(_ key: WindowKey) -> CGPoint? {

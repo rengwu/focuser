@@ -5,9 +5,11 @@ updated: 2026-11-27
 ---
 # Switching windows
 
-**FEAT-switching.** With Accessibility granted, press ⌘Tab to select the previous window. Release before the configured delay for a quick switch. Hold to see the panel. The default delay is 80 ms. The Option shortcut uses ⌥Tab and leaves ⌘Tab available to the system. [Decisions](../decisions.md) · [M2 brief](../build/m2-switching.md)
+**FEAT-switching.** With Accessibility granted, press ⌘Tab to select the previous window. Release before the configured delay for a quick switch. Hold to see the panel. It appears one level above app modal panels and stays inside the display’s visible frame. The default delay is 80 ms. The Option shortcut uses ⌥Tab and leaves ⌘Tab available to the system. [Decisions](../decisions.md) · [M2 brief](../build/m2-switching.md)
 
-While holding the modifier, Tab and ⇧Tab cycle in reading order. Left and right move one tile. Up and down choose the nearest tile in the adjacent row. Return, a click or releasing the modifier chooses the selection. Escape cancels. Moving the pointer selects the tile underneath it. A stationary pointer preserves the keyboard selection. With M2, tiles show app icons and titles.
+While holding the modifier, Tab and ⇧Tab cycle in reading order. Left and right move one tile. Up and down choose the nearest tile in the adjacent row. Return, a click or releasing the modifier chooses the selection. Escape cancels. Moving the pointer selects the tile underneath it. A stationary pointer preserves the keyboard selection. If another app or window gains focus during a hold, Focuser cancels the switch. The release path checks the original app and exact window again before bringing the selection forward.
+
+Each tile starts with its app icon and title or a picture cached from an earlier switch. Once the panel appears, ScreenCaptureKit refreshes the selected window first and then the visible tiles nearest the selection. The caption and placeholder share an app icon rasterized for the panel’s display. The picture is centred and fitted to the same rectangle as the placeholder. Turning off window pictures or losing Screen Recording returns the tiles to icons. A quick switch ends before discovery and capture. [Pictures brief](../build/m3-pictures.md)
 
 ## Verify
 
@@ -20,8 +22,14 @@ Run `swift test` for the keyboard ownership, geometry, settings and overflow cas
 | Leave the pointer over a future tile, move it after reveal, then click | The initial selection stays put, then moves, and the clicked window receives focus. |
 | Run a busy main thread and stall a tap callback | Ordinary fixture input arrives while the main thread is blocked. Compare the enabled and disabled tap conditions in the same two-second stalls. Measure 500 pairs and examine the added p95 against 1 ms together with its block-bootstrap interval and the in-tap p95. The watchdog disables the stalled tap within 500 ms and the next switch verifies. A whole-process stop is measured separately by `freeze`. |
 
+For pictures, run `./selftest.sh --pictures`. Compare the cold and warm timings at 10 and 24 windows, the 30-window peak, and the footprint after 100 held switches. The off and simulated-denial cases start with a populated cache. The dismissal case records requests, discarded callbacks and publications. Fixture-only panel renders cover both materials, both appearances, icons, pictures, wrapping and the height limits. The six live panel captures check title contrast against the gradient and the solid black and white backdrops. [M3 run](../verification/runs/2026-11-27T012718Z-m3-pictures.md)
+
 Read the [window set](window-set.md) for listing and display scope and [exact focus](exact-focus.md) for confirmation after release. Secure Input is observed without sending keys to a password field.
 
 ## Verification history
 
 [M2 switching verification](../verification/runs/2026-11-27T002004Z-m2-switching.md) on the M2 worktree based on `78f63cb`.
+
+[M3 pictures verification](../verification/runs/2026-11-27T012718Z-m3-pictures.md) covers window pictures, foreground changes, materials and the system recording indicator.
+
+[M3 memory review](../verification/runs/2026-11-27T085751Z-m3-memory-review.md) compares memory after the first reveal on each display and after 100 held switches. It also verifies panel order above an app alert, a floating palette and a fullscreen fixture.

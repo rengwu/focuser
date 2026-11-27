@@ -29,6 +29,15 @@ func focusedKey(_ pid: pid_t) -> WindowKey? {
     return id == 0 ? nil : WindowKey(pid: pid, id: id)
 }
 
+struct ForegroundWindow: Equatable, Sendable {
+    let owner: pid_t?
+    let window: WindowKey?
+
+    func isCurrent() -> Bool {
+        frontPID() == owner && owner.flatMap(focusedKey) == window && frontPID() == owner
+    }
+}
+
 // AX messaging can wait on another app. Only observer installation on the main
 // run loop and delivery to recency belong on the AppKit thread.
 private struct ObserverHandle: @unchecked Sendable {
@@ -36,7 +45,8 @@ private struct ObserverHandle: @unchecked Sendable {
 }
 
 @MainActor final class FocusTracker {
-    var onFocus: ((WindowKey) -> Void)?
+    var onOwnerChange: ((pid_t?) -> Void)?
+    var onFocus: ((ForegroundWindow, UInt64) -> Void)?
     private let queue = DispatchQueue(label: "Focuser.recency", qos: .userInitiated)
     private var observer: AXObserver?
     private var observedPID: pid_t?
@@ -68,6 +78,7 @@ private struct ObserverHandle: @unchecked Sendable {
     private func sync() {
         let front = frontPID()
         if front == observedPID { readFocus(); return }
+        onOwnerChange?(front)
         detach()
         guard let front else { return }
         observedPID = front
@@ -99,12 +110,13 @@ private struct ObserverHandle: @unchecked Sendable {
         reading = true
         let token = generation
         queue.async { [self] in
+            let sampledAt = now()
             let key = focusedKey(pid)
             DispatchQueue.main.async { [self] in
                 guard generation == token else { return }
                 reading = false
                 if readAgain { readAgain = false; readFocus() }
-                else if frontPID() == pid, let key { onFocus?(key) }
+                else if frontPID() == pid { onFocus?(ForegroundWindow(owner: pid, window: key), sampledAt) }
             }
         }
     }

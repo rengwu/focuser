@@ -1,0 +1,317 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 14.123208
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "livePanelRenders": {
+      "numbers": {
+        "allowedWindowsPerCapture": 2,
+        "captures": 6,
+        "live-blurred-dark": 4.882483641517329,
+        "live-blurred-light": 6.631641456547766,
+        "live-glass-dark": 11.318604788711365,
+        "live-glass-dark-white": 11.90417187956471,
+        "live-glass-light": 14.505046248180959,
+        "live-glass-light-black": 12.512759690417276
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureDismissal": {
+      "numbers": {
+        "cacheBytesAfterWait": 851968,
+        "cacheBytesAtDismissal": 851968,
+        "lateDiscarded": 2,
+        "publishedAfterWait": 2,
+        "publishedAtDismissal": 2,
+        "submitted": 4
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureFocusChange": {
+      "numbers": {
+        "focusRequested": 0,
+        "otherFixtureFocusedBeforeRelease": 1,
+        "otherFixtureStillFocused": 1,
+        "panelStillVisible": 0,
+        "selectionVerified": 0
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureMemory": {
+      "numbers": {
+        "beforeBytes": 25527112,
+        "heldSwitchesWithPictures": 100,
+        "idleAfterBytes": 23741256,
+        "sampledPeakBytes": 24773448
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureQuick": {
+      "numbers": {
+        "discoveries": 0,
+        "quickSwitches": 10,
+        "requests": 0
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureRenders": {
+      "numbers": {
+        "renders": 11,
+        "requestedHeightMatched": 11,
+        "wrappedRows": 2
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureRequestRace": {
+      "numbers": {
+        "changedBetweenReleaseAndRequest": 1,
+        "focusRequested": 0,
+        "ownerUnchanged": 1,
+        "replacementStillFocused": 1,
+        "superseded": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures10Cold": {
+      "numbers": {
+        "allAvailableMs": 120.223709,
+        "allFreshMs": 120.223709,
+        "cacheBytes": 4259840,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 1,
+        "discoveryMs": 9.593958,
+        "firstFiveAvailableMs": 73.655917,
+        "firstFiveFreshMs": 73.655917,
+        "fixtureWindows": 10,
+        "frameAfterDelayMs": 4.975583999999998,
+        "inFlight": 0,
+        "lateDiscarded": 1,
+        "maxCacheBytes": 4259840,
+        "maxInFlight": 2,
+        "published": 10,
+        "requests": 10,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 22070064,
+        "selectedAvailableMs": 29.138167,
+        "selectedFreshMs": 29.138167,
+        "selectedRequestedFirst": 1,
+        "totalDiscoveries": 5,
+        "totalRequests": 40,
+        "visibleWindows": 10
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures10Warm": {
+      "numbers": {
+        "allAvailableMs": 0,
+        "allFreshMs": -1,
+        "cacheBytes": 4259840,
+        "cacheHitsAtReveal": 10,
+        "discoveries": 1,
+        "discoveryMs": 8.927042,
+        "firstFiveAvailableMs": 0,
+        "firstFiveFreshMs": -1,
+        "fixtureWindows": 10,
+        "frameAfterDelayMs": 4.319208000000003,
+        "inFlight": 0,
+        "lateDiscarded": 1,
+        "maxCacheBytes": 4259840,
+        "maxInFlight": 0,
+        "published": 0,
+        "requests": 0,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 0,
+        "selectedAvailableMs": 0,
+        "selectedFreshMs": -1,
+        "selectedRequestedFirst": 0,
+        "totalDiscoveries": 6,
+        "totalRequests": 40,
+        "visibleWindows": 10
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures24Cold": {
+      "numbers": {
+        "allAvailableMs": 304.717334,
+        "allFreshMs": 304.717334,
+        "cacheBytes": 10223616,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 1,
+        "discoveryMs": 23.444916,
+        "firstFiveAvailableMs": 87.7945,
+        "firstFiveFreshMs": 87.7945,
+        "fixtureWindows": 24,
+        "frameAfterDelayMs": 22.598332999999997,
+        "inFlight": 0,
+        "lateDiscarded": 1,
+        "maxCacheBytes": 10223616,
+        "maxInFlight": 2,
+        "published": 24,
+        "requests": 24,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 23921480,
+        "selectedAvailableMs": 46.655459,
+        "selectedFreshMs": 46.655459,
+        "selectedRequestedFirst": 1,
+        "totalDiscoveries": 7,
+        "totalRequests": 64,
+        "visibleWindows": 24
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures24Warm": {
+      "numbers": {
+        "allAvailableMs": 0,
+        "allFreshMs": -1,
+        "cacheBytes": 10223616,
+        "cacheHitsAtReveal": 24,
+        "discoveries": 1,
+        "discoveryMs": 13.028042,
+        "firstFiveAvailableMs": 0,
+        "firstFiveFreshMs": -1,
+        "fixtureWindows": 24,
+        "frameAfterDelayMs": 7.881749999999997,
+        "inFlight": 0,
+        "lateDiscarded": 1,
+        "maxCacheBytes": 10223616,
+        "maxInFlight": 0,
+        "published": 0,
+        "requests": 0,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 0,
+        "selectedAvailableMs": 0,
+        "selectedFreshMs": -1,
+        "selectedRequestedFirst": 0,
+        "totalDiscoveries": 8,
+        "totalRequests": 64,
+        "visibleWindows": 24
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures30Cold": {
+      "numbers": {
+        "allAvailableMs": 339.16175,
+        "allFreshMs": 339.16175,
+        "cacheBytes": 12779520,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 1,
+        "discoveryMs": 16.718958,
+        "firstFiveAvailableMs": 86.070875,
+        "firstFiveFreshMs": 86.070875,
+        "fixtureWindows": 30,
+        "frameAfterDelayMs": 14.756165999999993,
+        "inFlight": 0,
+        "lateDiscarded": 1,
+        "maxCacheBytes": 12779520,
+        "maxInFlight": 2,
+        "published": 30,
+        "requests": 30,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 25248584,
+        "selectedAvailableMs": 41.541833,
+        "selectedFreshMs": 41.541833,
+        "selectedRequestedFirst": 1,
+        "totalDiscoveries": 9,
+        "totalRequests": 94,
+        "visibleWindows": 30
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "picturesDenied": {
+      "numbers": {
+        "allAvailableMs": -1,
+        "allFreshMs": -1,
+        "cacheBytes": 0,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 0,
+        "discoveryMs": -1,
+        "firstFiveAvailableMs": -1,
+        "firstFiveFreshMs": -1,
+        "inFlight": 0,
+        "lateDiscarded": 0,
+        "maxCacheBytes": 0,
+        "maxInFlight": 0,
+        "published": 0,
+        "requests": 0,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 0,
+        "seededBytes": 4259840,
+        "selectedAvailableMs": -1,
+        "selectedFreshMs": -1,
+        "selectedRequestedFirst": 0,
+        "totalDiscoveries": 2,
+        "totalRequests": 20
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "picturesOff": {
+      "numbers": {
+        "allAvailableMs": -1,
+        "allFreshMs": -1,
+        "cacheBytes": 0,
+        "cacheHitsAtReveal": 0,
+        "discoveries": 0,
+        "discoveryMs": -1,
+        "firstFiveAvailableMs": -1,
+        "firstFiveFreshMs": -1,
+        "inFlight": 0,
+        "lateDiscarded": 0,
+        "maxCacheBytes": 0,
+        "maxInFlight": 0,
+        "published": 0,
+        "requests": 0,
+        "requestsWithinTwoSeconds": 0,
+        "sampledPeakBytes": 0,
+        "seededBytes": 4259840,
+        "selectedAvailableMs": -1,
+        "selectedFreshMs": -1,
+        "selectedRequestedFirst": 0,
+        "totalDiscoveries": 1,
+        "totalRequests": 10
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "run": "7EC068CA-EE0C-4090-AF96-EEAA998E24C4",
+  "termination": "completed"
+}

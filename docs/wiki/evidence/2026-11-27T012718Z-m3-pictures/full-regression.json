@@ -1,0 +1,314 @@
+{
+  "cleanup": {
+    "postedKeyCount": 11,
+    "remainingCount": 0,
+    "repairCount": 0
+  },
+  "freeze": {
+    "deliveredWhileStopped": 0,
+    "deliveryMs": 8011.851042,
+    "secondKeyPostedAfterStopMs": 5508.679,
+    "secondPlainKeyMs": 0.988584,
+    "stopMs": 8003.260209
+  },
+  "outcomes": {
+    "accessory": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "arrows": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "busy": {
+      "outcome": "Untested",
+      "reason": "incrementUnresolved"
+    },
+    "cleanup": {
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "closeDuringHold": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "commandInterception": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "continuity": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "cycle": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "escapeEarly": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "escapeVisible": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "freeze": {
+      "outcome": "Failed",
+      "reason": "expectationMismatch"
+    },
+    "freezeDisable": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "freezeNative": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "fullscreen": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "guard": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "hidden": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "indicator": {
+      "outcome": "Untested",
+      "reason": "separateMenuBarObservation"
+    },
+    "listingDeadline": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "liveShortcut": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "makeKeyOff": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "makeKeyOn": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "memory": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "minimized": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "missionControlDesktop": {
+      "outcome": "Untested",
+      "reason": "dockCardIdentityUnavailable"
+    },
+    "missionControlFixtures": {
+      "outcome": "Untested",
+      "reason": "dockCardIdentityUnavailable"
+    },
+    "nativeCalibration": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "nativeTabs": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "option": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "optionNative": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "performance": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureDismissal": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureFocusChange": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureMemory": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureQuick": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureRenders": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureRequestRace": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures10Cold": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures10Warm": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures24Cold": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures24Warm": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictures30Cold": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "picturesDenied": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "picturesOff": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pointerClick": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pointerMove": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pointerRest": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "quick": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "recovery": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "return": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "secondDisplay": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "secureInput": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "secureTyping": {
+      "outcome": "Untested",
+      "reason": "noKeysDuringSecureInput"
+    },
+    "sheet": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "shiftRelease": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "stageManagerOn": {
+      "outcome": "Untested",
+      "reason": "settingsUnchanged"
+    },
+    "unassigned": {
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "watchdog": {
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "performance": {
+    "fixtureWindows": 10,
+    "frameAfterDelayP50Ms": 4.7145419999999945,
+    "frameAfterDelayP95Ms": 6.639583000000002,
+    "frontP50Ms": 0.347708,
+    "heldSessions": 50,
+    "listedMax": 18,
+    "listedMin": 18,
+    "listingP50Ms": 12.687,
+    "listingP95Ms": 40.933541,
+    "meanCallbackMicroseconds": 9.55268,
+    "moveP50Ms": 0.096958,
+    "moveP95Ms": 0.148583,
+    "ownerChecksP50Ms": 5.233792,
+    "peak30Bytes": 25854792,
+    "peakWindowCount": 30,
+    "quartzAndSetupP50Ms": 7.774792,
+    "tapEvents": 450
+  },
+  "switching": {
+    "idleAfterBytes": 18137880,
+    "idleBeforeBytes": 16859928,
+    "panels": 0,
+    "releaseToVerifiedP50Ms": 11.563792,
+    "releaseToVerifiedP95Ms": 117.172125,
+    "sampledPeakBytes": 18203416,
+    "sessions": 100,
+    "verified": 100
+  },
+  "termination": "completed",
+  "typing": {
+    "addedP95Ms": 1.5988749999999996,
+    "blockBootstrapHighMs": 2.173166,
+    "blockBootstrapLowMs": 0.2031679999999998,
+    "busyAfterTapP50Ms": 0.810875,
+    "busyAfterTapP95Ms": 4.83325,
+    "busyAfterTapWorstMs": 22.246458,
+    "busyBeforeTapP50Ms": 0.509041,
+    "busyBeforeTapP95Ms": 3.871417,
+    "busyBeforeTapWorstMs": 18.431042,
+    "busyBlocks": 26,
+    "busyInsideTapP50Ms": 0.017125,
+    "busyInsideTapP95Ms": 0.0345,
+    "busyInsideTapWorstMs": 2.217542,
+    "busyTotalP50Ms": 1.436916,
+    "busyTotalP95Ms": 7.200125,
+    "busyTotalWorstMs": 40.094292,
+    "controlP50Ms": 1.315459,
+    "controlP95Ms": 5.60125,
+    "controlWorstMs": 22.954459,
+    "longestPairedBlockMs": 1230.613167,
+    "normalAfterTapP50Ms": 0.435417,
+    "normalAfterTapP95Ms": 5.305875,
+    "normalAfterTapWorstMs": 20.843417,
+    "normalBeforeTapP50Ms": 0.658792,
+    "normalBeforeTapP95Ms": 16.48925,
+    "normalBeforeTapWorstMs": 21.867125,
+    "normalInsideTapP50Ms": 0.008125,
+    "normalInsideTapP95Ms": 0.010667,
+    "normalInsideTapWorstMs": 0.010833,
+    "normalSamples": 20,
+    "normalTotalP50Ms": 4.321208,
+    "normalTotalP95Ms": 22.326792,
+    "normalTotalWorstMs": 30.923917,
+    "samplesPerBlockedState": 500
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "focusChangeBeforeFix": {
+    "numbers": {
+      "focusRequested": 1,
+      "otherFixtureFocusedBeforeRelease": 1,
+      "otherFixtureStillFocused": 0,
+      "panelStillVisible": 1,
+      "selectionVerified": 1
+    },
+    "outcome": "Failed",
+    "reason": "expectationMismatch"
+  },
+  "blurredViewportBeforeFix": {
+    "visibleTiles": 0,
+    "width": 0,
+    "height": 0,
+    "discoveries": 0
+  },
+  "premature30WindowObservation": 8
+}

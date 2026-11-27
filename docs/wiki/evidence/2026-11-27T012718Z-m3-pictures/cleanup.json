@@ -1,0 +1,39 @@
+{
+  "focus-loss": {
+    "outcome": "Passed",
+    "reason": "noFixtureFocus",
+    "postedKeyCount": 3,
+    "remainingCount": 0,
+    "repairCount": 0,
+    "verifiedModifierDownBeforeExit": 1,
+    "verifiedOrdinaryKeyDownBeforeExit": 1
+  },
+  "interruption": {
+    "outcome": "Passed",
+    "reason": "interrupted",
+    "postedKeyCount": 3,
+    "remainingCount": 0,
+    "repairCount": 0,
+    "verifiedModifierDownBeforeExit": 1,
+    "verifiedOrdinaryKeyDownBeforeExit": 1
+  },
+  "custodian-crash": {
+    "outcome": "Passed",
+    "reason": "interrupted",
+    "postedKeyCount": 3,
+    "remainingCount": 0,
+    "repairCount": 0,
+    "verifiedModifierDownBeforeExit": 1,
+    "verifiedOrdinaryKeyDownBeforeExit": 1
+  },
+  "coordinator-crash": {
+    "outcome": "Passed",
+    "reason": "coordinatorCrash",
+    "armed": 3,
+    "pending": 2,
+    "remainingCount": 0,
+    "repairCount": 0,
+    "verifiedModifierDownBeforeExit": 1,
+    "verifiedOrdinaryKeyDownBeforeExit": 1
+  }
+}

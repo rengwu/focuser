@@ -1,0 +1,124 @@
+[
+  {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "originalFocusAtExit": 1,
+    "phase": "render-glass-light-icons-128-3",
+    "run": "84BFC58C-DE60-407C-8553-024E8EC54376",
+    "termination": "noFixtureFocus"
+  },
+  {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "diagnostics": {
+      "backdropCoversPanel": 1,
+      "backdropLayer": 0,
+      "backdropOnScreen": 1,
+      "idleGateWaitMs": 30033.037,
+      "originalFocusAtExit": 1,
+      "otherSurfacesInCrop": 1,
+      "panelAboveBackdrop": 1,
+      "panelLayer": 3,
+      "panelOnScreen": 1
+    },
+    "phase": "live-glass-light-held-place-backdrop",
+    "run": "BC39A69A-E241-4F9E-A0B8-428427DEB1DE",
+    "termination": "timeout"
+  },
+  {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "diagnostics": {
+      "backdropCoversPanel": 1,
+      "backdropLayer": 0,
+      "backdropOnScreen": 1,
+      "idleGateWaitMs": 3003.564042,
+      "originalFocusAtExit": 1,
+      "otherSurfacesInCrop": 1,
+      "panelAboveBackdrop": 1,
+      "panelLayer": 3,
+      "panelOnScreen": 1
+    },
+    "phase": "live-glass-light-held-place-backdrop",
+    "run": "AD1A8637-F2BD-4131-AAA5-487D56231ECE",
+    "termination": "timeout"
+  },
+  {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "diagnostics": {
+      "backdropCoversPanel": 1,
+      "backdropLayer": 0,
+      "backdropOnScreen": 1,
+      "idleGateWaitMs": 0.28225,
+      "livePanelBackingScale": 2,
+      "livePanelOnBuiltIn": 1,
+      "originalFocusAtExit": 1,
+      "otherSurfacesInCrop": 1,
+      "panelAboveBackdrop": 1,
+      "panelLayer": 3,
+      "panelOnScreen": 1
+    },
+    "phase": "live-glass-light-held-place-backdrop",
+    "run": "514A5784-3030-4E5C-B929-21EAEBED9CB2",
+    "termination": "timeout"
+  },
+  {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "diagnostics": {
+      "backdropCoversPanel": 1,
+      "backdropLayer": 2,
+      "backdropOnScreen": 1,
+      "highestOtherLayer": 2147483630,
+      "idleGateWaitMs": 0.289042,
+      "livePanelBackingScale": 2,
+      "livePanelOnBuiltIn": 1,
+      "originalFocusAtExit": 1,
+      "otherFixtureSurfaces": 0,
+      "otherSurfacesAbovePanel": 1,
+      "otherSurfacesInCrop": 1,
+      "panelAboveBackdrop": 1,
+      "panelLayer": 3,
+      "panelOnScreen": 1
+    },
+    "phase": "live-glass-light-held-place-backdrop",
+    "run": "3755D81F-DD85-456B-9F5D-2B8208C0431B",
+    "termination": "timeout"
+  }
+]

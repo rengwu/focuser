@@ -41,6 +41,7 @@ struct TestReport: Codable {
     var termination = "starting"
     var phase = "preflight"
     var diagnostics: [String: Double] = [:]
+    var pictureFootprints: [String: [String: Double]] = [:]
     var cases = Dictionary(uniqueKeysWithValues: """
     guard liveShortcut missionControlDesktop missionControlFixtures identical minimized hidden sheet nativeTabs fullscreen secondDisplay accessory secureInput secureTyping
     quick commandInterception optionNative cycle shiftRelease escapeEarly escapeVisible return arrows unassigned pointerRest pointerMove pointerClick closeDuringHold
@@ -66,6 +67,9 @@ struct SwitchState {
     let gate = InputGuard()
     let bundle = Bundle.main.bundleURL
     let reportURL: URL
+    var indicatorID: UUID?
+    var pictureOnly = false
+    var cleanupExercise: String?
     var report = TestReport()
     var fixture: TestChild!
     var accessory: TestChild!
@@ -185,9 +189,13 @@ struct SwitchState {
         try gate.check()
         worker?.stop()
         trigger = option ? .option : .command
+        var environment = ["FOCUSER_TEST_TAG": String(gate.tag), "FOCUSER_FIXTURES": "\(fixture.pid),\(accessory.pid)"]
+        let run = reportURL.deletingPathExtension().lastPathComponent.dropFirst("selftest-".count)
+        if let id = UUID(uuidString: String(run)) { environment["FOCUSER_PICTURE_RUN"] = id.uuidString }
+        if let indicatorID { environment["FOCUSER_INDICATOR_RUN"] = indicatorID.uuidString }
         worker = try TestChild(executable, ["--selftest-worker", "--tap=session",
             "--shortcut=" + (option ? "option" : "command"), "--make-key=" + (makeKey ? "on" : "off")],
-            environment: ["FOCUSER_TEST_TAG": String(gate.tag), "FOCUSER_FIXTURES": "\(fixture.pid),\(accessory.pid)"])
+            environment: environment)
         try gate.register(worker)
         try wait(4) { try state().installed }
     }
@@ -294,6 +302,7 @@ struct SwitchState {
         // after the regular instance has published both windows and acquired focus.
         accessory = try TestChild(binary, ["--owned-fixture","--accessory"], environment: env)
         try gate.register(accessory, fixture: true)
+        if pictureOnly { return }
         _ = try accessory.ask("count 1")
         try focus(0, owner: accessory, requireAll: true)
         let settingsIDs = Set(try accessory.ask("ids").map(Int.init))
@@ -843,7 +852,7 @@ struct SwitchState {
             RunLoop.current.run(until: min(deadline,Date(timeIntervalSinceNow: 1)))
         }
         report.diagnostics["idleGateWaitMs"] = elapsed(waiting)
-        try gate.start(executable)
+        try gate.start(executable, runID: String(reportURL.deletingPathExtension().lastPathComponent.dropFirst("selftest-".count)))
         guard idleSeconds() >= 60 else { gate.abort(); throw TestIssue.interrupted }
         try record("guard", true, ["accessibility": 1,"postAccess": 1,"screenRecording": CGPreflightScreenCaptureAccess() ? 1 : 0])
         report.desktops.merge(Desktops().diagnostics) { _, live in live }
@@ -862,9 +871,18 @@ struct SwitchState {
         originalPoint = CGEvent(source: nil)?.location
         try untested("stageManagerOn", "settingsUnchanged")
         try untested("secureTyping", "noKeysDuringSecureInput")
-        for name in ["pictures10Cold","pictures10Warm","pictures24Cold","pictures24Warm","indicator"] {
-            try untested(name, "deferredToM3")
+        if pictureOnly {
+            report.cases = report.cases.filter { $0.key == "guard" }
+            try fixtures(); try startWorker()
+            if CommandLine.arguments.contains("--panel-renders") { try panelRenders(); try livePanelRenders() }
+            else if CommandLine.arguments.contains("--panel-level") { try panelLevelChecks() }
+            else if CommandLine.arguments.contains("--picture-display-memory") { try displayMemory() }
+            else if let cleanupExercise { try exerciseCleanup(cleanupExercise) }
+            else if indicatorID != nil { try indicatorExercise() } else { try pictureChecks() }
+            report.termination = "completed"
+            return
         }
+        try untested("indicator", "separateMenuBarObservation")
         report.phase = "desktopComparison"; try save()
         try missionControl("missionControlDesktop")
         report.phase = "fixtures"; try save()
@@ -911,8 +929,32 @@ struct SwitchState {
         }
         try group("rebuild", ["continuity"]) { try rebuild(grants) }
         try group("closedTarget", ["closeDuringHold"]) { try closedTarget() }
+        try group("panelLevel", ["panelLevel","fullscreenPanel"]) { try panelLevelChecks() }
         try group("performance", ["performance"]) { try performance() }
+        try group("pictures", SelfTest.pictureCases) { try pictureChecks() }
         report.termination = "completed"
+    }
+    func exerciseCleanup(_ path: String) throws {
+        _ = try worker.ask("pictures-off")
+        _ = try hold()
+        try gate.key(.right, down: true)
+        try wait { TestKey.command.isDown && TestKey.right.isDown }
+        report.phase = "midHold-" + path
+        report.diagnostics["modifierDownBeforeExit"] = 1
+        report.diagnostics["ordinaryKeyDownBeforeExit"] = 1
+        try save()
+        switch path {
+        case "focus-loss":
+            gate.simulateFocusLoss()
+            try press(.escape) // throws at the same ownership gate as a system dialog
+        case "coordinator-crash": kill(getpid(), SIGKILL)
+        case "custodian-crash":
+            gate.simulateCustodianCrash()
+            try wait { gate.interrupted }
+            throw TestIssue.guardUnavailable
+        case "interruption": gate.abort(); throw TestIssue.interrupted
+        default: throw TestIssue.preflight
+        }
     }
     func cleanup() {
         if openedOverview, let tree = try? dockCards({}), tree.overview { try? toggleMissionControl() }
@@ -932,7 +974,17 @@ struct SwitchState {
             }
             report.diagnostics["originalFocusAtExit"] = frontPID() == original.key.pid && focusedKey(original.key.pid) == original.key ? 1 : 0
         }
-        gate.close()
+        let audit = gate.close()
+        let clean = audit["remainingCount"] == 0 && audit["repairCount"] == 0
+        report.cases["cleanup"] = Outcome(clean ? "Passed" : "Failed", clean ? "hidReleaseVerified" : "hidReleaseNeededRepair", audit)
+        if let cleanupExercise {
+            let expected = cleanupExercise == "focus-loss" ? "noFixtureFocus" : "interrupted"
+            let pass = report.phase == "midHold-" + cleanupExercise && report.termination == expected && clean &&
+                !TestKey.command.isDown && !TestKey.right.isDown
+            let reachedHold = report.phase == "midHold-" + cleanupExercise
+            report.cases["midHoldCleanup"] = Outcome(reachedHold ? (pass ? "Passed" : "Failed") : "Untested", report.termination, audit)
+            if pass { report.termination = "completed" }
+        }
         UserDefaults.standard.removePersistentDomain(forName: WorkerControl.suite(gate.tag))
     }
 }
@@ -942,7 +994,12 @@ struct SwitchState {
     let atEntry = Desktops().diagnostics
     _ = NSApplication.shared
     let root = (0..<2).reduce(Bundle.main.bundleURL) { p, _ in p.deletingLastPathComponent() }
-    let test = SelfTest(root.appendingPathComponent("local/m2/selftest-\(id.uuidString).json"))
+    let test = SelfTest(root.appendingPathComponent("local/m3/selftest-\(id.uuidString).json"))
+    test.pictureOnly = ["--pictures","--pictures-memory-first","--picture-display-memory","--panel-level","--panel-renders","--indicator"].contains(where: CommandLine.arguments.contains)
+    if CommandLine.arguments.contains("--indicator") { test.indicatorID = id }
+    let cleanupModes = ["focus-loss", "custodian-crash","coordinator-crash","interruption"]
+    test.cleanupExercise = cleanupModes.first { CommandLine.arguments.contains("--cleanup-" + $0) }
+    if test.cleanupExercise != nil { test.pictureOnly = true }
     test.report.desktops["appKitSeparateSpacesBeforeAppInit"] = atEntry["appKitSeparateSpaces"]
     test.report.desktops["distinctCurrentSpacesBeforeAppInit"] = atEntry["distinctCurrentSpaces"]
     test.report.desktops["separateDespiteAppKitBeforeAppInit"] = atEntry["separateDespiteAppKit"]

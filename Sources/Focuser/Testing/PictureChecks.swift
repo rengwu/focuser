@@ -1,0 +1,232 @@
+#if FOCUSER_TESTING
+import AppKit
+import FocuserCore
+
+extension SelfTest {
+    static let pictureCases = ["pictures10Cold","pictures10Warm","pictures24Cold","pictures24Warm","pictures30Cold",
+        "picturesOff","picturesDenied","pictureFocusChange","pictureRequestRace","pictureDismissal","pictureMemory","pictureRenders","livePanelRenders","pictureQuick"]
+    func fixtureCount(_ count: Int) throws {
+        guard try fixture.ask("resize \(count)") == [1] else { throw TestIssue.fixtureUnavailable }
+        try focus(requireAll: true)
+    }
+    func dismiss(_ s: SwitchState) throws {
+        try press(.escape); try end(); _ = try completed(s.samples)
+    }
+    func pictureMetrics() throws -> [String: Double] {
+        let keys = ["discoveries","discoveryMs","cacheHitsAtReveal","requests","published","selectedAvailableMs",
+                    "firstFiveAvailableMs","allAvailableMs","maxInFlight","maxCacheBytes","sampledPeakBytes",
+                    "selectedRequestedFirst","totalRequests","totalDiscoveries","lateDiscarded","inFlight","cacheBytes",
+                    "selectedFreshMs","firstFiveFreshMs","allFreshMs","requestsWithinTwoSeconds"]
+        let values = try worker.ask("pictures")
+        guard keys.count == values.count else { throw TestIssue.missingSignal }
+        return Dictionary(uniqueKeysWithValues: zip(keys, values))
+    }
+    func indicatorExercise() throws {
+        guard let indicatorID, try worker.ask("grants")[1] == 1 else { throw TestIssue.preflight }
+        let url = reportURL.deletingLastPathComponent().appendingPathComponent("indicator-\(indicatorID.uuidString).txt")
+        let file = try FileHandle(forWritingTo: url)
+        defer { try? file.close() }
+        func mark(_ phase: String) throws {
+            try file.seekToEnd()
+            try file.write(contentsOf: Data("\(now()) 0 \(phase) -1 wallUnixSeconds=\(Date().timeIntervalSince1970)\n".utf8))
+        }
+        try fixtureCount(10)
+        try mark("baseline"); try pause(3)
+        try mark("quick-phase")
+        for _ in 0..<6 { _ = try quick(); try pause(0.25) }
+        try pause(6)
+        try mark("held-phase")
+        let held = try hold(); try pause(2); try dismiss(held)
+        try pause(12)
+        try mark("repeat-phase")
+        for _ in 0..<5 { let s = try hold(); try pause(0.45); try dismiss(s); try pause(0.45) }
+        try mark("after-repeats"); try pause(15); try mark("end")
+        try untested("indicator", "requiresMenuBarImages")
+    }
+
+    func pictureBatch(_ count: Int, warm: Bool) throws {
+        if !warm { _ = try worker.ask("clear-pictures") }
+        let s = try hold()
+        let start = now()
+        var m = try pictureMetrics()
+        while elapsed(start) < 3500 {
+            if m["discoveryMs"]! >= 0 && m["inFlight"] == 0 && m["allAvailableMs"]! >= 0 { break }
+            try pause(0.015); m = try pictureMetrics()
+        }
+        m["fixtureWindows"] = Double(s.windowCount)
+        m["visibleWindows"] = try worker.ask("picture-geometry")[0]
+        m["frameAfterDelayMs"] = try worker.ask("picture-frame")[0] - 80
+        try dismiss(s)
+        let pass = s.windowCount == count && m["discoveries"] == 1 && m["maxInFlight"]! <= 2 &&
+            m["maxCacheBytes"]! <= Double(PictureCache<Int, Int>.byteLimit) && m["allAvailableMs"]! >= 0 &&
+            (warm ? (m["cacheHitsAtReveal"]! > 0 && m["requestsWithinTwoSeconds"] == 0) : (m["published"] == Double(count) && m["selectedRequestedFirst"] == 1))
+        try record("pictures\(count)\(warm ? "Warm" : "Cold")", pass, m)
+    }
+    /// A second signed fixture takes focus while pictures are being requested.
+    /// Its window stands in for the system confirmation without changing a grant.
+    func pictureFocusChange() throws {
+        _ = try worker.ask("clear-pictures")
+        let session = try hold()
+        try wait { try pictureMetrics()["requests"]! > 0 }
+        _ = try accessory.ask("count 1")
+        try focus(owner: accessory)
+        let interruptedWindow = focusedID()
+        try wait { try !state().visible }
+        let visibleBeforeRelease = try state().visible
+        try end()
+        let result = try completed(session.samples)
+        let stayed = frontPID() == accessory.pid && focusedID() == interruptedWindow
+        try record("pictureFocusChange", stayed && !visibleBeforeRelease && result.canceled && !result.requested,
+                   ["otherFixtureFocusedBeforeRelease": 1, "panelStillVisible": visibleBeforeRelease ? 1 : 0,
+                    "focusRequested": result.requested ? 1 : 0, "otherFixtureStillFocused": stayed ? 1 : 0,
+                    "selectionVerified": result.verified ? 1 : 0])
+        _ = try accessory.ask("order-out 0")
+        try focus(requireAll: true)
+    }
+    func pictureRequestRace() throws {
+        let session = try hold()
+        let original = focusedID()
+        let ids = try fixture.ask("ids").map(Int.init)
+        guard let index = ids.firstIndex(where: { $0 != original && $0 != session.selection }) else { throw TestIssue.fixtureUnavailable }
+        _ = try worker.ask("pause-focus-request")
+        try end()
+        try wait { try worker.ask("focus-request-paused") == [1] }
+        let acknowledged = try fixture.ask("focus \(index)") == [1]
+        try wait { focusedID() == ids[index] }
+        _ = try worker.ask("resume-focus-request")
+        let result = try completed(session.samples)
+        let reason = try worker.ask("last-focus")[1]
+        let stayed = frontPID() == fixture.pid && focusedID() == ids[index]
+        try record("pictureRequestRace", acknowledged && stayed && !result.requested && result.rejected &&
+                   reason == Double(FocusOutcome.superseded.rawValue),
+                   ["ownerUnchanged": 1, "changedBetweenReleaseAndRequest": 1, "focusRequested": result.requested ? 1 : 0,
+                    "replacementStillFocused": stayed ? 1 : 0, "superseded": reason == Double(FocusOutcome.superseded.rawValue) ? 1 : 0])
+    }
+    func pictureChecks() throws {
+        for name in Self.pictureCases { report.cases[name] = Outcome("Untested", "pending") }
+        try fixtureCount(10)
+        let granted = try worker.ask("grants")[1] == 1
+        let memoryFirst = CommandLine.arguments.contains("--pictures-memory-first")
+        try profilePictures("beforePictureChecks")
+        if granted && memoryFirst { try pictureMemory(heavyFirst: false) }
+        for (label, op) in [("picturesOff","pictures-off"),("picturesDenied","deny-pictures")] {
+            var seeded = 0.0
+            if granted {
+                let seed = try hold()
+                try wait { try pictureMetrics()["allAvailableMs"]! >= 0 }
+                seeded = try pictureMetrics()["cacheBytes"]!
+                try dismiss(seed)
+            }
+            _ = try worker.ask(op)
+            let s = try hold(); try pause(0.15)
+            var m = try pictureMetrics()
+            m["seededBytes"] = seeded
+            try dismiss(s)
+            try record(label, s.visible && m["discoveries"] == 0 && m["requests"] == 0 && m["cacheBytes"] == 0, m)
+            _ = try worker.ask(label == "picturesOff" ? "pictures-on" : "allow-pictures")
+        }
+        let before = try pictureMetrics()
+        for _ in 0..<10 { _ = try quick() }
+        let after = try pictureMetrics()
+        try record("pictureQuick", after["totalRequests"] == before["totalRequests"] && after["totalDiscoveries"] == before["totalDiscoveries"],
+                   ["quickSwitches":10, "requests":after["totalRequests"]! - before["totalRequests"]!,
+                    "discoveries":after["totalDiscoveries"]! - before["totalDiscoveries"]!])
+        guard granted else {
+            for name in Self.pictureCases where report.cases[name]?.reason == "pending" { try untested(name, "screenRecordingMissing") }
+            return
+        }
+        try pictureFocusChange()
+        try pictureRequestRace()
+        for count in [10,24,30] {
+            try fixtureCount(count)
+            try pictureBatch(count, warm: false)
+            if count < 30 { try pictureBatch(count, warm: true) }
+            try profilePictures("after\(count)Windows")
+        }
+        let discardBaseline = try pictureMetrics()["lateDiscarded"]!
+        _ = try worker.ask("clear-pictures")
+        let s = try hold()
+        try wait { try pictureMetrics()["requests"]! > 0 }
+        try dismiss(s)
+        let closed = try pictureMetrics()
+        try pause(0.35)
+        let settled = try pictureMetrics()
+        try record("pictureDismissal", closed["requests"] == settled["requests"] && closed["published"] == settled["published"] &&
+                   closed["cacheBytes"] == settled["cacheBytes"] && settled["requests"]! < 30 && settled["inFlight"] == 0, ["submitted": settled["requests"]!,
+                   "publishedAtDismissal": closed["published"]!, "publishedAfterWait": settled["published"]!,
+                   "cacheBytesAtDismissal": closed["cacheBytes"]!, "cacheBytesAfterWait": settled["cacheBytes"]!,
+                   "lateDiscarded": settled["lateDiscarded"]! - discardBaseline])
+        try panelRenders()
+        try profilePictures("afterViewRenders")
+        try livePanelRenders()
+        try profilePictures("afterLiveRenders")
+        if !memoryFirst { try pictureMemory(heavyFirst: true) }
+    }
+    func pictureMemory(heavyFirst: Bool) throws {
+        try fixtureCount(10)
+        let initial = try worker.ask("footprint")[0]
+        var shown = 0, peak = 0.0
+        for _ in 0..<100 {
+            let session = try hold()
+            try wait { try pictureMetrics()["allAvailableMs"]! >= 0 }
+            let m = try pictureMetrics()
+            if m["cacheHitsAtReveal"]! + m["published"]! >= 10 { shown += 1 }
+            peak = max(peak, m["sampledPeakBytes"]!)
+            try dismiss(session)
+        }
+        try pause(1)
+        let final = try worker.ask("footprint")[0]
+        try profilePictures("idleAfter100")
+        try record("pictureMemory", shown == 100 && final > 0 && final <= 40 * 1048576,
+                   ["heldSwitchesWithPictures": Double(shown), "beforeBytes":initial, "idleAfterBytes":final,"sampledPeakBytes":peak,
+                    "heavyCasesFirst": heavyFirst ? 1 : 0, "cacheAtIdleBytes": try pictureMetrics()["cacheBytes"]!])
+    }
+    func prepareRenderFixtures() throws -> Int {
+        let display = NSScreen.screens.firstIndex { screen in
+            screen.displayNumber.map { CGDisplayIsBuiltin($0) != 0 } == true
+        } ?? 0
+        guard try fixture.ask("resize 3") == [1], try fixture.ask("render-display \(display)") == [1]
+        else { throw TestIssue.fixtureUnavailable }
+        try focus(0, requireAll: true)
+        _ = try fixture.ask("illustrate")
+        return display
+    }
+    func panelRenders() throws {
+        var renders = 0, heights = 0, wrappedRows = 0.0
+        func render(_ material: String, _ appearance: String, _ mode: String, _ height: Int, _ count: Int) throws {
+            report.phase = "render-\(material)-\(appearance)-\(mode)-\(height)-\(count)"
+            try save()
+            guard try worker.ask("render-style \(material) \(appearance) \(mode) \(height)") == [1] else { throw TestIssue.missingSignal }
+            _ = try worker.ask("clear-pictures")
+            let s = try hold()
+            guard s.windowCount == count else { throw TestIssue.fixtureUnavailable }
+            if mode == "pictures" {
+                do { try wait { try pictureMetrics()["allAvailableMs"]! >= 0 } }
+                catch {
+                    report.diagnostics.merge(try pictureMetrics()) { _,v in v }
+                    let geometry = try worker.ask("picture-geometry")
+                    for (i, value) in geometry.enumerated() { report.diagnostics["renderGeometry\(i)"] = value }
+                    throw error
+                }
+            }
+            let result = try worker.ask("render")
+            guard result.count == 3 else { throw TestIssue.missingSignal }
+            renders += Int(result[0]); if result[1] == Double(height) { heights += 1 }
+            if count == 12 { wrappedRows = result[2] }
+            try dismiss(s)
+        }
+        _ = try prepareRenderFixtures()
+        for material in ["glass","blurred"] {
+            for appearance in ["light","dark"] {
+                for mode in ["pictures","icons"] { try render(material, appearance, mode, 128, 3) }
+            }
+        }
+        for height in [64,256] { try render("glass","light","pictures",height,3) }
+        try fixtureCount(12)
+        _ = try fixture.ask("illustrate")
+        try render("glass","light","pictures",128,12)
+        try record("pictureRenders", renders == 11 && heights == 11 && wrappedRows > 1,
+                   ["renders":Double(renders), "requestedHeightMatched":Double(heights), "wrappedRows":wrappedRows])
+    }
+}
+#endif

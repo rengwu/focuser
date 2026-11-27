@@ -1,0 +1,11 @@
+{
+  "rehearsalTermination": "noFixtureFocus",
+  "nextGuardTermination": "unsafeBaseline",
+  "heldSwitchCapturesStarted": 10,
+  "heldSwitchCapturesReturned": 10,
+  "quickSwitchesDismissed": 6,
+  "originalFocusAtExit": 0,
+  "reviewerObservedCommandHIDKeyHeld": 1,
+  "reviewerObservedCommandHIDFlagSet": 1,
+  "reviewerObservedKeysDownAfterRecovery": 0
+}

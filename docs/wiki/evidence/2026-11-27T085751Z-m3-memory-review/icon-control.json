@@ -1,0 +1,72 @@
+{
+  "flat48ptFixtureIcon": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "iconAndIdleFootprints": {
+      "display0IconsVisible": {
+        "coreAnimation": 458752,
+        "mallocLarge": 0,
+        "total": 21775152
+      },
+      "display0Idle": {
+        "coreAnimation": 458752,
+        "mallocLarge": 0,
+        "total": 22020912
+      },
+      "display1IconsVisible": {
+        "coreAnimation": 475136,
+        "mallocLarge": 0,
+        "total": 21529416
+      },
+      "display1Idle": {
+        "coreAnimation": 278528,
+        "mallocLarge": 0,
+        "total": 21660488
+      }
+    },
+    "run": "09D1C71E-E8CF-41A3-8A07-9F22A4FC3EB2",
+    "termination": "completed"
+  },
+  "sharedMultiResolutionFileIcon": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "iconAndIdleFootprints": {
+      "display0IconsVisible": {
+        "coreAnimation": 4882432,
+        "mallocLarge": 42041344,
+        "total": 71844800
+      },
+      "display0Idle": {
+        "coreAnimation": 4882432,
+        "mallocLarge": 42041344,
+        "total": 72238016
+      },
+      "display1IconsVisible": {
+        "coreAnimation": 4898816,
+        "mallocLarge": 8404992,
+        "total": 35963720
+      },
+      "display1Idle": {
+        "coreAnimation": 4800512,
+        "mallocLarge": 8404992,
+        "total": 35914568
+      }
+    },
+    "run": "5035AAED-7A7C-4E06-8B9C-25290840F74A",
+    "termination": "completed"
+  }
+}

@@ -87,6 +87,10 @@ struct FinishedListing: Sendable {
 
 final class WorkPermit: @unchecked Sendable {
     private let lock = NSLock()
+    #if FOCUSER_TESTING
+    var allowedFront: Set<pid_t>?
+    var requestGate: FocusRequestGate?
+    #endif
     private var valid = true
     private var listing: FinishedListing?
     func publish(_ result: FinishedListing) { lock.withLock { if valid { listing = result } } }
@@ -180,7 +184,11 @@ private final class OwnerBatch: @unchecked Sendable {
 }
 
 enum FocusOutcome: Int {
-    case verified = 0, superseded = 3, admissionDeadline, targetGone, outsideFixture, requestDenied, verificationDeadline
+    case verified = 0, superseded = 3, admissionDeadline, targetGone
+    #if FOCUSER_TESTING
+    case outsideFixture = 6
+    #endif
+    case requestDenied = 7, verificationDeadline
 }
 /// Invoked on one serial queue. Independent owners can answer their Accessibility
 /// requests concurrently. The returned order always comes from the Quartz stack.
@@ -249,7 +257,7 @@ final class InventoryReader: @unchecked Sendable {
     }
 
     func focus(_ target: Target, makeKey: Bool, excluded: Set<String>, permit: WorkPermit,
-               allowedFront: Set<pid_t>? = nil, requiredOrigin: WindowKey? = nil, deadline: UInt64 = now() + 150_000_000) -> (verified: Bool, requested: Bool, reason: FocusOutcome) {
+               requiredOrigin: ForegroundWindow? = nil, deadline: UInt64 = now() + 150_000_000) -> (verified: Bool, requested: Bool, reason: FocusOutcome) {
         func matches() -> Bool {
             frontPID() == target.key.pid && focusedKey(target.key.pid) == target.key && frontPID() == target.key.pid
         }
@@ -260,11 +268,15 @@ final class InventoryReader: @unchecked Sendable {
             let fresh = read(onlyOwner: target.key.pid, excluded: excluded, onlyWindow: target.key.id).targets.first
             guard let fresh, fresh.key == target.key else { return (false,requested,.targetGone) }
             guard now() < deadline else { return (false,requested,requested ? .verificationDeadline : .admissionDeadline) }
-            if matches() { return (true,requested,.verified) }
-            if attempt == 0, let requiredOrigin, frontPID() != requiredOrigin.pid || focusedKey(requiredOrigin.pid) != requiredOrigin {
-                return (false,requested,.superseded)
-            }
-            if let allowedFront, !allowedFront.contains(frontPID() ?? 0) { return (false,requested,.outsideFixture) }
+            if requested && matches() { return (true,true,.verified) }
+            #if FOCUSER_TESTING
+            permit.requestGate?.arrive()
+            if let allowedFront = permit.allowedFront, !allowedFront.contains(frontPID() ?? 0) { return (false,requested,.outsideFixture) }
+            #endif
+            if let requiredOrigin {
+                guard requiredOrigin.isCurrent() else { return (false,requested,.superseded) }
+                if requiredOrigin.window == target.key { return (true,requested,.verified) }
+            } else if matches() { return (true,requested,.verified) }
             guard permit.active else { return (false,requested,.superseded) }
             guard now() < deadline else { return (false,requested,requested ? .verificationDeadline : .admissionDeadline) }
             requested = true

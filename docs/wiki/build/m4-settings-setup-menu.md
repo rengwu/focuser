@@ -63,6 +63,7 @@ The round-2 preview of the three tabs (one window per tab):
 - **Allow…** uses the system's own request (which adds Focuser to the list in Privacy & Security), then opens the right pane.
 - **Done** always closes. Closing leaves Focuser working with what was allowed.
 - The state is re-checked when the window becomes key. Granting Screen Recording may need a relaunch, which System Settings offers itself.
+- **The capture confirmation** (observed in M3). On macOS 27, Focuser's first window picture raises "“Focuser” is requesting to bypass the system private window picker…" even when Screen Recording is already granted. It only answers while the requesting Focuser process is running; a stale one can sit on screen until logout. It also takes focus, which would cancel a held switch. So the Screen Recording step ends by taking one picture of the setup window itself, which raises the confirmation while the user is looking at the setup window and Focuser is running. The step shows a third state, "Confirm in the dialog", until a capture succeeds.
 
 **Menu bar.**
 
@@ -88,3 +89,10 @@ A run record, evidence, feature pages for settings, setup and the menu, and `ver
 ## Off limits
 
 The app icon and its menu bar glyph (M5), README and release (M5).
+
+## Pushback and answers
+
+| # | Codex | Claude |
+| --- | --- | --- |
+| 1 | Read the real Screen Recording grant first; show "Confirm in the dialog" while the own-window capture is outstanding or needs confirmation; mark the step Allowed only after the grant and a successful capture; retry from Settings; test the transitions with a test provider, and leave a real confirmation as an interactive observation. | Accepted. |
+| 2 | Done and the close button complete the first run even when a permission is declined; Settings keeps both permission actions. | Accepted (DEC-015). |

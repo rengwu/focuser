@@ -1,0 +1,76 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "fullscreenPanel": {
+      "numbers": {
+        "aboveFullscreenOnSameDisplay": 1,
+        "fullscreenSpaceActive": 1,
+        "insideVisibleFrame": 1,
+        "panelLayer": 9
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 27.276
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "panelLevel": {
+      "numbers": {
+        "aboveAlert": 1,
+        "abovePalette": 1,
+        "alertLayer": 8,
+        "dockLevel": 20,
+        "insideVisibleFrame": 1,
+        "menuBarLevel": 24,
+        "menuBarObservedAbove": 1,
+        "overlapsAlert": 1,
+        "overlapsPalette": 1,
+        "paletteLayer": 3,
+        "panelLayer": 9,
+        "popupLevel": 101
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureInPictureLevel": {
+      "numbers": {},
+      "outcome": "Untested",
+      "reason": "noLivePictureInPictureFixture"
+    }
+  },
+  "diagnostics": {
+    "alertOnScreen": 1,
+    "idleGateWaitMs": 0.241,
+    "originalFocusAtExit": 1,
+    "paletteOnScreen": 1,
+    "panelOnScreen": 1
+  },
+  "pictureFootprints": {},
+  "run": "6BE5226C-ECA8-4A5E-B011-990EF0D56250",
+  "termination": "completed"
+}

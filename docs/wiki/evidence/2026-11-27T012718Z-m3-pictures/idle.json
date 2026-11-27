@@ -1,0 +1,10 @@
+{
+  "cpuSeconds" : 0.0072133333333333329,
+  "endFootprintBytes" : 15631128,
+  "interruptWakeups" : 15,
+  "packageIdleWakeups" : 0,
+  "percentOfOneCore" : 0.0022899600324595166,
+  "physicalInputCount" : 0,
+  "startFootprintBytes" : 16237336,
+  "wallSeconds" : 314.998219667
+}

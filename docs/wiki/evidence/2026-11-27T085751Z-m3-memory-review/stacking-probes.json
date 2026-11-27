@@ -1,0 +1,115 @@
+[
+  {
+    "cases": {
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 2,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "guard": {
+        "numbers": {
+          "accessibility": 1,
+          "postAccess": 1,
+          "screenRecording": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "identical": {
+        "numbers": {
+          "expected": 2,
+          "extra": 0,
+          "missing": 0,
+          "precondition": 1,
+          "waitMs": 15.696375
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      }
+    },
+    "diagnostics": {
+      "idleGateWaitMs": 24025.286209,
+      "originalFocusAtExit": 1
+    },
+    "phase": "fixtureFocus",
+    "run": "75284AEA-8067-4EE8-BE54-83AD13F7AEFB",
+    "termination": "missingSignal"
+  },
+  {
+    "cases": {
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 3,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "fullscreenPanel": {
+        "numbers": {
+          "aboveFullscreenOnSameDisplay": 1,
+          "fullscreenSpaceActive": 1,
+          "insideVisibleFrame": 1,
+          "panelLayer": 9
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "guard": {
+        "numbers": {
+          "accessibility": 1,
+          "postAccess": 1,
+          "screenRecording": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "identical": {
+        "numbers": {
+          "expected": 2,
+          "extra": 0,
+          "missing": 0,
+          "precondition": 1,
+          "waitMs": 13.383416
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "panelLevel": {
+        "numbers": {
+          "alertLayer": 8,
+          "dockLevel": 20,
+          "insideVisibleFrame": 1,
+          "intersectsAndAboveBoth": 0,
+          "menuBarLevel": 24,
+          "menuBarObservedAbove": 1,
+          "paletteLayer": 3,
+          "panelLayer": 9,
+          "popupLevel": 101
+        },
+        "outcome": "Failed",
+        "reason": "expectationMismatch"
+      },
+      "pictureInPictureLevel": {
+        "numbers": {},
+        "outcome": "Untested",
+        "reason": "noLivePictureInPictureFixture"
+      }
+    },
+    "diagnostics": {
+      "alertOnScreen": 1,
+      "idleGateWaitMs": 54050.739292,
+      "originalFocusAtExit": 1,
+      "paletteOnScreen": 1,
+      "panelOnScreen": 1
+    },
+    "phase": "panelOnFullscreenSpace",
+    "run": "D3735D80-A353-4654-994C-2A1B34D979E6",
+    "termination": "completed"
+  }
+]

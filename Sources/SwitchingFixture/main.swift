@@ -6,9 +6,24 @@ import Carbon
     override func mouseDown(with event: NSEvent) { clicks += 1 }
 }
 
+@MainActor private final class FixtureBackdrop: NSView {
+    var solidColor: NSColor?
+    override var isOpaque: Bool { true }
+    override func draw(_ dirtyRect: NSRect) {
+        if let solidColor { solidColor.setFill(); bounds.fill(); return }
+        let colors: [NSColor] = [.systemTeal,.systemIndigo,.systemPink,.systemOrange,.systemYellow]
+        NSGradient(colors: colors)?.draw(in: bounds, angle: 17)
+    }
+}
+
 // All IDs are private pipe replies to the owner. Neither side persists them.
 @MainActor final class Fixture: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var windows: [NSWindow] = []
+    private var renderScreen: NSScreen?
+    private var backdrop: NSWindow?
+    private var palette: NSPanel?
+    private var alert: NSAlert?
+    private var alertSession: NSApplication.ModalSession?
     private var sheet: NSWindow?
     private var fullyEntered = Set<ObjectIdentifier>()
     func windowDidEnterFullScreen(_ notification: Notification) {
@@ -61,7 +76,7 @@ import Carbon
         if secure { DisableSecureEventInput() }
     }
     private func newWindow() -> NSWindow {
-        let frame = NSScreen.screens[0].visibleFrame
+        let frame = (renderScreen ?? NSScreen.screens[0]).visibleFrame
         let offset = CGFloat(windows.count % 6) * 20
         let w = NSWindow(contentRect: NSRect(x: frame.minX + 100 + offset, y: frame.midY + offset,
                                               width: 320, height: 170),
@@ -88,6 +103,81 @@ import Carbon
         case "count":
             guard (1...30).contains(index) else { return [0] }
             while windows.count < index { _ = newWindow() }
+        case "stack-fixtures":
+            guard palette == nil, alert == nil, let screen = windows.first?.screen else { return [] }
+            let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 260, height: 140),
+                                styleMask: [.titled, .utilityWindow, .nonactivatingPanel], backing: .buffered, defer: false)
+            panel.title = "Fixture palette"; panel.isFloatingPanel = true
+            panel.worksWhenModal = true; panel.hidesOnDeactivate = false
+            panel.orderFront(nil); palette = panel
+            let dialog = NSAlert(); dialog.messageText = "Fixture alert"; dialog.addButton(withTitle: "Close")
+            dialog.layout()
+            let window = dialog.window
+            window.level = .modalPanel
+            let session = NSApp.beginModalSession(for: window)
+            _ = NSApp.runModalSession(session)
+            alert = dialog; alertSession = session
+            // Beginning the modal session can reposition the alert. Place both
+            // visible fixture surfaces at the centre used by the real switcher.
+            for surface in [panel as NSWindow, window] {
+                surface.setFrameOrigin(NSPoint(x: screen.visibleFrame.midX - surface.frame.width / 2,
+                                               y: screen.visibleFrame.midY - surface.frame.height / 2))
+            }
+            return [panel.windowNumber, window.windowNumber]
+        case "close-stack-fixtures":
+            if let alertSession { NSApp.endModalSession(alertSession) }
+            alert?.window.orderOut(nil); palette?.orderOut(nil)
+            alertSession = nil; alert = nil; palette = nil
+        case "render-display":
+            guard NSScreen.screens.indices.contains(index) else { return [0] }
+            let screen = NSScreen.screens[index]
+            renderScreen = screen
+            let frame = screen.visibleFrame
+            for (i, window) in windows.enumerated() {
+                let offset = CGFloat(i % 6) * 20
+                window.setFrameOrigin(NSPoint(x: frame.minX + 100 + offset, y: frame.midY + offset))
+            }
+        case "backdrop":
+            guard parts.count == 4, let top = Int(parts[1]), top > 0, ["gradient","white","black"].contains(parts[2]),
+                  let panelLayer = Int(parts[3]), (0...NSWindow.Level.statusBar.rawValue).contains(panelLayer),
+                  let screen = windows.first?.screen else { return [] }
+            let panel = NSWindow(contentRect: screen.frame, styleMask: [.borderless],
+                                backing: .buffered, defer: false)
+            panel.hidesOnDeactivate = false; panel.ignoresMouseEvents = true; panel.hasShadow = false
+            panel.isOpaque = true; panel.backgroundColor = .systemIndigo
+            // An ordinary user window may float above a normal-level backdrop.
+            // Place the fixture directly under the actual switcher level.
+            panel.level = NSWindow.Level(rawValue: max(NSWindow.Level.normal.rawValue, panelLayer - 1))
+            panel.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary,.ignoresCycle]
+            let background = FixtureBackdrop(frame: NSRect(origin: .zero,size: screen.frame.size))
+            if parts[2] == "white" { background.solidColor = .white }
+            if parts[2] == "black" { background.solidColor = .black }
+            panel.contentView = background
+            panel.setFrame(screen.frame, display: false)
+            panel.order(.below, relativeTo: top); panel.displayIfNeeded()
+            backdrop = panel
+            return [panel.windowNumber]
+        case "hide-backdrop": backdrop?.orderOut(nil); backdrop = nil
+        case "illustrate":
+            let names = ["Weekly schedule","Travel notes","Quarterly budget","Meeting notes"]
+            let colors: [NSColor] = [.systemBlue,.systemTeal,.systemOrange,.systemPurple]
+            for (i, window) in windows.enumerated() {
+                window.title = names[i % names.count]
+                guard let view = window.contentView else { continue }
+                for child in view.subviews { child.removeFromSuperview() }
+                view.wantsLayer = true; view.layer?.backgroundColor = NSColor.white.cgColor
+                for line in 0..<5 {
+                    let bar = NSView(frame: NSRect(x: 18, y: 18 + line * 26, width: 72 + (line * 33 + i * 17) % 175, height: 9))
+                    bar.wantsLayer = true; bar.layer?.cornerRadius = 3
+                    bar.layer?.backgroundColor = colors[i % colors.count].withAlphaComponent(0.32 + Double(line) * 0.11).cgColor
+                    view.addSubview(bar)
+                }
+            }
+        case "resize":
+            guard (1...30).contains(index) else { return [0] }
+            while windows.count > index { windows.removeLast().close() }
+            while windows.count < index { _ = newWindow() }
+            for window in windows { window.orderFront(nil) }
         case "ids": return windows.map(\.windowNumber)
         case "audit-ids": return (windows + [sheet].compactMap { $0 }).map(\.windowNumber)
         case "visibility":
