@@ -28,3 +28,7 @@ Claude and Codex researched the topic independently, at the user's request, and 
 ## Build
 
 - [Briefs](build/index.md) — Claude's brief for each piece of work, which Codex builds from.
+
+## Verification
+
+- [Test setup and runs](verification/setup.md) — build, test commands and recorded results.

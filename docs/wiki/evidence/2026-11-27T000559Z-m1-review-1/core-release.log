@@ -1,0 +1,126 @@
+Building for production...
+[Planning deferred tasks]
+[3 / 11] FocuserCore
+[5 / 12] FocuserCore~/Projects/focuser/Sources/FocuserCore/Settings.swift:66:39: warning: use of 'min' as reference to global function in module 'Swift' will change in future versions of Swift to reference instance method in generic struct 'ClosedRange' which comes via a conditional conformance [#deprecation]
+64 | 
+65 | private extension ClosedRange where Bound == Int {
+66 |     func clamp(_ value: Int) -> Int { min(upperBound, max(lowerBound, value)) }
+   |                                       |- warning: use of 'min' as reference to global function in module 'Swift' will change in future versions of Swift to reference instance method in generic struct 'ClosedRange' which comes via a conditional conformance [#deprecation]
+   |                                       `- note: use 'Swift.' to continue to reference the global function
+67 | }
+68 | 
+
+~/Projects/focuser/Sources/FocuserCore/Settings.swift:66:55: warning: use of 'max' as reference to global function in module 'Swift' will change in future versions of Swift to reference instance method in generic struct 'ClosedRange' which comes via a conditional conformance [#deprecation]
+64 | 
+65 | private extension ClosedRange where Bound == Int {
+66 |     func clamp(_ value: Int) -> Int { min(upperBound, max(lowerBound, value)) }
+   |                                                       |- warning: use of 'max' as reference to global function in module 'Swift' will change in future versions of Swift to reference instance method in generic struct 'ClosedRange' which comes via a conditional conformance [#deprecation]
+   |                                                       `- note: use 'Swift.' to continue to reference the global function
+67 | }
+68 | 
+
+[11 / 18] FocuserCoreTests-product
+[13 / 19] FocuserCoreTests-product
+[17 / 18] FocuserCoreTests-product
+[20 / 20] FocuserCoreTests-product
+Build complete! (4.76 sec)
+Test Suite 'All tests' started at 2026-11-27 08:06:23.883.
+Test Suite 'All tests' passed at 2026-11-27 08:06:23.891.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.008) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test secureInputCancelsAtTheBoundaryAndYieldsNewKeys() started.
+◇ Test pictureCacheChargesRowsAndEvictsLeastRecentlyStored() started.
+◇ Test invalidNumericFactsCannotAdmit() started.
+◇ Test layoutTimingFor100Windows() started.
+◇ Test standardWindowIsAdmitted() started.
+◇ Test nearestTileInAdjacentRowAndStableTie() started.
+◇ Test shrinkToLargestWholePointAndPreserveFloorOverflow() started.
+◇ Test defaultsAndPersistentRoundTrip() started.
+◇ Test lateTimerAndRepeatCannotReopenCanceledGesture() started.
+◇ Test clampSettingsAndRejectCorruptStoredTypes() started.
+◇ Test revealDelayUsesConfiguredValueAndCallbackClock() started.
+◇ Test mainRecordRepresentsASharedDesktopOrThePrimaryDisplay() started.
+◇ Test unreadOwnerBundleRemainsUnknown() started.
+◇ Test quickTapsAlternateExactWindows() started.
+◇ Test wrappedRowsHoverAndIndependentSessions() started.
+◇ Test oversizeInvalidAndOverflowingPicturesDoNotSurvive() started.
+◇ Test twoLiveDesktopsUseTheirDisplayIdentities() started.
+◇ Test knownRejectionIdentifiesReason(_:) started.
+◇ Test uncertainOrFullscreenDesktopsExplainTheirExclusions() started.
+◇ Test unbundledOwnerContinuesThroughAdmission() started.
+◇ Test dockActivationAndClosedWindows() started.
+◇ Test oneWindowHasPictureBelowCaptionAndCentredPanel() started.
+◇ Test greedyRowsAndAspectLimits() started.
+◇ Test holdForwardReverseAndRelease() started.
+◇ Test unassignedKeysAreSwallowedForTheWholeSession() started.
+◇ Test suppressedKeyUpsFollowTheirOwnPhysicalKeysAfterCancel() started.
+◇ Test cancelBeforeRevealAndReleasePassThrough() started.
+◇ Test missingFactIdentified(_:) started.
+◇ Test case passing 1 argument reason → .ownProcess to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .ownerGone to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .hiddenOwner to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .offScreen to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .emptyBounds to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .otherLayer to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .transparent to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .excludedApp to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .noExactWindow to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .ambiguousWindow to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .accessibilityDenied to knownRejectionIdentifiesReason(_:) started.
+✔ Test standardWindowIsAdmitted() passed after 0.001 seconds.
+✔ Test invalidNumericFactsCannotAdmit() passed after 0.001 seconds.
+✔ Test nearestTileInAdjacentRowAndStableTie() passed after 0.001 seconds.
+✔ Test pictureCacheChargesRowsAndEvictsLeastRecentlyStored() passed after 0.001 seconds.
+✔ Test shrinkToLargestWholePointAndPreserveFloorOverflow() passed after 0.001 seconds.
+✔ Test secureInputCancelsAtTheBoundaryAndYieldsNewKeys() passed after 0.001 seconds.
+✔ Test lateTimerAndRepeatCannotReopenCanceledGesture() passed after 0.001 seconds.
+✔ Test revealDelayUsesConfiguredValueAndCallbackClock() passed after 0.001 seconds.
+✔ Test unreadOwnerBundleRemainsUnknown() passed after 0.001 seconds.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.unknownDisplay) to knownRejectionIdentifiesReason(_:) started.
+✔ Test quickTapsAlternateExactWindows() passed after 0.001 seconds.
+✔ Test wrappedRowsHoverAndIndependentSessions() passed after 0.001 seconds.
+◇ Test case passing 1 argument fact → .windowNumber to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .ownerRunning to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .ownerHidden to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .ownerPID to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .onScreen to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .bounds to missingFactIdentified(_:) started.
+✔ Test twoLiveDesktopsUseTheirDisplayIdentities() passed after 0.001 seconds.
+✔ Test oversizeInvalidAndOverflowingPicturesDoNotSurvive() passed after 0.001 seconds.
+◇ Test case passing 1 argument fact → .layer to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.nonDesktop) to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.unknownDesktop) to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument fact → .alpha to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .bundleIdentifier to missingFactIdentified(_:) started.
+✔ Test uncertainOrFullscreenDesktopsExplainTheirExclusions() passed after 0.001 seconds.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.unknownMembership) to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument fact → .accessibilityGranted to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.otherDesktop) to knownRejectionIdentifiesReason(_:) started.
+✔ Test unbundledOwnerContinuesThroughAdmission() passed after 0.001 seconds.
+◇ Test case passing 1 argument reason → .otherRole to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument fact → .exactAXMatches to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .desktop to missingFactIdentified(_:) started.
+100-window layout, 300 iterations, mean 0.002979306666666667 ms
+✔ Test mainRecordRepresentsASharedDesktopOrThePrimaryDisplay() passed after 0.001 seconds.
+◇ Test case passing 1 argument reason → .otherSubrole to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .minimized to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .fullscreen to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument fact → .minimized to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .subrole to missingFactIdentified(_:) started.
+✔ Test dockActivationAndClosedWindows() passed after 0.001 seconds.
+◇ Test case passing 1 argument fact → .fullscreen to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .role to missingFactIdentified(_:) started.
+✔ Test greedyRowsAndAspectLimits() passed after 0.001 seconds.
+✔ Test oneWindowHasPictureBelowCaptionAndCentredPanel() passed after 0.001 seconds.
+✔ Test holdForwardReverseAndRelease() passed after 0.001 seconds.
+✔ Test unassignedKeysAreSwallowedForTheWholeSession() passed after 0.001 seconds.
+✔ Test suppressedKeyUpsFollowTheirOwnPhysicalKeysAfterCancel() passed after 0.001 seconds.
+✔ Test cancelBeforeRevealAndReleasePassThrough() passed after 0.001 seconds.
+✔ Test layoutTimingFor100Windows() passed after 0.001 seconds.
+✔ Test knownRejectionIdentifiesReason(_:) with 20 test cases passed after 0.001 seconds.
+✔ Test missingFactIdentified(_:) with 16 test cases passed after 0.001 seconds.
+✔ Test defaultsAndPersistentRoundTrip() passed after 0.008 seconds.
+✔ Test clampSettingsAndRejectCorruptStoredTypes() passed after 0.008 seconds.
+✔ Test run with 28 tests in 0 suites passed after 0.008 seconds.

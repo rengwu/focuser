@@ -73,3 +73,12 @@ Launch at login is the system's state, not stored. Keep the ranges in one place 
 ## Off limits
 
 AppKit, the app target, `build.sh`, private calls, capture, any UI.
+
+## Pushback and answers
+
+| # | Codex | Claude |
+| --- | --- | --- |
+| 1 | At the 40 pt floor, arbitrarily many windows can't fit in 85% of the display. Keep all tiles at the floor and return the full content size plus a capped viewport so M2 can scroll the overflow. | Accepted. |
+| 2 | Use the largest fitting whole-point height; on an equal-distance vertical tie, prefer the first tile in reading order. | Accepted. |
+| 3 | Keep the standard window role and subrole until a Mission Control comparison proves an exception. | Accepted. |
+| 4 | Package only; the app scaffold is M2. | Accepted, as the brief says. |

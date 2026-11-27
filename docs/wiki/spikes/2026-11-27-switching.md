@@ -133,6 +133,10 @@ In self-test mode the tap queues one receipt for each tagged key release and mod
 
 Three consecutive fresh launches completed all 44 cases and restored the original focus. Each had **34 Passed, 1 Failed and 9 Untested**. The first selection was index 1, forward Tab selected 0, and right, left, down and up selected 0, 1, 1 and 1. With two windows in two columns, a vertical move wraps to the same tile. All three arrow checks passed. The first plain key during the process freeze remained the sole failure. All 12 Swift tests passed and both bundles passed strict signature verification. [First run](../evidence/2026-11-26T235416Z-selftest-review-2/run-1.json) · [Second run](../evidence/2026-11-26T235416Z-selftest-review-2/run-2.json) · [Third run](../evidence/2026-11-26T235416Z-selftest-review-2/run-3.json) · [Checks](../evidence/2026-11-26T235416Z-selftest-review-2/checks.log)
 
+### Post-commit fixture observation
+
+A later orchestrator run of commit `c037e1e` completed with **33 Passed, 2 Failed and 9 Untested**. Arrows passed. In addition to the known freeze failure, the minimized case expected one window and found none. Its `fixtureObservations` entry recorded “No exact AX ID” for both slots. Slot 0 was AppKit-visible, key and on the active Space. Slot 1 was no longer visible. The sample explains why the inventory omitted slot 0; it does not establish how long the mismatch lasted. The [M2 brief](../build/m2-switching.md) calls for bounded waits during fixture transitions and per-window reasons on a mismatch. [Orchestrator’s run](../evidence/2026-11-27T000228Z-m1-core/post-commit-spike.json)
+
 ## Supervised recipe
 
 1. **Establish the baseline.** Only during the supervised session, the user prepares two disposable windows of one app with identical titles but visibly different contents, plus a third window in another app. Agree on A, B and C verbally. Use an empty disposable document for typing checks. Note display count, Stage Manager state and any existing shortcut claimant. Check native ⌘Tab once before launching. Start from the project root and keep the bundle in its build location throughout.

@@ -1,0 +1,22 @@
+Building for production...
+[Planning deferred tasks]
+[2 / 7] FocuserCore
+~/Projects/focuser/Sources/FocuserCore/Settings.swift:66:39: warning: use of 'min' as reference to global function in module 'Swift' will change in future versions of Swift to reference instance method in generic struct 'ClosedRange' which comes via a conditional conformance [#deprecation]
+64 | 
+65 | private extension ClosedRange where Bound == Int {
+66 |     func clamp(_ value: Int) -> Int { min(upperBound, max(lowerBound, value)) }
+   |                                       |- warning: use of 'min' as reference to global function in module 'Swift' will change in future versions of Swift to reference instance method in generic struct 'ClosedRange' which comes via a conditional conformance [#deprecation]
+   |                                       `- note: use 'Swift.' to continue to reference the global function
+67 | }
+68 | 
+
+~/Projects/focuser/Sources/FocuserCore/Settings.swift:66:55: warning: use of 'max' as reference to global function in module 'Swift' will change in future versions of Swift to reference instance method in generic struct 'ClosedRange' which comes via a conditional conformance [#deprecation]
+64 | 
+65 | private extension ClosedRange where Bound == Int {
+66 |     func clamp(_ value: Int)[4 / 8] FocuserCore
+ -> Int { min(upperBound, max(lowerBound, value)) }
+   |                                                       |- warning: use of 'max' as reference to global function in module 'Swift' will change in future versions of Swift to reference instance method in generic struct 'ClosedRange' which comes via a conditional conformance [#deprecation]
+   |                                                       `- note: use 'Swift.' to continue to reference the global function
+67 | }
+68 | 
+Build complete! (1.70 sec)

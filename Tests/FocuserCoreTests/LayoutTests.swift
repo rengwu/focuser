@@ -1,0 +1,103 @@
+import CoreGraphics
+import Dispatch
+import Testing
+import FocuserCore
+
+private let desktop = CGRect(x: -1440, y: 120, width: 1280, height: 900)
+private let square = CGSize(width: 100, height: 100)
+
+@Test func oneWindowHasPictureBelowCaptionAndCentredPanel() throws {
+    let layout = PanelLayout(windowSizes: [.init(width: 800, height: 400)], visibleFrame: desktop)
+    let tile = try #require(layout.tiles.first)
+    #expect(layout.pictureHeight == 128)
+    #expect(tile.row == 0)
+    #expect(tile.frame == CGRect(x: 14, y: 14, width: 272, height: 164))
+    #expect(tile.caption == CGRect(x: 22, y: 22, width: 256, height: 20))
+    #expect(tile.picture == CGRect(x: 22, y: 42, width: 256, height: 128))
+    #expect(PanelLayout.iconSize == 16)
+    #expect(layout.contentSize == CGSize(width: 300, height: 192))
+    #expect(layout.panelFrame.midX == desktop.midX && layout.panelFrame.midY == desktop.midY)
+    #expect(layout.panelFrame.size == layout.contentSize)
+    let other = PanelLayout(windowSizes: [.init(width: 800, height: 400)], visibleFrame: desktop.offsetBy(dx: 1600, dy: -210))
+    #expect(other.panelFrame == layout.panelFrame.offsetBy(dx: 1600, dy: -210))
+    #expect(other.tiles[0].frame == tile.frame)
+}
+
+@Test func greedyRowsAndAspectLimits() {
+    let screen = CGRect(x: 0, y: 0, width: 500, height: 1000)
+    let sizes = [CGSize(width: 10000, height: 1), square, CGSize(width: 1, height: 10000), square]
+    let layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: 100, visibleFrame: screen)
+    #expect(layout.tiles.map(\.row) == [0, 0, 1, 1])
+    #expect(abs(layout.tiles[0].picture.width - 220) < 1e-8)
+    #expect(layout.tiles[2].picture.width == 60)
+    for row in [0, 1] {
+        let tiles = layout.tiles.filter { $0.row == row }
+        #expect(abs(tiles[0].frame.minX - (layout.contentSize.width - tiles[1].frame.maxX)) < 1e-8)
+        #expect(abs(tiles[1].frame.minX - tiles[0].frame.maxX - 8) < 1e-8)
+    }
+    #expect(layout.tiles[2].frame.minY == layout.tiles[0].frame.maxY + 8)
+    #expect(screen.contains(layout.panelFrame))
+}
+
+@Test func shrinkToLargestWholePointAndPreserveFloorOverflow() {
+    // One row gives 200 × .85 - 28 panel inset - 36 tile chrome = 106 picture points.
+    let measured = PanelLayout(windowSizes: [square], preferredPictureHeight: 160,
+                               visibleFrame: .init(x: 0, y: 0, width: 1000, height: 200))
+    #expect(measured.pictureHeight == 106)
+    #expect(measured.contentSize.height == 170)
+    let packed = PanelLayout(windowSizes: Array(repeating: square, count: 5), preferredPictureHeight: 200,
+                             visibleFrame: .init(x: 0, y: 0, width: 500, height: 400))
+    #expect(packed.pictureHeight == 116)
+    #expect(packed.tiles.map(\.row) == [0, 0, 0, 1, 1])
+    let screen = CGRect(x: 10, y: 30, width: 120, height: 100)
+    let many = PanelLayout(windowSizes: Array(repeating: square, count: 100), visibleFrame: screen)
+    #expect(many.pictureHeight == 40 && many.tiles.count == 100)
+    #expect(many.contentSize.height > many.panelFrame.height && many.panelFrame.height == 85)
+    #expect(many.tiles.last?.frame.maxY == many.contentSize.height - 14)
+    #expect(PanelLayout(windowSizes: [], visibleFrame: desktop).tiles.isEmpty)
+}
+
+@Test func nearestTileInAdjacentRowAndStableTie() {
+    // With 300 inner points, two 116-point tiles fit per row. The final single
+    // tile is centred exactly between the two above it.
+    let layout = PanelLayout(windowSizes: Array(repeating: square, count: 5), preferredPictureHeight: 100,
+                             visibleFrame: .init(x: 0, y: 0, width: 365, height: 900))
+    var s = Selection(order: Array(0..<5), current: nil, direction: .next)
+    #expect(layout.tiles.map(\.row) == [0, 0, 1, 1, 2])
+    s.move(.above, layout: layout); #expect(s.selected == 0)
+    s.move(.previous, layout: layout); #expect(s.selected == 4)
+    s.move(.below, layout: layout); #expect(s.selected == 4)
+    s.move(.above, layout: layout); #expect(s.selected == 2)
+    s.hover(1); s.move(.below, layout: layout); #expect(s.selected == 3)
+    s.move(.below, layout: layout); #expect(s.selected == 4)
+    s.move(.next, layout: layout); #expect(s.selected == 0)
+    s.hover(99); #expect(s.selected == 0)
+
+    let variable = PanelLayout(windowSizes: [.init(width: 60, height: 100), .init(width: 200, height: 100),
+                                              square, square, square], preferredPictureHeight: 100,
+                               visibleFrame: .init(x: 0, y: 0, width: 445, height: 900))
+    // Rows of two and three tiles. The wide tile's centre is closest to
+    // the middle tile below, even though the rightmost tile is also underneath it.
+    #expect(variable.tiles.map(\.row) == [0, 0, 1, 1, 1])
+    s.hover(1); s.move(.below, layout: variable); #expect(s.selected == 3)
+}
+
+@Test func layoutTimingFor100Windows() {
+    let sizes = (0..<100).map { i -> CGSize in
+        let width = 260 + (i * 47) % 920
+        let height = 300 + (i * 31) % 650
+        return CGSize(width: width, height: height)
+    }
+    let screen = CGRect(x: 0, y: 0, width: 1728, height: 1050)
+    let iterations = 300
+    let start = DispatchTime.now().uptimeNanoseconds
+    var tileCount = 0
+    for _ in 0..<iterations {
+        let layout = PanelLayout(windowSizes: sizes, visibleFrame: screen)
+        tileCount += layout.tiles.count
+    }
+    let meanMs = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6 / Double(iterations)
+    print("100-window layout, \(iterations) iterations, mean \(meanMs) ms")
+    #expect(tileCount == 100 * iterations)
+    #expect(meanMs < 1)
+}
