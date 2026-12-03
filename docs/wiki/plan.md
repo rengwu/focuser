@@ -10,7 +10,7 @@ Status: **final**, written by Claude after the [switching spike](spikes/2026-11-
 
 ## What the spike settled
 
-- A session-level event tap owned by Focuser gets ⌘Tab before the Dock on macOS 27; the system switcher never appears, and comes back at once after a quit or crash. ⌥Tab works the same way.
+- A session-level event tap owned by Focuser gets ⌘Tab before the Dock on macOS 27; the system switcher never appears, and comes back at once after a quit or a force quit (`kill -9`). A genuine crash is untested ([DEC-034](decisions.md#round-8-2026-12-03)). ⌥Tab works the same way.
 - Exact focus works: two Finder windows with identical titles, a window on the other display, and fixture windows with and without the make-key step (5/5 each). Make-key stays on, as DEC-002 asks.
 - Recency by focus is right after a Dock click; quick taps never show the panel or capture.
 - Grants survive a rebuild at the same path with the same requirement.
@@ -92,6 +92,10 @@ The M5 items that need the final build ([brief](build/m7-measure-publish.md)):
 
 - Measure every [budget](research/alignment.md#merged-budgets) on the release build; fix or record what misses.
 - README, release notes, a local release archive. The app icon is deferred ([DEC-024](decisions.md#round-3-2026-11-27)).
+
+### M8. Crash hand-back and the stop limitation
+
+Done 2026-12-03, docs only ([brief](build/m8-crash-handback.md)). The release notes now name the real cause of the keyboard pause and list a crash as untested. The crash self-test was dropped ([DEC-034](decisions.md#round-8-2026-12-03)).
 
 ## Questions for the user, by milestone
 

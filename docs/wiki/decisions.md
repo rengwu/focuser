@@ -82,9 +82,17 @@ Source: the user's submitted grill form ("Focuser — round 6 (Glass backdrop)")
 | --- | --- | --- |
 | DEC-033 | The Glass panel's whole-panel backdrop is Medium: 46%. The weakest title in the comparison measured 7.27:1. | User's choice; matched Codex's and Claude's recommendation. |
 
+## Round 8 — 2026-12-03
+
+Source: the user's submitted grill form ("M8: Codex won't write the crash test"). Round 7 only set a time for the M7 run.
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| DEC-034 | No crash self-test. The release notes list a crash as untested, and the process-stop limitation names its real cause: a debugger breakpoint or `kill -STOP`, not a hang. | The [M8 brief](build/m8-crash-handback.md) asked Codex for a test that crashes Focuser's own worker. Codex's provider filter hid its replies twice. The user chose to skip the test over Claude writing it. |
+
 ## Corrections
 
-- **2026-11-27, DEC-001.** The round-1 form said that if Focuser "quits, crashes or hangs, the system's ⌘Tab works again on the next press". The [spike](spikes/2026-11-27-switching.md) measured it: a quit or `kill -9` gives the system ⌘Tab back at once, and a busy main thread doesn't delay typing, because the tap has its own thread. But while the *whole process* is stopped, macOS holds keyboard input for about 5.5 s until it disables the tap; then typing and the system ⌘Tab work again, and the first held key arrives late. The build keeps the tap callback light on its own thread and adds an in-process watchdog that turns the tap off if that thread stops responding; a process stopped by a debugger can still cause the pause. The decision stands; this corrects its basis.
+- **2026-11-27, DEC-001.** The round-1 form said that if Focuser "quits, crashes or hangs, the system's ⌘Tab works again on the next press". The [spike](spikes/2026-11-27-switching.md) measured it: a quit or `kill -9` gives the system ⌘Tab back at once, and a busy main thread doesn't delay typing, because the tap has its own thread. But while the *whole process* is stopped, macOS holds keyboard input for about 5.5 s until it disables the tap; then typing and the system ⌘Tab work again, and the first held key arrives late. The build keeps the tap callback light on its own thread and adds an in-process watchdog that turns the tap off if that thread stops responding; a process stopped by a debugger can still cause the pause. A genuine crash, as opposed to `kill -9`, is untested ([DEC-034](#round-8-2026-12-03)). The decision stands; this corrects its basis.
 
 ## Open questions
 
