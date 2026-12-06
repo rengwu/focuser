@@ -362,6 +362,7 @@ import FocuserCore
         do { try data.write(to: url, options: .atomic); return true } catch { return false }
     }
     func flush() { window.displayIfNeeded() }
+    var sharing: NSWindow.SharingType { window.sharingType }
     var surfaceNumber: Int { window.windowNumber }
     func testPoint(_ key: WindowKey) -> CGPoint? {
         guard isVisible, let tile = tiles[key], let primary = NSScreen.screens.first else { return nil }

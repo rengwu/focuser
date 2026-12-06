@@ -269,6 +269,10 @@ final class BlockedMainControl: @unchecked Sendable {
         case "focus-request-paused": return [requestGate.isWaiting ? 1 : 0]
         case "resume-focus-request": requestGate.resume(); return [1]
         case "caption-bounds": return app.panel.testCaptionBounds
+        case "screenshot-interaction":
+            return [app.session.map { app.tap?.screenshotInProgress($0) == true } == true ? 1 : 0]
+        case "panel-sharing":
+            return app.panel.isVisible ? [Double(app.panel.sharing.rawValue)] : []
         case "panel-surface": return app.panel.isVisible ? [Double(app.panel.surfaceNumber)] : []
         case "render-at-top", "render-at-bottom":
             guard renderURL != nil, !app.selection.order.isEmpty, app.selection.order.allSatisfy({ owns($0.pid) })
@@ -314,7 +318,7 @@ final class BlockedMainControl: @unchecked Sendable {
 
 enum TestKey: UInt16, CaseIterable {
     case command = 55, option = 58, shift = 56, tab = 48, escape = 53, left = 123, right = 124,
-         up = 126, down = 125, enter = 36, q = 12, control = 59, space = 49, grave = 50, f13 = 105
+         up = 126, down = 125, enter = 36, four = 21, q = 12, control = 59, space = 49, grave = 50, f13 = 105
     var flag: CGEventFlags {
         switch self {
         case .control: .maskControl
@@ -530,9 +534,13 @@ final class InputGuard: @unchecked Sendable {
     }
     func simulateFocusLoss() { lock.withLock { fixturePIDs.removeAll() } }
     func simulateCustodianCrash() { custodian?.stop() }
-    @discardableResult func key(_ key: TestKey, down: Bool, sessionConfirmed: Bool = false) throws -> UInt64 {
+    @discardableResult func key(_ key: TestKey, down: Bool, sessionConfirmed: Bool = false, screenshotTool: Bool = false) throws -> UInt64 {
         try check()
-        guard foregroundIsFixture(), !IsSecureEventInputEnabled()
+        // A selection screenshot can temporarily own focus. Only release our own
+        // pending keys or send Space/Escape to that system tool during its test.
+        let toolOwnsInput = screenshotTool && (key == .space || key == .escape || (!down && lock.withLock { held.contains(key) })) &&
+            frontPID().map { binaryPath($0) == "/System/Library/CoreServices/screencaptureui.app/Contents/MacOS/screencaptureui" } == true
+        guard (foregroundIsFixture() || toolOwnsInput), !IsSecureEventInputEnabled()
             else { throw TestIssue.noFixtureFocus }
         guard key != .q || sessionConfirmed else { throw TestIssue.sessionUnavailable }
         let modifier = !key.flag.isEmpty

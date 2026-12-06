@@ -55,6 +55,14 @@ import ServiceManagement
             settings.select(tab)
             try render(settings.window, to: folder.appendingPathComponent("\(tab.rawValue.lowercased())-\(name).png"))
         }
+        settings.select(.appearance)
+        guard settings.keepPanelOpen.state == .off else { throw TestIssue.missingSignal }
+        settings.keepPanelOpen.state = .on
+        _ = settings.keepPanelOpen.sendAction(settings.keepPanelOpen.action, to: settings.keepPanelOpen.target)
+        guard Settings(defaults: defaults).keepPanelOpen else { throw TestIssue.missingSignal }
+        try render(settings.window, to: folder.appendingPathComponent("appearance-keep-open-\(name).png"))
+        settings.keepPanelOpen.state = .off
+        _ = settings.keepPanelOpen.sendAction(settings.keepPanelOpen.action, to: settings.keepPanelOpen.target)
         settings.select(.general)
         settings.shortcut.startRecording()
         try render(settings.window, to: folder.appendingPathComponent("recording-\(name).png"))
@@ -80,7 +88,7 @@ import ServiceManagement
     settings.apps.removeSelected()
     guard !Settings(defaults: defaults).excludedBundleIDs.contains(missing), !settings.window.isVisible, !NSApp.isActive,
           system.requested.isEmpty, !system.awaitingCapture else { throw TestIssue.unsafeBaseline }
-    print("Passed fourteen hidden native-window renders, login readback and change actions, missing-app fallback and removal. Zero permission requests.")
+    print("Passed sixteen hidden native-window renders, login readback and change actions, missing-app fallback and removal. Zero permission requests.")
     print(folder.path)
 }
 
@@ -128,6 +136,15 @@ extension WorkerControl {
                   let point = surface.testPoint(key) else { return [] }
             return [point.x, point.y, Double(key.id), Double(surface.surfaceNumber)]
         case "order": return app.selection.order.map { Double($0.id) }
+        case "keep-open-on", "keep-open-off":
+            window.select(.appearance)
+            let enabled = op == "keep-open-on"
+            window.keepPanelOpen.state = enabled ? .on : .off
+            send(window.keepPanelOpen)
+            return [Settings(defaults: defaults).keepPanelOpen == enabled ? 1 : 0]
+        case "keep-open-ready", "keep-open-disabled":
+            let enabled = op == "keep-open-ready"
+            return [installed && app.tap?.keepPanelOpen == enabled && Settings(defaults: defaults).keepPanelOpen == enabled ? 1 : 0]
         case "edit":
             window.select(.general); window.shortcut.startRecording(); window.shortcut.receive(.tab, flags: .maskAlternate)
             window.scope.selectedSegment = 0; send(window.scope)
@@ -213,7 +230,7 @@ extension WorkerControl {
 }
 
 extension SelfTest {
-    static let settingsCases = ["settingsLive","settingsExclusions","settingsMenu","settingsClose","settingsCloseShortcut","settingsReopen","settingsSetup","settingsConfirmation"] + SelfTest.revisionCases
+    static let settingsCases = ["settingsLive","settingsKeepOpen","settingsExclusions","settingsMenu","settingsClose","settingsCloseShortcut","settingsReopen","settingsSetup","settingsConfirmation"] + SelfTest.revisionCases
     func settingsChecks() throws {
         for name in Self.settingsCases { try untested(name, "pending") }
         func action(_ name: String) throws -> Bool { try worker.ask("preferences-" + name) == [1] }
@@ -228,6 +245,9 @@ extension SelfTest {
         let second = try fixture.ask("second 2") == [1]
         try focus(0, requireAll: true)
         report.phase = "liveSettingsControls"; try save()
+        try expect("keep-open-on"); try ready("keep-open-ready")
+        try expect("keep-open-off"); try ready("keep-open-disabled")
+        try record("settingsKeepOpen", true, ["savedOn": 1, "savedOff": 1, "tapUpdated": 1])
         let saved = try action("edit")
         try ready("option-ready")
         trigger = .option

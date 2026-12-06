@@ -14,7 +14,7 @@ There is no release yet. [Build Focuser from source](#build).
 - See windows on the current desktop of each display. Limit the list to the active display or leave out individual apps. Focuser’s Settings and setup windows appear alongside other ordinary windows.
 - Cached window pictures appear as soon as the panel opens. Focuser refreshes visible pictures, starting with the selection. Turn pictures off to use app icons and titles.
 - Record a shortcut with ⌘, ⌥ or ⌃, or use a lone F1–F20 key to open the panel. Press Return or click a tile to choose. Put the panel on the active display, the cursor’s display or every display.
-- Choose Glass or Blurred, and adjust picture size and panel delay in Settings.
+- Choose Glass or Blurred, and adjust picture size and panel delay in Settings. To take a screenshot with the panel visible, turn on **Keep panel open until a window is chosen** in Settings → Appearance.
 - Launch at login or hide the menu bar icon. Reopen the app to get back to Settings. Window pictures stay in memory. Focuser runs locally without telemetry.
 
 ## Install

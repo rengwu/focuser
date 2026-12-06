@@ -62,11 +62,11 @@ import FocuserCore
         #endif
         preferences?.recordingChanged = { [weak self] editing in self?.tap?.setRecording(editing) }
         tracker.onOwnerChange = { [weak self] owner in
-            guard let self, let origin, owner != origin.owner else { return }
+            guard let self, let origin, owner != origin.owner, !screenshotOwnsFocus(owner) else { return }
             interrupt()
         }
         tracker.onFocus = { [weak self] focus, sampledAt in
-            guard let self else { return }
+            guard let self, !screenshotOwnsFocus(focus.owner) else { return }
             if let key = focus.window { recency.focused(key) }
             lastObserved = (focus, sampledAt)
             if let origin, sampledAt >= originReadAt, focus != origin { interrupt() }
@@ -127,11 +127,11 @@ import FocuserCore
     private func bind(_ surface: SwitchPanel) {
         surface.onScroll = { [weak self] in self?.prioritizePictures() }
         surface.onPointer = { [weak self] key, clicked in
-            guard let self, let id = session, tap?.isActive(id) == true else { return }
+            guard let self, let id = session, tap?.isActive(id) == true, tap?.screenshotInProgress(id) == false else { return }
             selection.hover(key)
             sessionPanels.forEach { $0.select(key) }
             prioritizePictures()
-            if clicked { tap?.end(id); release(id, at: now()) }
+            if clicked, tap?.chooseFromClick(id) == true { release(id, at: now()) }
         }
     }
 
@@ -171,10 +171,39 @@ import FocuserCore
         reveal(id)
     }
 
+    // Screenshot can briefly own focus while its interactive controls are open.
+    // Keep ordinary changes of app or focused window on the usual cancel path.
+    private func screenshotOwnsFocus(_ pid: pid_t?) -> Bool {
+        guard let id = session, tap?.screenshotInProgress(id) == true, let pid else { return false }
+        return NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.apple.screencaptureui"
+    }
+
+    private func observeScreenshot(_ id: UInt64, began: UInt64, sawControls: Bool = false) {
+        guard session == id, let tap, tap.screenshotInProgress(id) else { return }
+        let owners = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.screencaptureui")
+        let pids = Set(owners.map(\.processIdentifier))
+        let visible = !pids.isEmpty && (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], 0)
+            as? [[String: Any]])?.contains { row in
+                guard let pid = row[kCGWindowOwnerPID as String] as? pid_t, pids.contains(pid),
+                      let bounds = row[kCGWindowBounds as String] as? NSDictionary,
+                      let rect = CGRect(dictionaryRepresentation: bounds) else { return false }
+                return !rect.isEmpty
+            } == true
+        // A disabled shortcut can produce no UI. Bound the launch grace, then
+        // return keyboard and outside clicks to the panel as soon as controls go away.
+        if !visible && (sawControls || elapsed(began) >= 1500) {
+            tap.finishedScreenshot(id)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(50)) { [weak self] in
+            self?.observeScreenshot(id, began: began, sawControls: sawControls || visible)
+        }
+    }
+
     private func watchOutsideClicks() {
         let mask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         func check(_ event: NSEvent) {
-            guard let p = event.cgEvent?.location, let primary = NSScreen.screens.first else { return }
+            guard let id = session, tap?.screenshotInProgress(id) == false, let p = event.cgEvent?.location, let primary = NSScreen.screens.first else { return }
             let point = NSPoint(x: p.x, y: primary.frame.maxY - p.y)
             if !sessionPanels.contains(where: { $0.contains(point) }) { interrupt() }
         }
@@ -208,7 +237,7 @@ import FocuserCore
         #endif
         let trigger = settings.shortcut
         let granted = AXIsProcessTrusted()
-        if !granted || tap?.trigger != trigger || previousExclusions != settings.excludedBundleIDs {
+        if !granted || tap?.trigger != trigger || tap?.keepPanelOpen != settings.keepPanelOpen || previousExclusions != settings.excludedBundleIDs {
             interrupt()
             nonce &+= 1
             tap?.stop()
@@ -226,7 +255,7 @@ import FocuserCore
         #if FOCUSER_TESTING
         let injectedDelay = worker?.listingDelay
         #endif
-        let newTap = InputTap(location: .cgSessionEventTap, trigger: trigger) { [weak self] notice in
+        let newTap = InputTap(location: .cgSessionEventTap, trigger: trigger, keepPanelOpen: settings.keepPanelOpen) { [weak self] notice in
             let work: WorkPermit?
             if case .gesture(.begin, _, _) = notice { work = WorkPermit() } else { work = nil }
             DispatchQueue.main.async {
@@ -298,6 +327,7 @@ import FocuserCore
             case let .begin(id, direction): if let listing { begin(id, direction, uptime, listing) }
             case let .cancel(id): if id == session { cancel() }
             case let .choose(id): release(id, at: uptime)
+            case let .interactiveScreenshot(id): observeScreenshot(id, began: uptime)
             case let .move(id, direction):
                 guard id == session, pendingRelease == nil else { return }
                 if listed { move(direction) } else { pendingMoves.append(direction) }
@@ -390,7 +420,7 @@ import FocuserCore
     private func failedPresentation(_ id: UInt64) {
         // If Return or Escape already ended ownership on the tap thread, its queued
         // gesture still needs to choose or cancel on the main thread.
-        if let tap, tap.trigger.staysOpen, tap.end(id) { cancel() }
+        if let tap, (tap.trigger.staysOpen || (tap.keepPanelOpen && panel.isVisible)), tap.end(id) { cancel() }
         else { dismissPanel() }
     }
 
@@ -424,7 +454,10 @@ import FocuserCore
                 failedPresentation(id)
                 return
             }
-            if surface === panel && tap.trigger.staysOpen { tap.panelVisible(true, for: id) }
+            if surface === panel && (tap.trigger.staysOpen || tap.keepPanelOpen) {
+                tap.panelVisible(true, for: id)
+                if clickMonitors.isEmpty { watchOutsideClicks() }
+            }
             if enabled {
                 let scale = display.backingScaleFactor
                 for (key, tile) in zip(selection.order, layout.tiles) {

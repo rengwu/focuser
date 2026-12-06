@@ -44,6 +44,7 @@ final class InputTap: @unchecked Sendable {
     private let watchdog = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "Focuser.tap-watchdog", qos: .userInteractive))
     private var callbackStart: UInt64?
     private var suspendedByWatchdog = false
+    let keepPanelOpen: Bool
     let trigger: Shortcut
     private let report: @Sendable (TapNotice) -> Void
     private let lock = NSLock()
@@ -56,10 +57,11 @@ final class InputTap: @unchecked Sendable {
     private var loop: CFRunLoop?
     private var port: CFMachPort?
 
-    init(location: CGEventTapLocation, trigger: Shortcut, report: @escaping @Sendable (TapNotice) -> Void) {
+    init(location: CGEventTapLocation, trigger: Shortcut, keepPanelOpen: Bool, report: @escaping @Sendable (TapNotice) -> Void) {
         self.location = location
         self.trigger = trigger
-        self.session = KeySession(shortcut: trigger)
+        self.keepPanelOpen = keepPanelOpen
+        self.session = KeySession(shortcut: trigger, keepPanelOpen: keepPanelOpen)
         self.report = report
         watchdog.setEventHandler { [weak self] in self?.checkCallback() }
         watchdog.schedule(deadline: .distantFuture)
@@ -120,6 +122,9 @@ final class InputTap: @unchecked Sendable {
         lock.withLock { session.canReveal(id, began: began, now: now(), delay: delay) }
     }
     func panelVisible(_ visible: Bool, for id: UInt64) { lock.withLock { session.panelVisible(visible, for: id) } }
+    func screenshotInProgress(_ id: UInt64) -> Bool { lock.withLock { session.screenshotInProgress(for: id) } }
+    func finishedScreenshot(_ id: UInt64) { lock.withLock { session.finishedScreenshot(for: id) } }
+    func chooseFromClick(_ id: UInt64) -> Bool { lock.withLock { session.chooseFromClick(id) != nil } }
     @discardableResult func end(_ id: UInt64) -> Bool {
         lock.withLock {
             guard session.active == id else { return false }
@@ -242,8 +247,8 @@ final class InputTap: @unchecked Sendable {
         let secureInput = type == .keyDown && (mayHandle || lock.withLock { session.active != nil }) && IsSecureEventInputEnabled()
         let response = lock.withLock {
             guard !suspendedByWatchdog else { return KeyResponse(consume: false, gesture: nil) }
-            return session.key(key, down: type == .keyDown, held: held, shift: event.flags.contains(.maskShift),
-                        extra: extra, repeatKey: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
+            return session.key(key, down: type == .keyDown, flags: event.flags,
+                        repeatKey: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
                         secureInput: secureInput)
         }
         reportGesture(response.gesture)

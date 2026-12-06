@@ -99,6 +99,12 @@ Source: the user's submitted grill form ("Panel rows: balancing wrapped windows"
 | DEC-035 | When windows wrap, keep the row count and picture size, and split the windows across the rows as evenly as possible (10 windows → 5 + 5). Pictures don't shrink to avoid wrapping. | User chose "Balanced rows" over shrinking first or a left-aligned grid. |
 | DEC-036 | Balance by row width, not window count. The extra window of an odd count goes wherever it makes the widths closest. | User's choice. |
 
+## Requests — 2026-12-07
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| DEC-037 | Add a Settings switch, **Keep panel open until a window is chosen**, off by default. With it on, releasing the modifier doesn't choose. Return or a click chooses, Escape cancels, and the system screenshot shortcuts work while the panel is open. | The user's request, so they can screenshot the panel to give feedback. |
+
 ## Corrections
 
 - **2026-11-27, DEC-001.** The round-1 form said that if Focuser "quits, crashes or hangs, the system's ⌘Tab works again on the next press". The [spike](spikes/2026-11-27-switching.md) measured it: a quit or `kill -9` gives the system ⌘Tab back at once, and a busy main thread doesn't delay typing, because the tap has its own thread. But while the *whole process* is stopped, macOS holds keyboard input for about 5.5 s until it disables the tap; then typing and the system ⌘Tab work again, and the first held key arrives late. The build keeps the tap callback light on its own thread and adds an in-process watchdog that turns the tap off if that thread stops responding; a process stopped by a debugger can still cause the pause. A genuine crash, as opposed to `kill -9`, is untested ([DEC-034](#round-8-2026-12-03)). The decision stands; this corrects its basis.

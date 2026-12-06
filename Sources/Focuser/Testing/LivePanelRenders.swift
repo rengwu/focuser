@@ -143,6 +143,54 @@ extension SelfTest {
         try wait(4) { result != nil }
         return try result!.get()
     }
+    func verifyHeldCapture() throws {
+        report.phase = "targetedPanelCapture"; try save()
+        guard let number = try worker.ask("panel-surface").first else { throw TestIssue.panelUnavailable }
+        func panelLayer() -> Int? {
+            visibleRows().first(where: {
+                $0[kCGWindowNumber as String] as? CGWindowID == CGWindowID(number) && $0[kCGWindowOwnerPID as String] as? pid_t == worker.pid
+            })?[kCGWindowLayer as String] as? Int
+        }
+        try wait { panelLayer() != nil }
+        guard let layer = panelLayer(), let back = try fixture.ask("backdrop \(Int(number)) gradient \(layer)").first else { throw TestIssue.panelUnavailable }
+        defer { _ = try? fixture.ask("hide-backdrop") }
+        let scene = FixtureScene(panel: WindowKey(pid: worker.pid, id: CGWindowID(number)),
+                                 backdrop: WindowKey(pid: fixture.pid, id: CGWindowID(back)), margin: 0)
+        try wait { scene.frame() != nil }
+        try pause(0.2)
+        let sharing = try worker.ask("panel-sharing")
+        report.diagnostics["captureReadOnly"] = sharing.first
+        let output = reportURL.deletingPathExtension().appendingPathExtension("panel.png")
+        defer { try? FileManager.default.removeItem(at: output) }
+        guard let crop = scene.frame(), try state().visible else { throw TestIssue.panelUnavailable }
+        // A fixed window ID captures only the signed worker's panel. The two-window
+        // scene check also places an opaque fixture behind the native Glass material.
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        proc.arguments = ["-x", "-o", "-l", String(Int(number)), output.path]
+        try proc.run()
+        try wait(5) { !proc.isRunning }
+        report.diagnostics["captureCommandExit"] = Double(proc.terminationStatus)
+        report.diagnostics["captureSceneStable"] = scene.frame() == crop ? 1 : 0
+        report.diagnostics.merge(scene.diagnostics) { _, new in new }
+        try save()
+        guard proc.terminationStatus == 0, scene.frame() == crop,
+              let bitmap = NSBitmapImageRep(data: try Data(contentsOf: output)), let image = bitmap.cgImage else { throw TestIssue.panelUnavailable }
+        let bounds = try worker.ask("caption-bounds")
+        report.diagnostics["captureWidthPx"] = Double(image.width)
+        report.diagnostics["captureHeightPx"] = Double(image.height)
+        report.diagnostics["captionCount"] = Double(bounds.count / 4)
+        try save()
+        // Retain only the verified single-window PNG alongside this run's fixture renders.
+        let run = reportURL.deletingPathExtension().lastPathComponent.dropFirst("selftest-".count)
+        let folder = reportURL.deletingLastPathComponent().appendingPathComponent("renders-" + run)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: output, to: folder.appendingPathComponent("held-panel.png"))
+        let contrast = (try? CaptionPixels(image).minimumCaptionContrast(bounds: bounds, scale: Double(image.width) / crop.width)) ?? 0
+        try record("heldCapture", sharing == [Double(NSWindow.SharingType.readOnly.rawValue)] && contrast >= 4.5,
+                   ["readOnlySharing":sharing.first ?? -1, "widthPx":Double(image.width), "heightPx":Double(image.height),
+                    "minimumCaptionContrast":contrast, "captureWindowCount":1])
+    }
     func livePanelRenders(compareGlass: Bool = false) throws {
         let display = try prepareRenderFixtures()
         let controls = [("glass","light","gradient"), ("glass","dark","gradient"),

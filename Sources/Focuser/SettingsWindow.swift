@@ -14,7 +14,7 @@ import ServiceManagement
     let scope = NSSegmentedControl(labels: ["Active display only","All displays"], trackingMode: .selectOne, target: nil, action: nil)
     let placement = NSPopUpButton()
     let material = NSSegmentedControl(labels: ["Glass","Blurred"], trackingMode: .selectOne, target: nil, action: nil)
-    let pictures = NSSwitch(), login = NSSwitch(), menuIcon = NSSwitch()
+    let keepPanelOpen = NSSwitch(), pictures = NSSwitch(), login = NSSwitch(), menuIcon = NSSwitch()
     let size = NSSlider(), delay = NSSlider()
     private let sizeValue = NSTextField(labelWithString: ""), delayValue = NSTextField(labelWithString: "")
     private var loginRow: PreferencesRow!
@@ -43,10 +43,12 @@ import ServiceManagement
         pages[.general] = [PreferencesCard([shortcutRow, row("Show windows from",scope), row("Show switcher panel on",placement)]),
                            PreferencesCard([loginRow, row("Show menu bar icon",menuIcon)])]
         pages[.permissions] = [PreferencesCard([PreferencesRow("Accessibility", control: access), screenRow])]
+        let keepOpenRow = row("Keep panel open until a window is chosen", keepPanelOpen)
+        keepOpenRow.describe("Useful for taking screenshots of the panel.")
         pages[.appearance] = [PreferencesCard([row("Show window pictures",pictures),
                                                 sliderRow("Picture size",size,Settings.pictureHeights,sizeValue)]),
                               PreferencesCard([row("Panel",material),
-                                               sliderRow("Delay before the panel appears",delay,Settings.panelDelays,delayValue)])]
+                                               sliderRow("Delay before the panel appears",delay,Settings.panelDelays,delayValue), keepOpenRow])]
         pages[.apps] = [apps.view]
         select(.general)
     }
@@ -85,6 +87,7 @@ import ServiceManagement
         scope.selectedSegment = values.displayScope == .thisDisplay ? 0 : 1
         material.selectedSegment = values.panelMaterial == .glass ? 0 : 1
         menuIcon.state = values.hideMenuBarIcon ? .off : .on
+        keepPanelOpen.state = values.keepPanelOpen ? .on : .off
         pictures.state = values.showPictures ? .on : .off
         size.integerValue = values.pictureHeight; sizeValue.stringValue = "\(values.pictureHeight) pt"
         delay.integerValue = values.panelDelayMilliseconds; delayValue.stringValue = "\(values.panelDelayMilliseconds) ms"
@@ -107,6 +110,7 @@ import ServiceManagement
         case scope: defaults.set((scope.selectedSegment == 0 ? DisplayScope.thisDisplay : .allDisplays).rawValue, forKey: Settings.Key.displayScope.rawValue)
         case material: defaults.set((material.selectedSegment == 0 ? PanelMaterial.glass : .blurred).rawValue, forKey: Settings.Key.panelMaterial.rawValue)
         case pictures: defaults.set(pictures.state == .on, forKey: Settings.Key.showPictures.rawValue)
+        case keepPanelOpen: defaults.set(keepPanelOpen.state == .on, forKey: Settings.Key.keepPanelOpen.rawValue)
         case menuIcon: defaults.set(menuIcon.state == .off, forKey: Settings.Key.hideMenuBarIcon.rawValue)
         case size: defaults.set(Int(size.doubleValue.rounded()), forKey: Settings.Key.pictureHeight.rawValue)
         case delay: defaults.set(Int(delay.doubleValue.rounded()), forKey: Settings.Key.panelDelayMilliseconds.rawValue)

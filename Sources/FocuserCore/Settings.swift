@@ -12,7 +12,7 @@ public enum PanelMaterial: String, Sendable { case glass, blurred }
 
 public struct Settings: Equatable, Sendable {
     public enum Key: String, CaseIterable, Sendable {
-        case shortcut, displayScope, panelPlacement, showPictures, pictureHeight, panelMaterial, panelDelayMilliseconds, hideMenuBarIcon, excludedBundleIDs
+        case shortcut, displayScope, panelPlacement, showPictures, pictureHeight, panelMaterial, panelDelayMilliseconds, keepPanelOpen, hideMenuBarIcon, excludedBundleIDs
     }
     public static let pictureHeights = 64...256
     public static let panelDelays = 0...250
@@ -30,6 +30,7 @@ public struct Settings: Equatable, Sendable {
     public var panelDelayMilliseconds = defaultPanelDelay {
         didSet { panelDelayMilliseconds = Self.panelDelays.clamp(panelDelayMilliseconds) }
     }
+    public var keepPanelOpen = false
     public var hideMenuBarIcon = false
     public var excludedBundleIDs: Set<String> = []
 
@@ -60,6 +61,7 @@ public struct Settings: Equatable, Sendable {
         pictureHeight = integer(.pictureHeight, in: Self.pictureHeights, fallback: pictureHeight)
         panelMaterial = (value(.panelMaterial) as? String).flatMap(PanelMaterial.init(rawValue:)) ?? panelMaterial
         panelDelayMilliseconds = integer(.panelDelayMilliseconds, in: Self.panelDelays, fallback: panelDelayMilliseconds)
+        keepPanelOpen = boolean(.keepPanelOpen) ?? keepPanelOpen
         hideMenuBarIcon = boolean(.hideMenuBarIcon) ?? hideMenuBarIcon
         excludedBundleIDs = Set(value(.excludedBundleIDs) as? [String] ?? [])
     }
@@ -72,6 +74,7 @@ public struct Settings: Equatable, Sendable {
         defaults.set(pictureHeight, forKey: Key.pictureHeight.rawValue)
         defaults.set(panelMaterial.rawValue, forKey: Key.panelMaterial.rawValue)
         defaults.set(panelDelayMilliseconds, forKey: Key.panelDelayMilliseconds.rawValue)
+        defaults.set(keepPanelOpen, forKey: Key.keepPanelOpen.rawValue)
         defaults.set(hideMenuBarIcon, forKey: Key.hideMenuBarIcon.rawValue)
         defaults.set(excludedBundleIDs.sorted(), forKey: Key.excludedBundleIDs.rawValue)
     }

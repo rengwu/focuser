@@ -38,10 +38,10 @@ import FocuserCore
     #expect(s == Settings())
     #expect(s.shortcut == .commandTab && s.displayScope == .allDisplays)
     #expect(s.showPictures && s.pictureHeight == 128 && s.panelMaterial == .glass)
-    #expect(s.panelDelayMilliseconds == 80 && !s.hideMenuBarIcon && s.excludedBundleIDs.isEmpty)
+    #expect(s.panelDelayMilliseconds == 80 && !s.keepPanelOpen && !s.hideMenuBarIcon && s.excludedBundleIDs.isEmpty)
     s.shortcut = .optionTab; s.displayScope = .thisDisplay; s.showPictures = false
     s.pictureHeight = 224; s.panelMaterial = .blurred; s.panelDelayMilliseconds = 0
-    s.hideMenuBarIcon = true; s.excludedBundleIDs = ["fixture.one","fixture.two"]
+    s.keepPanelOpen = true; s.hideMenuBarIcon = true; s.excludedBundleIDs = ["fixture.one","fixture.two"]
     s.save(to: store)
     let reopened = try #require(UserDefaults(suiteName: name))
     #expect(Settings(defaults: reopened) == s)
@@ -58,7 +58,7 @@ import FocuserCore
         #expect(s.pictureHeight == expectedHeight && s.panelDelayMilliseconds == expectedDelay)
     }
     store.set(true, forKey: "pictureHeight"); store.set("bad", forKey: "panelDelayMilliseconds")
-    store.set(3, forKey: "showPictures"); store.set("future", forKey: "shortcut")
+    store.set("yes", forKey: "keepPanelOpen"); store.set(3, forKey: "showPictures"); store.set("future", forKey: "shortcut")
     #expect(Settings(defaults: store) == Settings())
     var s = Settings(); s.pictureHeight = Int.max; s.panelDelayMilliseconds = Int.min
     #expect(s.pictureHeight == 256 && s.panelDelayMilliseconds == 0)

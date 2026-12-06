@@ -1,3 +1,4 @@
+import CoreGraphics
 import Testing
 import FocuserCore
 
@@ -126,4 +127,66 @@ import FocuserCore
     #expect(boundary.gesture == .cancel(1))
     #expect(keys.key(q, down: false, held: true, shift: false, extra: false, secureInput: true).consume)
     #expect(!keys.key(.tab, down: true, held: true, shift: false, extra: false, secureInput: true).consume)
+}
+
+@Test func modifierLatchesOnlyAfterTheVisibleFrame() {
+    var keys = KeySession(keepPanelOpen: true)
+    #expect(keys.key(.tab, down: true, flags: []).gesture == nil)
+    #expect(keys.key(.tab, down: true, flags: .maskCommand).gesture == .begin(1, .next))
+    #expect(!keys.canReveal(1, began: 0, now: 79_999_999))
+    #expect(keys.flags(held: false) == .choose(1))
+    keys.panelVisible(true, for: 1)
+    #expect(!keys.canReveal(1, began: 0, now: 80_000_000))
+
+    for id: UInt64 in 2...4 {
+        #expect(keys.key(.tab, down: true, flags: .maskCommand).gesture == .begin(id, .next))
+        keys.panelVisible(true, for: id)
+        #expect(keys.flags(held: false) == nil)
+        #expect(keys.key(.tab, down: true, flags: .maskShift).gesture == .move(id, .previous))
+        #expect(keys.key(.left, down: true, flags: []).gesture == .move(id, .previous))
+        #expect(keys.key(.down, down: true, flags: []).gesture == .move(id, .below))
+        #expect(keys.key(.tab, down: true, flags: .maskAlternate).gesture == nil)
+        #expect(keys.chooseFromClick(id - 1) == nil)
+        switch id {
+        case 2: #expect(keys.key(.enter, down: true, flags: []).gesture == .choose(id))
+        case 3: #expect(keys.chooseFromClick(id) == .choose(id))
+        default: #expect(keys.key(.escape, down: true, flags: []).gesture == .cancel(id))
+        }
+        #expect(keys.active == nil)
+    }
+}
+
+@Test func screenshotChordsAndToolControlsKeepBothKeyEdges() {
+    for code: Int64 in [20, 21, 23] {
+        for clipboard in [false, true] {
+            var keys = KeySession(keepPanelOpen: true)
+            _ = keys.key(.tab, down: true, flags: .maskCommand)
+            keys.panelVisible(true, for: 1)
+            _ = keys.flags(held: false)
+            let digit = ControlKey(code: code)
+            var flags: CGEventFlags = [.maskCommand, .maskShift]
+            if clipboard { flags.insert(.maskControl) }
+            #expect(keys.key(digit, down: true, flags: flags.union(.maskAlternate)).consume)
+            #expect(keys.key(digit, down: false, flags: []).consume)
+            let down = keys.key(digit, down: true, flags: flags)
+            #expect(!down.consume && down.gesture == (code == 20 ? nil : .interactiveScreenshot(1)))
+            #expect(keys.flags(held: false) == nil)
+            #expect(!keys.key(digit, down: false, flags: []).consume)
+            if code != 20 {
+                #expect(keys.chooseFromClick(1) == nil)
+                #expect(!keys.key(.space, down: true, flags: []).consume)
+                #expect(!keys.key(.space, down: false, flags: []).consume)
+                #expect(!keys.key(.escape, down: true, flags: []).consume)
+                keys.finishedScreenshot(for: 1)
+                #expect(!keys.key(.escape, down: false, flags: []).consume)
+            }
+            #expect(keys.active == 1)
+            #expect(keys.key(.escape, down: true, flags: []).gesture == .cancel(1))
+        }
+    }
+    var normal = KeySession()
+    _ = normal.key(.tab, down: true, flags: .maskCommand)
+    normal.panelVisible(true, for: 1)
+    #expect(normal.key(ControlKey(code: 21), down: true, flags: [.maskCommand, .maskShift]).consume)
+    #expect(normal.flags(held: false) == .choose(1))
 }
