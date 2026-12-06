@@ -174,6 +174,10 @@ import Carbon
             for (window, width) in zip(windows, widths) {
                 window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: width * 2, height: 200)), display: true)
             }
+        case "long-titles":
+            for (i, window) in windows.enumerated() {
+                window.title = "Project notes for the spring planning meeting — session \(i + 1)"
+            }
         case "illustrate":
             let names = ["Weekly schedule","Travel notes","Quarterly budget","Meeting notes"]
             let colors: [NSColor] = [.systemBlue,.systemTeal,.systemOrange,.systemPurple]

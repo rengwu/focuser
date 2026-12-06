@@ -163,3 +163,29 @@ private func rowCounts(_ layout: PanelLayout) -> [Int] {
     #expect(tileCount == 100 * iterations)
     #expect(meanMs < 1)
 }
+
+@Test func iconTilesHaveFixedGeometryAndOneRowWhenTheyFit() {
+    let sizes = [square, CGSize(width: 1200, height: 200)]
+    let layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: 200, showPictures: false, visibleFrame: desktop)
+    #expect(layout.pictureHeight == 0)
+    #expect(rowCounts(layout) == [2])
+    #expect(layout.contentSize == CGSize(width: 228, height: 128))
+    for tile in layout.tiles {
+        #expect(tile.frame.size == CGSize(width: 96, height: 100))
+        #expect(tile.icon.size == CGSize(width: 64, height: 64))
+        #expect(tile.caption.size == CGSize(width: 88, height: 16))
+        #expect(tile.caption.midX == tile.frame.midX && tile.icon.midX == tile.frame.midX)
+        #expect(tile.icon.minY == tile.frame.minY + 8 && tile.caption.minY == tile.icon.maxY + 4)
+        #expect(tile.picture.isEmpty)
+    }
+}
+
+@Test func iconTilesBalanceWrappedRowsAndScrollWhenNeeded() {
+    let layout = PanelLayout(windowSizes: Array(repeating: square, count: 10), showPictures: false,
+                             visibleFrame: CGRect(x: 0, y: 0, width: 1080, height: 230))
+    #expect(rowCounts(layout) == [5, 5])
+    #expect(layout.contentSize == CGSize(width: 540, height: 236))
+    #expect(layout.panelFrame.height == 230 * 0.85)
+    #expect(layout.tiles[5].frame.minY == layout.tiles[0].frame.maxY + 8)
+    #expect(layout.tiles[0].frame.minX == layout.tiles[5].frame.minX)
+}

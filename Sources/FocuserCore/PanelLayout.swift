@@ -4,6 +4,7 @@ import CoreGraphics
 public struct PanelTile: Sendable {
     public let frame: CGRect
     public let caption: CGRect
+    public let icon: CGRect
     public let picture: CGRect
     public let row: Int
 }
@@ -12,6 +13,8 @@ public struct PanelLayout: Sendable {
     public static let tileInset = 8.0
     public static let captionHeight = 22.0
     public static let iconSize = 20.0
+    public static let largeIconSize = 64.0
+    public static let iconTileSize = CGSize(width: 96, height: 100)
     public static let gap = 8.0
     public static let panelInset = 14.0
     public static let minimumHeight = 40
@@ -22,7 +25,8 @@ public struct PanelLayout: Sendable {
     public let tiles: [PanelTile]
     public let pictureHeight: Int
 
-    public init(windowSizes: [CGSize], preferredPictureHeight: Int = Settings.defaultPictureHeight, visibleFrame: CGRect) {
+    public init(windowSizes: [CGSize], preferredPictureHeight: Int = Settings.defaultPictureHeight,
+                showPictures: Bool = true, visibleFrame: CGRect) {
         guard !windowSizes.isEmpty, !visibleFrame.isNull, !visibleFrame.isInfinite,
               visibleFrame.origin.x.isFinite, visibleFrame.origin.y.isFinite,
               visibleFrame.size.width.isFinite, visibleFrame.size.height.isFinite,
@@ -33,13 +37,13 @@ public struct PanelLayout: Sendable {
         let widthLimit = visibleFrame.width * 0.9
         let heightLimit = visibleFrame.height * 0.85
         let innerWidth = max(0, widthLimit - 2 * Self.panelInset)
-        let ratios = windowSizes.map { size -> Double in
+        let ratios = showPictures ? windowSizes.map { size -> Double in
             guard size.width > 0, size.height > 0, size.width.isFinite, size.height.isFinite else { return 1 }
             return min(2.2, max(0.6, size.width / size.height))
-        }
+        } : []
         func tileHeight(_ h: Int) -> Double { Double(h) + Self.captionHeight + 2 * Self.tileInset }
-        func contentHeight(_ rows: Int, _ h: Int) -> Double {
-            2 * Self.panelInset + Double(rows) * tileHeight(h) + Double(rows - 1) * Self.gap
+        func contentHeight(_ rows: Int, tileHeight: Double) -> Double {
+            2 * Self.panelInset + Double(rows) * tileHeight + Double(rows - 1) * Self.gap
         }
 
         // Widths and row count are monotone in height. Count rows without allocating
@@ -54,12 +58,12 @@ public struct PanelLayout: Sendable {
                 }
                 width += (width > 0 ? Self.gap : 0) + tile
             }
-            return contentHeight(rows, h) <= heightLimit
+            return contentHeight(rows, tileHeight: tileHeight(h)) <= heightLimit
         }
 
         let preferred = max(Self.minimumHeight, preferredPictureHeight)
         var height = preferred
-        if !fits(preferred) {
+        if showPictures && !fits(preferred) {
             var low = Self.minimumHeight, high = preferred
             while low < high {
                 let middle = high - (high - low) / 2
@@ -67,8 +71,10 @@ public struct PanelLayout: Sendable {
             }
             height = low
         }
-        pictureHeight = height
-        let widths = ratios.map { Double(height) * $0 + 2 * Self.tileInset }
+        pictureHeight = showPictures ? height : 0
+        let fullHeight = showPictures ? tileHeight(height) : Self.iconTileSize.height
+        let widths = showPictures ? ratios.map { Double(height) * $0 + 2 * Self.tileInset }
+            : Array(repeating: Self.iconTileSize.width, count: windowSizes.count)
         var rows: [Row] = []
         var start = 0, used = 0.0
         for (i, width) in widths.enumerated() {
@@ -81,12 +87,11 @@ public struct PanelLayout: Sendable {
         rows.append((start..<widths.count, used))
         rows = Self.balancedRows(widths, greedy: rows, limit: innerWidth)
         let size = CGSize(width: (rows.map(\.width).max() ?? 0) + 2 * Self.panelInset,
-                          height: contentHeight(rows.count, height))
+                          height: contentHeight(rows.count, tileHeight: fullHeight))
         contentSize = size
         let viewport = CGSize(width: min(size.width, widthLimit), height: min(size.height, heightLimit))
         panelFrame = CGRect(x: visibleFrame.midX - viewport.width / 2, y: visibleFrame.midY - viewport.height / 2,
                             width: viewport.width, height: viewport.height)
-        let fullHeight = tileHeight(height)
         var result: [PanelTile] = []
         result.reserveCapacity(widths.count)
         for (row, line) in rows.enumerated() {
@@ -95,9 +100,18 @@ public struct PanelLayout: Sendable {
             for i in line.indices {
                 let width = widths[i], inner = width - 2 * Self.tileInset
                 let frame = CGRect(x: x, y: y, width: width, height: fullHeight)
-                let caption = CGRect(x: x + Self.tileInset, y: y + Self.tileInset, width: inner, height: Self.captionHeight)
-                let picture = CGRect(x: caption.minX, y: caption.maxY, width: inner, height: Double(height))
-                result.append(PanelTile(frame: frame, caption: caption, picture: picture, row: row))
+                let caption: CGRect, icon: CGRect, picture: CGRect
+                if showPictures {
+                    caption = CGRect(x: x + Self.tileInset, y: y + Self.tileInset, width: inner, height: Self.captionHeight)
+                    icon = CGRect(x: caption.minX, y: caption.midY - Self.iconSize / 2, width: Self.iconSize, height: Self.iconSize)
+                    picture = CGRect(x: caption.minX, y: caption.maxY, width: inner, height: Double(height))
+                } else {
+                    icon = CGRect(x: frame.midX - Self.largeIconSize / 2, y: y + Self.tileInset,
+                                  width: Self.largeIconSize, height: Self.largeIconSize)
+                    caption = CGRect(x: x + 4, y: icon.maxY + 4, width: width - 8, height: 16)
+                    picture = .zero
+                }
+                result.append(PanelTile(frame: frame, caption: caption, icon: icon, picture: picture, row: row))
                 x += width + Self.gap
             }
         }

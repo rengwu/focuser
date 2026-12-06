@@ -9,3 +9,9 @@ import FocuserCore
     #expect(tileCaption(appName: "", windowTitle: "Downloads") == "Downloads")
     #expect(tileCaption(appName: "", windowTitle: "") == "")
 }
+
+@Test func iconCaptionUsesWindowTitleWithAppNameFallback() {
+    #expect(tileCaption(appName: "Finder", windowTitle: " Projects ", showAppName: false) == "Projects")
+    #expect(tileCaption(appName: "Finder", windowTitle: " finder ", showAppName: false) == "Finder")
+    #expect(tileCaption(appName: "Finder", windowTitle: "  ", showAppName: false) == "Finder")
+}

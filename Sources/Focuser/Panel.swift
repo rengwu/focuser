@@ -37,16 +37,16 @@ import FocuserCore
 
 /// Cache display-sized rasters so the tile's image views never decode a full-size app icon.
 @MainActor private struct TileIcons {
-    let caption: NSImage
-    let placeholder: NSImage
+    let primary: NSImage
+    let placeholder: NSImage?
     static let placeholderSize: CGFloat = 48
 
-    init?(source: NSImage, scale: CGFloat) {
+    init?(source: NSImage, scale: CGFloat, showPictures: Bool) {
+        let side = showPictures ? PanelLayout.iconSize : PanelLayout.largeIconSize
         guard source.size.width > 0, source.size.height > 0,
-              let caption = Self.rasterize(source, side: PanelLayout.iconSize, scale: scale),
-              let placeholder = Self.rasterize(source, side: Self.placeholderSize, scale: scale) else { return nil }
-        self.caption = caption
-        self.placeholder = placeholder
+              let primary = Self.rasterize(source, side: side, scale: scale) else { return nil }
+        self.primary = primary
+        placeholder = showPictures ? Self.rasterize(source, side: Self.placeholderSize, scale: scale) : nil
     }
 
     private static func rasterize(_ source: NSImage, side: CGFloat, scale: CGFloat) -> NSImage? {
@@ -74,28 +74,127 @@ import FocuserCore
     }
 }
 
+/// Only the selected, overflowing caption needs these two copies. The compositor
+/// translates them together so the second copy meets the start of the next loop.
+@MainActor private final class CaptionMarquee: FlippedView {
+    private let track = FlippedView()
+    private let labels: [CaptionLabel]
+
+    init(label: CaptionLabel) {
+        labels = (0..<2).map { _ in CaptionLabel(labelWithString: label.stringValue) }
+        super.init(frame: label.frame)
+        wantsLayer = true
+        setAccessibilityElement(false)
+        let textWidth = ceil(label.intrinsicContentSize.width)
+        let stride = textWidth + 24
+        track.frame = NSRect(x: 0, y: 0, width: stride + textWidth, height: bounds.height)
+        track.wantsLayer = true
+        addSubview(track)
+        for (i, copy) in labels.enumerated() {
+            copy.font = label.font
+            copy.textColor = label.textColor
+            copy.maximumNumberOfLines = 1
+            copy.alignment = .left
+            copy.setAccessibilityElement(false)
+            copy.frame = NSRect(x: CGFloat(i) * stride, y: 0, width: textWidth, height: bounds.height)
+            track.addSubview(copy)
+        }
+
+        let mask = CAGradientLayer()
+        mask.frame = bounds
+        mask.startPoint = CGPoint(x: 0, y: 0.5)
+        mask.endPoint = CGPoint(x: 1, y: 0.5)
+        let ink = CGColor(gray: 1, alpha: 1), clear = CGColor(gray: 1, alpha: 0)
+        let edge = NSNumber(value: 5 / bounds.width)
+        mask.colors = [clear, ink, ink, clear]
+        mask.locations = [0, edge, NSNumber(value: 1 - edge.doubleValue), 1]
+        layer?.mask = mask
+
+        let scroll = CAKeyframeAnimation(keyPath: "transform.translation.x")
+        scroll.duration = 1 + stride / 30
+        scroll.values = [0, 0, -stride]
+        scroll.keyTimes = [0, NSNumber(value: 1 / scroll.duration), 1]
+        scroll.repeatCount = .infinity
+        track.layer?.add(scroll, forKey: "captionScroll")
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func setTextColor(_ color: NSColor?) {
+        labels.forEach { $0.textColor = color }
+    }
+
+    #if FOCUSER_TESTING
+    var scrollOffset: Double {
+        -Double(track.layer?.presentation()?.transform.m41 ?? 0)
+    }
+    #endif
+
+    func stop() {
+        track.layer?.removeAnimation(forKey: "captionScroll")
+        removeFromSuperview()
+    }
+}
+
+@MainActor private final class PictureWell: NSView {
+    let placeholder = NSImageView()
+    private let preview = NSImageView()
+    var hasPicture: Bool { preview.image != nil }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.cornerRadius = 5
+        layer?.masksToBounds = true
+        layer?.backgroundColor = NSColor.secondaryLabelColor.withAlphaComponent(0.09).cgColor
+        preview.imageScaling = .scaleProportionallyUpOrDown
+        preview.autoresizingMask = [.width, .height]
+        placeholder.imageScaling = .scaleProportionallyUpOrDown
+        addSubview(preview)
+        addSubview(placeholder)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func configure(frame: NSRect, icon: NSImage?) {
+        self.frame = frame
+        preview.frame = bounds
+        let side = min(TileIcons.placeholderSize, bounds.height * 0.65, bounds.width * 0.7)
+        placeholder.frame = NSRect(x: bounds.midX - side / 2, y: bounds.midY - side / 2, width: side, height: side)
+        placeholder.image = icon
+    }
+
+    func setPicture(_ image: CGImage?) {
+        preview.image = image.map {
+            let bitmap = NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height))
+            bitmap.cacheMode = .never
+            return bitmap
+        }
+        placeholder.isHidden = image != nil
+    }
+}
+
 @MainActor private final class Tile: FlippedView {
     let key: WindowKey
-    let icon = NSImageView(), placeholder = NSImageView(), well = NSView()
-    private let preview = NSImageView()
+    let icon = NSImageView()
+    let well: PictureWell?
+    private var marquee: CaptionMarquee?
     private var glassCaption = false
     let title = CaptionLabel(labelWithString: "")
     var pointer: ((WindowKey, Bool) -> Void)?
     private var tracking: NSTrackingArea?
-    init(_ key: WindowKey) {
+    init(_ key: WindowKey, showPictures: Bool) {
         self.key = key
+        well = showPictures ? PictureWell(frame: .zero) : nil
         super.init(frame: .zero)
         wantsLayer = true; layer?.cornerRadius = 8
-        well.wantsLayer = true; well.layer?.cornerRadius = 5; well.layer?.masksToBounds = true
-        preview.imageScaling = .scaleProportionallyUpOrDown
-        preview.autoresizingMask = [.width,.height]
-        well.addSubview(preview)
-        well.layer?.backgroundColor = NSColor.secondaryLabelColor.withAlphaComponent(0.09).cgColor
         title.lineBreakMode = .byTruncatingTail
         title.maximumNumberOfLines = 1
         title.font = .systemFont(ofSize: 12)
-        placeholder.imageScaling = .scaleProportionallyUpOrDown
-        for child in [well,icon,title,placeholder] { addSubview(child) }
+        title.alignment = showPictures ? .natural : .center
+        if let well { addSubview(well) }
+        addSubview(icon)
+        addSubview(title)
         setAccessibilityElement(true); setAccessibilityRole(.button)
     }
     required init?(coder: NSCoder) { nil }
@@ -106,38 +205,43 @@ import FocuserCore
         let caption = g.caption.offsetBy(dx: -frame.minX, dy: -frame.minY)
         let picture = g.picture.offsetBy(dx: -frame.minX, dy: -frame.minY)
         let name = target.app.localizedName ?? ""
-        title.stringValue = tileCaption(appName: name, windowTitle: target.title)
+        title.stringValue = tileCaption(appName: name, windowTitle: target.title, showAppName: well != nil)
         setAccessibilityLabel([target.title,name].filter { !$0.isEmpty }.joined(separator: ", "))
-        icon.image = icons?.caption; placeholder.image = icons?.placeholder
-        let iconSize = PanelLayout.iconSize
-        icon.frame = NSRect(x: caption.minX, y: caption.midY - iconSize / 2,
-                            width: iconSize, height: iconSize)
-        let titleX = icon.frame.maxX + 4
+        icon.image = icons?.primary
+        icon.frame = g.icon.offsetBy(dx: -frame.minX, dy: -frame.minY)
+        let titleX = well == nil ? caption.minX : icon.frame.maxX + 4
         let titleHeight = title.fittingSize.height
         title.frame = NSRect(x: titleX, y: caption.midY - titleHeight / 2,
                              width: max(0, caption.maxX - titleX), height: titleHeight)
-        well.frame = picture
-        preview.frame = well.bounds
-        let side = min(TileIcons.placeholderSize, picture.height * 0.65, picture.width * 0.7)
-        placeholder.frame = NSRect(x: picture.midX-side/2, y: picture.midY-side/2, width: side, height: side)
+        well?.configure(frame: picture, icon: icons?.placeholder)
     }
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         updateCaptionColors()
     }
     private func updateCaptionColors() {
-        guard glassCaption else { title.textColor = .labelColor; return }
         let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        title.textColor = dark ? .white : .black
+        title.textColor = glassCaption ? (dark ? .white : .black) : .labelColor
+        marquee?.setTextColor(title.textColor)
     }
-    func setPicture(_ image: CGImage?) {
-        preview.image = image.map {
-            let bitmap = NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height))
-            bitmap.cacheMode = .never
-            return bitmap
+    func setMarqueeActive(_ active: Bool) {
+        guard active, well == nil, title.frame.width > 0, title.intrinsicContentSize.width > title.frame.width,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            marquee?.stop()
+            marquee = nil
+            title.isHidden = false
+            return
         }
-        placeholder.isHidden = image != nil
+        guard marquee == nil else { return }
+        let scrolling = CaptionMarquee(label: title)
+        addSubview(scrolling)
+        title.isHidden = true
+        marquee = scrolling
     }
+    #if FOCUSER_TESTING
+    var marqueeOffset: Double? { marquee?.scrollOffset }
+    #endif
+
     func highlight(_ selected: Bool) {
         layer?.backgroundColor = selected ? NSColor.controlAccentColor.withAlphaComponent(0.16).cgColor : nil
         layer?.borderWidth = selected ? 2 : 0; layer?.borderColor = NSColor.controlAccentColor.cgColor
@@ -161,6 +265,7 @@ import FocuserCore
     private var tiles: [WindowKey: Tile] = [:]
     private var appIcons: [NSRunningApplication: TileIcons] = [:]
     private var iconScale: CGFloat = 0
+    private var showPictures = true
     private var previousPoint = NSPoint.zero
     private var selected: WindowKey?
     private var backdrop: String?
@@ -183,7 +288,7 @@ import FocuserCore
             tiles[order[i]].map { document.visibleRect.intersects($0.frame) } == true
         }.sorted { (abs($0-index), $0) < (abs($1-index), $1) }.map { order[$0] }
     }
-    func setPicture(_ key: WindowKey, _ image: CGImage?) { tiles[key]?.setPicture(image) }
+    func setPicture(_ key: WindowKey, _ image: CGImage?) { tiles[key]?.well?.setPicture(image) }
     var onPointer: ((WindowKey, Bool) -> Void)?
     init() {
         window.isReleasedWhenClosed = false
@@ -199,6 +304,11 @@ import FocuserCore
         scroll.documentView = document
         scroll.contentView.postsBoundsChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(motionPreferenceChanged),
+            name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
+    }
+    @objc private func motionPreferenceChanged() {
+        if let selected { tiles[selected]?.setMarqueeActive(isVisible) }
     }
     @objc private func scrolled() { if isVisible { onScroll?() } }
     private func material(_ setting: PanelMaterial) {
@@ -245,7 +355,7 @@ import FocuserCore
     }
     private func icons(for app: NSRunningApplication) -> TileIcons? {
         if let cached = appIcons[app] { return cached }
-        guard let source = app.icon, let icons = TileIcons(source: source, scale: iconScale) else { return nil }
+        guard let source = app.icon, let icons = TileIcons(source: source, scale: iconScale, showPictures: showPictures) else { return nil }
         appIcons[app] = icons
         return icons
     }
@@ -257,14 +367,19 @@ import FocuserCore
         #if FOCUSER_TESTING
         let started = now()
         #endif
-        let geometry = PanelLayout(windowSizes: targets.map(\.size), preferredPictureHeight: settings.pictureHeight, visibleFrame: screen.visibleFrame)
+        let geometry = PanelLayout(windowSizes: targets.map(\.size), preferredPictureHeight: settings.pictureHeight,
+            showPictures: settings.showPictures, visibleFrame: screen.visibleFrame)
         layout = geometry; material(settings.panelMaterial)
         window.setFrame(geometry.panelFrame, display: false)
         window.contentView?.layoutSubtreeIfNeeded()
         scroll.hasVerticalScroller = geometry.contentSize.height > geometry.panelFrame.height
         scroll.hasHorizontalScroller = geometry.contentSize.width > geometry.panelFrame.width
         document.frame = NSRect(origin: .zero,size: geometry.contentSize)
-        if iconScale != screen.backingScaleFactor { appIcons.removeAll(); iconScale = screen.backingScaleFactor }
+        if showPictures != settings.showPictures || iconScale != screen.backingScaleFactor {
+            appIcons.removeAll()
+            showPictures = settings.showPictures
+            iconScale = screen.backingScaleFactor
+        }
         #if FOCUSER_TESTING
         let tilesStarted = now()
         #endif
@@ -276,9 +391,11 @@ import FocuserCore
         for (target,g) in zip(targets,geometry.tiles) {
             guard held() else { close(); return false }
             let tile: Tile
-            if let existing = tiles[target.key] { tile = existing }
+            if let existing = tiles[target.key], (existing.well != nil) == showPictures { tile = existing }
             else {
-                tile = Tile(target.key); tiles[target.key] = tile; document.addSubview(tile)
+                tiles[target.key]?.removeFromSuperview()
+                tile = Tile(target.key, showPictures: showPictures)
+                tiles[target.key] = tile; document.addSubview(tile)
                 tile.pointer = { [weak self] key,click in
                     guard let self else { return }
                     let point = NSEvent.mouseLocation
@@ -287,7 +404,7 @@ import FocuserCore
                 }
             }
             tile.configure(target, geometry: g, glass: backdrop == "glass", icons: icons(for: target.app))
-            tile.setPicture(cached(target.key))
+            tile.well?.setPicture(cached(target.key))
         }
         #if FOCUSER_TESTING
         frameStages = [Double(tilesStarted - started) / 1e6, elapsed(tilesStarted), 0]
@@ -301,21 +418,31 @@ import FocuserCore
         #if FOCUSER_TESTING
         let displayStarted = now()
         #endif
-        window.orderFrontRegardless(); window.displayIfNeeded()
+        window.orderFrontRegardless()
+        if let selected { tiles[selected]?.setMarqueeActive(window.isVisible) }
+        window.displayIfNeeded()
         #if FOCUSER_TESTING
         frameStages[2] = elapsed(displayStarted)
         #endif
         return window.isVisible
     }
     func select(_ key: WindowKey?) {
-        if let old = selected { tiles[old]?.highlight(false) }
+        if key != selected, let old = selected {
+            tiles[old]?.highlight(false)
+            tiles[old]?.setMarqueeActive(false)
+        }
         selected = key
-        if let key, let tile = tiles[key] { tile.highlight(true); document.scrollToVisible(tile.frame) }
+        if let key, let tile = tiles[key] {
+            tile.highlight(true)
+            tile.setMarqueeActive(isVisible)
+            document.scrollToVisible(tile.frame)
+        }
     }
     func close() {
+        select(nil)
         if window.isVisible { window.orderOut(nil) }
         // Hidden mirrors must release their previews when the shared cache is pruned.
-        for key in order { tiles[key]?.setPicture(nil) }
+        for key in order { tiles[key]?.well?.setPicture(nil) }
         layout = nil; order.removeAll()
     }
     var hasTileViews: Bool { !tiles.isEmpty }
@@ -343,12 +470,13 @@ import FocuserCore
         window.displayIfNeeded()
         return true
     }
+    var testMarqueeOffsets: [Double] { tiles.values.compactMap(\.marqueeOffset) }
     var testIcons: [Double] {
         let images = tiles.values.compactMap { $0.icon.image }
         let maxPixels = images.flatMap(\.representations).map { max($0.pixelsWide, $0.pixelsHigh) }.max() ?? 0
         return [Double(images.count), Double(Set(images.map(ObjectIdentifier.init)).count), Double(maxPixels)]
     }
-    var pictureCount: Int { tiles.values.filter { $0.placeholder.isHidden }.count }
+    var pictureCount: Int { tiles.values.filter { $0.well?.hasPicture == true }.count }
     var selectedWindow: WindowKey? { selected }
     var testDisplay: [Double] {
         guard isVisible, let screen = window.screen, let index = NSScreen.screens.firstIndex(of: screen) else { return [] }
@@ -359,8 +487,9 @@ import FocuserCore
         let rects = order.compactMap { key -> NSRect? in
             guard let label = tiles[key]?.title else { return nil }
             let r = label.convert(label.bounds, to: view)
-            return NSRect(x: r.minX, y: view.isFlipped ? r.minY : view.bounds.maxY - r.maxY,
-                          width: min(label.intrinsicContentSize.width, r.width), height: r.height)
+            let width = min(label.intrinsicContentSize.width, r.width)
+            let x = label.alignment == .center ? r.midX - width / 2 : r.minX
+            return NSRect(x: x, y: view.isFlipped ? r.minY : view.bounds.maxY - r.maxY, width: width, height: r.height)
         }
         return rects.flatMap { [$0.minX, $0.minY, $0.width, $0.height] }
     }

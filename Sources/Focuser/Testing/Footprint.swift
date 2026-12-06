@@ -1,6 +1,7 @@
 #if FOCUSER_TESTING
 import Darwin
 import AppKit
+import FocuserCore
 
 func footprint() -> UInt64? {
     var info = task_vm_info_data_t()
@@ -43,19 +44,20 @@ extension SelfTest {
             let images = try hold()
             try wait { try pictureMetrics()["allFreshMs"]! >= 0 }
             let metrics = try pictureMetrics()
-            guard try worker.ask("panel-display") == placement else { throw TestIssue.panelUnavailable }
+            let picturePlacement = try worker.ask("panel-display")
+            guard picturePlacement.count == 4, picturePlacement.prefix(2) == placement.prefix(2) else { throw TestIssue.panelUnavailable }
             try profilePictures(stage + "PicturesVisible")
             try dismiss(images)
             try pause(1)
             let idle = try worker.ask("footprint")[0]
             try profilePictures(stage + "Idle")
-            let expectedIcon = ceil(48 * placement[1])
+            let expectedIcon = ceil(PanelLayout.largeIconSize * placement[1])
             guard iconStats.count == 3 else { throw TestIssue.missingSignal }
             let correctIcons = iconStats == [10, 1, expectedIcon]
             let pass = iconsMetrics["discoveries"] == 0 && metrics["published"] == 10 && correctIcons &&
                 idle > 0 && idle <= 40 * 1048576
-            try record(stage + "Memory", pass, ["backingScale": placement[1], "panelWidth": placement[2],
-                       "panelHeight": placement[3], "cacheBytes": metrics["cacheBytes"]!,
+            try record(stage + "Memory", pass, ["backingScale": placement[1], "panelWidth": picturePlacement[2],
+                       "panelHeight": picturePlacement[3], "iconPanelWidth": placement[2], "iconPanelHeight": placement[3], "cacheBytes": metrics["cacheBytes"]!,
                        "pictureRequests": metrics["requests"]!, "idleBytes": idle,
                        "fixtureIconCount": iconStats[0], "uniqueIcons": iconStats[1], "largestIconPixels": iconStats[2]])
         }

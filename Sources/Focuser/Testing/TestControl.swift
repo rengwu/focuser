@@ -281,6 +281,7 @@ final class BlockedMainControl: @unchecked Sendable {
         case "icon-stats": return app.panel.testIcons
         case "picture-setting": return [Settings(defaults: defaults).showPictures ? 1 : 0]
         case "panel-display": return app.panel.testDisplay
+        case "marquee-offsets": return app.panel.testMarqueeOffsets
         case "picture-geometry": return app.panel.testGeometry
         case "list-soon": listingDelay.set(40); return [1]
         case "list-stalled": listingDelay.set(1_250); return [1]

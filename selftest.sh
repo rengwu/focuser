@@ -6,7 +6,7 @@ if pgrep -x Focuser >/dev/null || pgrep -x FocuserFixture >/dev/null; then
   exit 1
 fi
 mode="${1:-}"
-case "$mode" in ""|--hold-panel|--balanced-rows|--glass-comparison|--measure-switching|--measure-retention|--clean-install|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-focus-loss|--cleanup-custodian-crash|--cleanup-coordinator-crash|--cleanup-interruption) ;; *) echo "Usage: ./selftest.sh [--hold-panel|--balanced-rows|--glass-comparison|--measure-switching|--measure-retention|--clean-install|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-{focus-loss,interruption,custodian-crash,coordinator-crash}]" >&2; exit 2 ;; esac
+case "$mode" in ""|--icon-panel|--hold-panel|--balanced-rows|--glass-comparison|--measure-switching|--measure-retention|--clean-install|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-focus-loss|--cleanup-custodian-crash|--cleanup-coordinator-crash|--cleanup-interruption) ;; *) echo "Usage: ./selftest.sh [--icon-panel|--hold-panel|--balanced-rows|--glass-comparison|--measure-switching|--measure-retention|--clean-install|--settings|--settings-renders|--pictures|--pictures-memory-first|--picture-display-memory|--panel-level|--panel-renders|--indicator|--cleanup-{focus-loss,interruption,custodian-crash,coordinator-crash}]" >&2; exit 2 ;; esac
 if [[ "$mode" == "--clean-install" && ! -f build/Focuser.zip ]]; then
   echo "Run ./build.sh to create the production archive to check." >&2
   exit 1

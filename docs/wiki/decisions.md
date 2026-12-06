@@ -104,6 +104,7 @@ Source: the user's submitted grill form ("Panel rows: balancing wrapped windows"
 | ID | Decision | Basis |
 | --- | --- | --- |
 | DEC-037 | Add a Settings switch, **Keep panel open until a window is chosen**, off by default. With it on, releasing the modifier doesn't choose. Return or a click chooses, Escape cancels, and the system screenshot shortcuts work while the panel is open. | The user's request, so they can screenshot the panel to give feedback. |
+| DEC-038 | With window pictures off, the panel follows macOS ⌘Tab. Each window is a large app icon, with no picture well and no second small icon, and a one-line caption below it. Every caption is always shown. Unselected captions truncate at the tail. When the selected caption is too long, it scrolls as a looping marquee. | The user's choice of option B in the round-11 visual spikes, with their note: "all items' text should be shown at all times. truncate when unselected. when selected and its too long, marquee it and loop it." |
 
 ## Corrections
 

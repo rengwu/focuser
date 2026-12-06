@@ -228,7 +228,8 @@ extension SelfTest {
             try focus(requireAll: true)
             if count > 3 {
                 report.phase = frameCase; try save()
-                guard try worker.ask("render-style glass light icons 128") == [1] else { throw TestIssue.missingSignal }
+                guard try worker.ask("render-style glass light pictures 128") == [1] else { throw TestIssue.missingSignal }
+                _ = try worker.ask("deny-pictures")
                 var cold = 0.0, warm: [Double] = []
                 for ordinal in 0...50 {
                     let open = try hold()
@@ -240,6 +241,7 @@ extension SelfTest {
                     let afterDelay = frame[0] - Double(Settings.defaultPanelDelay)
                     if ordinal == 0 { cold = afterDelay } else { warm.append(afterDelay) }
                 }
+                _ = try worker.ask("allow-pictures")
                 try record(frameCase, percentile(warm, 50) <= 16 && percentile(warm, 95) <= 50,
                            ["coldAfterDelayMs": cold, "warmSamples": Double(warm.count),
                             "warmP50Ms": percentile(warm, 50), "warmP95Ms": percentile(warm, 95)])
@@ -285,7 +287,7 @@ extension SelfTest {
             }
             let result = try worker.ask("render")
             guard result.count == 3 else { throw TestIssue.missingSignal }
-            renders += Int(result[0]); if result[1] == Double(height) { heights += 1 }
+            renders += Int(result[0]); if result[1] == (mode == "icons" ? 0 : Double(height)) { heights += 1 }
             if count == 12 { wrappedRows = result[2] }
             try dismiss(s)
         }

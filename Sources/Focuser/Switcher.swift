@@ -411,7 +411,8 @@ import FocuserCore
         var layout = panel.layout
         if layout == nil, direction == .above || direction == .below, let screen {
             let sizes = selection.order.compactMap { targets[$0]?.size }
-            layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: settings.pictureHeight, visibleFrame: screen.visibleFrame)
+            layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: settings.pictureHeight,
+                showPictures: settings.showPictures, visibleFrame: screen.visibleFrame)
         }
         selection.move(direction, layout: layout)
         if panel.isVisible { sessionPanels.forEach { $0.select(selection.selected) }; prioritizePictures() }
