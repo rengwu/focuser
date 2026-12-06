@@ -23,17 +23,17 @@ private let square = CGSize(width: 100, height: 100)
     #expect(other.tiles[0].frame == tile.frame)
 }
 
-@Test func greedyRowsAndAspectLimits() {
+@Test func centredRowsAndAspectLimits() {
     let screen = CGRect(x: 0, y: 0, width: 500, height: 1000)
     let sizes = [CGSize(width: 10000, height: 1), square, CGSize(width: 1, height: 10000), square]
     let layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: 100, visibleFrame: screen)
-    #expect(layout.tiles.map(\.row) == [0, 0, 1, 1])
+    #expect(layout.tiles.map(\.row) == [0, 1, 1, 1])
     #expect(abs(layout.tiles[0].picture.width - 220) < 1e-8)
     #expect(layout.tiles[2].picture.width == 60)
     for row in [0, 1] {
         let tiles = layout.tiles.filter { $0.row == row }
-        #expect(abs(tiles[0].frame.minX - (layout.contentSize.width - tiles[1].frame.maxX)) < 1e-8)
-        #expect(abs(tiles[1].frame.minX - tiles[0].frame.maxX - 8) < 1e-8)
+        #expect(abs(tiles[0].frame.minX - (layout.contentSize.width - tiles.last!.frame.maxX)) < 1e-8)
+        for (left, right) in zip(tiles, tiles.dropFirst()) { #expect(abs(right.frame.minX - left.frame.maxX - 8) < 1e-8) }
     }
     #expect(layout.tiles[2].frame.minY == layout.tiles[0].frame.maxY + 8)
     #expect(screen.contains(layout.panelFrame))
@@ -80,6 +80,68 @@ private let square = CGSize(width: 100, height: 100)
     // the middle tile below, even though the rightmost tile is also underneath it.
     #expect(variable.tiles.map(\.row) == [0, 0, 1, 1, 1])
     s.hover(1); s.move(.below, layout: variable); #expect(s.selected == 3)
+}
+
+private func rowCounts(_ layout: PanelLayout) -> [Int] {
+    Dictionary(grouping: layout.tiles, by: \.row).sorted { $0.key < $1.key }.map { $0.value.count }
+}
+
+@Test func tenSquaresAndEstimatedWindowShapes() {
+    // Ratios estimated from the user's photo, in switcher order.
+    let estimates = [1.40, 1.30, 1.35, 0.85, 1.50, 1.60, 1.20, 1.90, 1.40, 1.30]
+    for ratios in [Array(repeating: 1.0, count: 10), estimates] {
+        let widths = ratios.map { 100 * $0 + 16 }
+        let firstNine = widths.prefix(9).reduce(0, +) + 8 * 8
+        let screen = CGRect(x: 0, y: 0, width: (firstNine + 29) / 0.9, height: 900)
+        let sizes = ratios.map { CGSize(width: $0 * 100, height: 100) }
+        let layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: 100, visibleFrame: screen)
+        #expect(rowCounts(layout) == [5, 5])
+        #expect(layout.pictureHeight == 100)
+        #expect(layout.tiles.map { Double($0.frame.width) } == widths)
+        let widest = max(widths.prefix(5).reduce(0, +), widths.suffix(5).reduce(0, +)) + 4 * 8
+        #expect(abs(Double(layout.contentSize.width) - (widest + 28)) < 1e-8)
+        #expect(layout.contentSize.width <= screen.width * 0.9)
+        let one = PanelLayout(windowSizes: Array(sizes.prefix(9)), preferredPictureHeight: 100, visibleFrame: screen)
+        #expect(rowCounts(one) == [9])
+        #expect(one.contentSize == CGSize(width: firstNine + 28, height: 164))
+        #expect(one.tiles.first?.frame.minX == 14 && one.tiles.last?.frame.maxX == one.contentSize.width - 14)
+    }
+}
+
+@Test func widthDecidesWhichRowGetsExtraWindows() {
+    let sizes = [220, 220, 60, 60, 60, 60, 60].map { CGSize(width: $0, height: 100) }
+    let screen = CGRect(x: 0, y: 0, width: 800, height: 900)
+    let layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: 100, visibleFrame: screen)
+    #expect(rowCounts(layout) == [2, 5])
+    #expect(rowCounts(PanelLayout(windowSizes: sizes.reversed(), preferredPictureHeight: 100, visibleFrame: screen)) == [5, 2])
+
+    var selection = Selection(order: Array(0..<7), current: 0, direction: .next)
+    selection.move(.below, layout: layout); #expect(selection.selected == 5)
+    selection.move(.above, layout: layout); #expect(selection.selected == 1)
+    selection.move(.next); #expect(selection.selected == 2)
+    selection.move(.previous); #expect(selection.selected == 1)
+    selection.hover(0); selection.move(.previous); #expect(selection.selected == 6)
+    selection.move(.next); #expect(selection.selected == 0)
+}
+
+@Test func threeRowsMinimizeSpreadBeforeFavoringTheTopRow() {
+    let sizes = [50, 50, 50, 50, 100, 150, 100].map { CGSize(width: $0, height: 80) }
+    let layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: 80,
+                             visibleFrame: CGRect(x: 0, y: 0, width: 400, height: 1000))
+    // Both 3+2+2 and 4+2+1 have a 290-point widest row. The shortest rows
+    // measure 190 and 116 respectively.
+    #expect(rowCounts(layout) == [3, 2, 2])
+    #expect(layout.contentSize.width == 318)
+}
+
+@Test func aSingleVeryWideWindowKeepsItsOwnRow() {
+    let sizes = [square, square, CGSize(width: 10000, height: 1), square]
+    let layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: 100,
+                             visibleFrame: CGRect(x: 0, y: 0, width: 320, height: 1000))
+    #expect(layout.pictureHeight == 100)
+    #expect(rowCounts(layout) == [2, 1, 1])
+    #expect(abs(layout.tiles[2].picture.width - 220) < 1e-8)
+    #expect(layout.contentSize.width <= 288)
 }
 
 @Test func layoutTimingFor100Windows() {

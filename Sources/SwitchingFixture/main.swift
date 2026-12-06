@@ -166,6 +166,14 @@ import Carbon
             backdrop = panel
             return [panel.windowNumber]
         case "hide-backdrop": backdrop?.orderOut(nil); backdrop = nil
+        case "row-shapes":
+            // Width/height percentages estimated from the ten-window example.
+            // Window eleven repeats the first shape.
+            let widths = [140, 130, 135, 85, 150, 160, 120, 190, 140, 130, 140]
+            guard windows.count <= widths.count else { return [0] }
+            for (window, width) in zip(windows, widths) {
+                window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: width * 2, height: 200)), display: true)
+            }
         case "illustrate":
             let names = ["Weekly schedule","Travel notes","Quarterly budget","Meeting notes"]
             let colors: [NSColor] = [.systemBlue,.systemTeal,.systemOrange,.systemPurple]

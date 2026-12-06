@@ -1,11 +1,13 @@
 ---
 title: Switching windows
 section: Features
-updated: 2026-11-27
+updated: 2026-12-07
 ---
 # Switching windows
 
 **FEAT-switching.** With Accessibility granted, press ⌘Tab to select the previous window. Release before the configured delay for a quick switch. Hold to see the panel. It appears one level above app modal panels and stays inside the display’s visible frame. The default delay is 80 ms. The Option shortcut uses ⌥Tab and leaves ⌘Tab available to the system. [Decisions](../decisions.md) · [M2 brief](../build/m2-switching.md)
+
+When windows wrap, Focuser keeps the chosen picture height and row count. It keeps the windows in recency order and centres each row. A row of narrow windows can contain more tiles than a row of wide windows. [Panel layout decisions](../decisions.md#round-9-2026-12-07)
 
 While holding the modifier, Tab and ⇧Tab cycle in reading order. Left and right move one tile. Up and down choose the nearest tile in the adjacent row. Return, a click or releasing the modifier chooses the selection. Escape cancels. Moving the pointer selects the tile underneath it. A stationary pointer preserves the keyboard selection. If another app or window gains focus during a hold, Focuser cancels the switch. The release path checks the original app and exact window again before bringing the selection forward.
 

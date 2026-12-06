@@ -353,8 +353,8 @@ import FocuserCore
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
     }
     /// Render only this panel's view tree. The desktop is never a bitmap source.
-    func renderFixturePanel(to url: URL, owns: (pid_t) -> Bool) -> Bool {
-        guard isVisible, !order.isEmpty, order.allSatisfy({ owns($0.pid) }),
+    func renderFixturePanel(to url: URL, hidden: Bool = false, owns: (pid_t) -> Bool) -> Bool {
+        guard isVisible == !hidden, !order.isEmpty, order.allSatisfy({ owns($0.pid) }),
               let view = window.contentView, let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return false }
         window.displayIfNeeded()
         view.cacheDisplay(in: view.bounds, to: bitmap)

@@ -403,9 +403,18 @@ struct SwitchState {
         let afterQ = try pressAndRead(.q)
         let after = try fixture.ask("events")
         try record("unassigned", before[0] == after[0] && afterQ.selection == firstSelection)
-        let expectedDown = firstIndex + s.columns < s.windowCount ? firstIndex + s.columns : firstIndex
+        let geometry = try worker.ask("row-geometry")
+        guard geometry.count == 2 * s.windowCount, (0..<s.windowCount).contains(firstIndex) else { throw TestIssue.panelUnavailable }
+        func verticalNeighbor(_ index: Int, by step: Double) -> Int {
+            let row = geometry[index * 2] + step, x = geometry[index * 2 + 1]
+            return (0..<s.windowCount).filter { geometry[$0 * 2] == row }.min {
+                abs(geometry[$0 * 2 + 1] - x) < abs(geometry[$1 * 2 + 1] - x)
+            } ?? index
+        }
+        let expectedDown = verticalNeighbor(firstIndex, by: 1)
+        let expectedUp = verticalNeighbor(expectedDown, by: -1)
         var arrows: [String: Double] = ["firstSelection": Double(firstIndex), "next": Double(next.panelIndex),
-            "columns": Double(s.columns), "windowCount": Double(s.windowCount), "expectedDown": Double(expectedDown),
+            "columns": Double(s.columns), "windowCount": Double(s.windowCount), "expectedDown": Double(expectedDown), "expectedUp": Double(expectedUp),
             "right": -1, "left": -1, "down": -1, "up": -1]
         do {
             for (key, label): (TestKey, String) in [(.right,"right"),(.left,"left"),(.down,"down"),(.up,"up")] {
@@ -417,7 +426,7 @@ struct SwitchState {
         }
         try record("arrows", firstIndex >= 0 && next.panelIndex != firstIndex && arrows["right"] == arrows["next"] &&
                    arrows["left"] == arrows["firstSelection"] && arrows["down"] == arrows["expectedDown"] &&
-                   arrows["up"] == arrows["firstSelection"], arrows)
+                   arrows["up"] == arrows["expectedUp"], arrows)
         _ = try pressAndRead(.enter); try end()
         _ = try completed(s.samples)
         let enter = try applied()
@@ -888,7 +897,8 @@ struct SwitchState {
         if pictureOnly {
             report.cases = report.cases.filter { $0.key == "guard" }
             try fixtures(); try startWorker()
-            if CommandLine.arguments.contains("--panel-renders") { try panelRenders(); try livePanelRenders() }
+            if CommandLine.arguments.contains("--balanced-rows") { try balancedRowChecks() }
+            else if CommandLine.arguments.contains("--panel-renders") { try panelRenders(); try livePanelRenders() }
             else if CommandLine.arguments.contains("--glass-comparison") { try livePanelRenders(compareGlass: true) }
             else if CommandLine.arguments.contains("--settings") { try settingsChecks() }
             else if CommandLine.arguments.contains("--measure-retention") { try retentionMeasurements() }
@@ -1016,7 +1026,7 @@ struct SwitchState {
     _ = NSApplication.shared
     let root = (0..<2).reduce(Bundle.main.bundleURL) { p, _ in p.deletingLastPathComponent() }
     let test = SelfTest(root.appendingPathComponent("local/m3/selftest-\(id.uuidString).json"))
-    test.pictureOnly = ["--glass-comparison","--measure-switching","--measure-retention","--clean-install","--settings","--pictures","--pictures-memory-first","--picture-display-memory","--panel-level","--panel-renders","--indicator"].contains(where: CommandLine.arguments.contains)
+    test.pictureOnly = ["--balanced-rows","--glass-comparison","--measure-switching","--measure-retention","--clean-install","--settings","--pictures","--pictures-memory-first","--picture-display-memory","--panel-level","--panel-renders","--indicator"].contains(where: CommandLine.arguments.contains)
     if CommandLine.arguments.contains("--indicator") { test.indicatorID = id }
     let cleanupModes = ["focus-loss", "custodian-crash","coordinator-crash","interruption"]
     test.cleanupExercise = cleanupModes.first { CommandLine.arguments.contains("--cleanup-" + $0) }

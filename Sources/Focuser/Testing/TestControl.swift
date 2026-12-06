@@ -208,6 +208,26 @@ final class BlockedMainControl: @unchecked Sendable {
             return [1]
         }
         switch op {
+        case "row-geometry":
+            guard let layout = app.panel.layout else { return [] }
+            return layout.tiles.flatMap { [Double($0.row), Double($0.frame.midX)] }
+        case "render-hidden-rows":
+            guard let renderURL, let owner = app.selection.order.first?.pid, owns(owner),
+                  let frame = app.panel.layout?.panelFrame,
+                  let screen = NSScreen.screens.first(where: { $0.frame.contains(NSPoint(x: frame.midX, y: frame.midY)) })
+            else { return [] }
+            // Use creation order for a repeatable comparison between builds.
+            let targets = WindowInventory.read(onlyOwner: owner).targets.sorted { $0.key.id < $1.key.id }
+            guard [3, 10, 11].contains(targets.count), Set(targets.map(\.key)) == Set(app.selection.order),
+                  targets.allSatisfy({ owns($0.key.pid) && app.pictures.image($0.key) != nil }) else { return [] }
+            let hidden = SwitchPanel()
+            hidden.appearance(dark: false)
+            guard hidden.prepare(targets, screen: screen, settings: Settings(defaults: defaults),
+                                 cached: app.pictures.image, held: { true }), let layout = hidden.layout else { return [] }
+            hidden.select(targets[1].key)
+            let url = URL(fileURLWithPath: renderURL.path + "-hidden-\(targets.count).png")
+            guard hidden.renderFixturePanel(to: url, hidden: true, owns: owns) else { return [] }
+            return [Double(layout.pictureHeight), Double(layout.contentSize.width)] + layout.tiles.map { Double($0.row) }
         case "render":
             let count = app.selection.order.count
             guard let renderURL, count == 3 || count == 12, let layout = app.panel.layout else { return [] }

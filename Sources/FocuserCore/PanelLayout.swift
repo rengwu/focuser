@@ -69,7 +69,7 @@ public struct PanelLayout: Sendable {
         }
         pictureHeight = height
         let widths = ratios.map { Double(height) * $0 + 2 * Self.tileInset }
-        var rows: [(indices: Range<Int>, width: Double)] = []
+        var rows: [Row] = []
         var start = 0, used = 0.0
         for (i, width) in widths.enumerated() {
             if i > start && used + Self.gap + width > innerWidth {
@@ -79,6 +79,7 @@ public struct PanelLayout: Sendable {
             used += (i > start ? Self.gap : 0) + width
         }
         rows.append((start..<widths.count, used))
+        rows = Self.balancedRows(widths, greedy: rows, limit: innerWidth)
         let size = CGSize(width: (rows.map(\.width).max() ?? 0) + 2 * Self.panelInset,
                           height: contentHeight(rows.count, height))
         contentSize = size
@@ -101,5 +102,90 @@ public struct PanelLayout: Sendable {
             }
         }
         tiles = result
+    }
+
+    private typealias Row = (indices: Range<Int>, width: Double)
+
+    private static func balancedRows(_ widths: [Double], greedy: [Row], limit innerWidth: Double) -> [Row] {
+        let count = greedy.count
+        guard count > 1, count < widths.count else { return greedy }
+        // The fit comparison and the accumulated row width can round a point
+        // fraction differently at an exact boundary. Keep every original cut feasible.
+        let limit = greedy.reduce(innerWidth) { $1.indices.count > 1 ? max($0, $1.width) : $0 }
+
+        // Greedy packing from the front gives the latest possible cut after each
+        // row. Packing from the back gives its earliest cut. Sum every candidate
+        // left to right, just as we do when placing the tiles.
+        func width(_ indices: Range<Int>) -> Double {
+            var sum = widths[indices.lowerBound]
+            var i = indices.lowerBound + 1
+            while i < indices.upperBound {
+                sum += gap + widths[i]
+                i += 1
+            }
+            return sum
+        }
+        var cuts = [0...0] + greedy.map { $0.indices.upperBound...$0.indices.upperBound }
+        var end = widths.count
+        for row in (1..<count).reversed() {
+            var start = end - 1
+            while start > row && width((start - 1)..<end) <= limit { start -= 1 }
+            cuts[row] = start...greedy[row].indices.lowerBound
+            end = start
+        }
+
+        func candidates(row: Int, start: Int, visit: (Int, Double) -> Void) {
+            let next = cuts[row + 1]
+            let first = max(start + 1, next.lowerBound)
+            guard first <= next.upperBound else { return }
+            var used = width(start..<first)
+            for end in first...next.upperBound {
+                if end > first { used += gap + widths[end - 1] }
+                // At the picture-height floor a single tile may overflow the viewport.
+                if used > limit && end > start + 1 { break }
+                visit(end, used)
+            }
+        }
+
+        // First minimize the maximum row width. With that ceiling fixed, maximizing
+        // the minimum row width minimizes the spread across the entire partition.
+        func suffixScores(ceiling: Double?) -> [[Double]] {
+            let empty = ceiling == nil ? Double.infinity : -Double.infinity
+            var scores = cuts.map { Array(repeating: empty, count: $0.count) }
+            scores[count][0] = ceiling == nil ? 0 : .infinity
+            for row in (0..<count).reversed() {
+                for start in cuts[row] {
+                    var best = empty
+                    candidates(row: row, start: start) { end, used in
+                        let tail = scores[row + 1][end - cuts[row + 1].lowerBound]
+                        if let ceiling {
+                            if used <= ceiling { best = max(best, min(used, tail)) }
+                        } else {
+                            best = min(best, max(used, tail))
+                        }
+                    }
+                    scores[row][start - cuts[row].lowerBound] = best
+                }
+            }
+            return scores
+        }
+        let widest = suffixScores(ceiling: nil)[0][0]
+        let narrowest = suffixScores(ceiling: widest)
+        let floor = narrowest[0][0]
+        var result: [Row] = []
+        var start = 0
+        for row in 0..<count {
+            // The last feasible cut gives the heaviest earlier row on a tie.
+            var choice: Row?
+            candidates(row: row, start: start) { end, used in
+                if used >= floor, used <= widest, narrowest[row + 1][end - cuts[row + 1].lowerBound] >= floor {
+                    choice = (start..<end, used)
+                }
+            }
+            guard let choice else { return greedy }
+            result.append(choice)
+            start = choice.indices.upperBound
+        }
+        return result
     }
 }

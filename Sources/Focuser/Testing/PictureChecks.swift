@@ -214,6 +214,50 @@ extension SelfTest {
         _ = try fixture.ask("illustrate")
         return display
     }
+    func balancedRowChecks() throws {
+        let display = try prepareRenderFixtures()
+        for count in [3, 10, 11] {
+            let renderCase = "hiddenRows\(count)", frameCase = "wrappedFrame\(count)"
+            try untested(renderCase, "pending")
+            if count > 3 { try untested(frameCase, "pending") }
+            report.phase = "rowFixtures\(count)"; try save()
+            try fixtureCount(count)
+            guard try fixture.ask("render-display \(display)") == [1], try fixture.ask("row-shapes") == [1],
+                  try fixture.ask("illustrate") == [1] else { throw TestIssue.fixtureUnavailable }
+            try startWorker()
+            try focus(requireAll: true)
+            if count > 3 {
+                report.phase = frameCase; try save()
+                guard try worker.ask("render-style glass light icons 128") == [1] else { throw TestIssue.missingSignal }
+                var cold = 0.0, warm: [Double] = []
+                for ordinal in 0...50 {
+                    let open = try hold()
+                    let shape = try worker.ask("picture-geometry")
+                    let frame = try worker.ask("picture-frame")
+                    try dismiss(open)
+                    guard open.windowCount == count, shape.count >= 4, shape[3] > 1,
+                          frame.count == 1, frame[0] >= Double(Settings.defaultPanelDelay) else { throw TestIssue.panelUnavailable }
+                    let afterDelay = frame[0] - Double(Settings.defaultPanelDelay)
+                    if ordinal == 0 { cold = afterDelay } else { warm.append(afterDelay) }
+                }
+                try record(frameCase, percentile(warm, 50) <= 16 && percentile(warm, 95) <= 50,
+                           ["coldAfterDelayMs": cold, "warmSamples": Double(warm.count),
+                            "warmP50Ms": percentile(warm, 50), "warmP95Ms": percentile(warm, 95)])
+            }
+            report.phase = renderCase; try save()
+            guard try worker.ask("render-style glass light pictures 128") == [1] else { throw TestIssue.missingSignal }
+            let open = try hold()
+            try wait { try pictureMetrics()["allAvailableMs"]! >= 0 }
+            let result = try worker.ask("render-hidden-rows")
+            try dismiss(open)
+            guard result.count == count + 2 else { throw TestIssue.panelUnavailable }
+            let rows = result.dropFirst(2)
+            var numbers = ["pictureHeight": result[0], "width": result[1]]
+            for row in Set(rows) { numbers["row\(Int(row) + 1)"] = Double(rows.filter { $0 == row }.count) }
+            try record(renderCase, open.windowCount == count && result[0] == 128 &&
+                       (count == 3 ? Set(rows).count == 1 : Set(rows).count > 1), numbers)
+        }
+    }
     func panelRenders() throws {
         var renders = 0, heights = 0, wrappedRows = 0.0
         func render(_ material: String, _ appearance: String, _ mode: String, _ height: Int, _ count: Int) throws {

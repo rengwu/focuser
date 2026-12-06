@@ -1,0 +1,58 @@
+import CoreGraphics
+
+// Cross-check the production layout against enumerating every contiguous partition.
+var state: UInt64 = 49371
+func random(_ n: Int) -> Int {
+    state = 6364136223846793005 &* state &+ 1442695040888963407
+    return Int((state >> 32) % UInt64(n))
+}
+func better(_ rows: [Double], than previous: [Double]) -> Bool {
+    guard !previous.isEmpty else { return true }
+    if rows.max() != previous.max() { return rows.max()! < previous.max()! }
+    if rows.min() != previous.min() { return rows.min()! > previous.min()! }
+    return previous.lexicographicallyPrecedes(rows)
+}
+
+var wrapped = 0
+for _ in 0..<5000 {
+    let n = 2 + random(9)
+    let sizes = (0..<n).map { _ in CGSize(width: 48 + random(129), height: 80) }
+    let screen = CGRect(x: 0, y: 0, width: 90 + random(1500), height: 260 + random(1500))
+    let layout = PanelLayout(windowSizes: sizes, preferredPictureHeight: 80, visibleFrame: screen)
+    let limit = screen.width * 0.9 - 28
+    func tileWidths(_ h: Int) -> [Double] { sizes.map { Double(h) * ($0.width / $0.height) + 16 } }
+    func greedy(_ widths: [Double]) -> [Double] {
+        var rows = [0.0]
+        for width in widths {
+            if rows.last! > 0 && rows.last! + 8 + width > limit { rows.append(0) }
+            let extra = rows.last! == 0 ? 0.0 : 8.0
+            rows[rows.count - 1] += extra + width
+        }
+        return rows
+    }
+    let h = (41...80).reversed().first { h in
+        let widths = tileWidths(h), rows = greedy(widths)
+        return widths.max()! <= limit && Double(28 + rows.count * (h + 36) + (rows.count - 1) * 8) <= screen.height * 0.85
+    } ?? 40
+    precondition(h == layout.pictureHeight)
+    let widths = tileWidths(h), rowCount = greedy(widths).count
+    if rowCount > 1 { wrapped += 1 }
+    var best = [Double]()
+    for mask in 0..<(1 << (n - 1)) where mask.nonzeroBitCount == rowCount - 1 {
+        var rows = [0.0]
+        var valid = true
+        for i in 0..<n {
+            if i > 0 && mask & (1 << (i - 1)) != 0 { rows.append(0) }
+            let multi = rows.last! != 0
+            rows[rows.count - 1] += (multi ? 8 : 0) + widths[i]
+            if multi && rows.last! > limit { valid = false; break }
+        }
+        if valid && better(rows, than: best) { best = rows }
+    }
+    var found: [Double] = []
+    for (i,tile) in layout.tiles.enumerated() {
+        if found.count == tile.row { found.append(widths[i]) } else { found[tile.row] += 8 + widths[i] }
+    }
+    precondition(best == found)
+}
+print("5000 fixed-seed layouts, including \(wrapped) wrapped, matched exhaustive partitions and the previous height/row rule.")
