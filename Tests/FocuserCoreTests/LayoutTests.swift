@@ -11,11 +11,11 @@ private let square = CGSize(width: 100, height: 100)
     let tile = try #require(layout.tiles.first)
     #expect(layout.pictureHeight == 128)
     #expect(tile.row == 0)
-    #expect(tile.frame == CGRect(x: 14, y: 14, width: 272, height: 164))
-    #expect(tile.caption == CGRect(x: 22, y: 22, width: 256, height: 20))
-    #expect(tile.picture == CGRect(x: 22, y: 42, width: 256, height: 128))
-    #expect(PanelLayout.iconSize == 16)
-    #expect(layout.contentSize == CGSize(width: 300, height: 192))
+    #expect(tile.frame == CGRect(x: 14, y: 14, width: 272, height: 166))
+    #expect(tile.caption == CGRect(x: 22, y: 22, width: 256, height: 22))
+    #expect(tile.picture == CGRect(x: 22, y: 44, width: 256, height: 128))
+    #expect(PanelLayout.iconSize == 20)
+    #expect(layout.contentSize == CGSize(width: 300, height: 194))
     #expect(layout.panelFrame.midX == desktop.midX && layout.panelFrame.midY == desktop.midY)
     #expect(layout.panelFrame.size == layout.contentSize)
     let other = PanelLayout(windowSizes: [.init(width: 800, height: 400)], visibleFrame: desktop.offsetBy(dx: 1600, dy: -210))
@@ -40,14 +40,14 @@ private let square = CGSize(width: 100, height: 100)
 }
 
 @Test func shrinkToLargestWholePointAndPreserveFloorOverflow() {
-    // One row gives 200 × .85 - 28 panel inset - 36 tile chrome = 106 picture points.
+    // One row gives 200 × .85 - 28 panel inset - 38 tile chrome = 104 picture points.
     let measured = PanelLayout(windowSizes: [square], preferredPictureHeight: 160,
                                visibleFrame: .init(x: 0, y: 0, width: 1000, height: 200))
-    #expect(measured.pictureHeight == 106)
+    #expect(measured.pictureHeight == 104)
     #expect(measured.contentSize.height == 170)
     let packed = PanelLayout(windowSizes: Array(repeating: square, count: 5), preferredPictureHeight: 200,
                              visibleFrame: .init(x: 0, y: 0, width: 500, height: 400))
-    #expect(packed.pictureHeight == 116)
+    #expect(packed.pictureHeight == 114)
     #expect(packed.tiles.map(\.row) == [0, 0, 0, 1, 1])
     let screen = CGRect(x: 10, y: 30, width: 120, height: 100)
     let many = PanelLayout(windowSizes: Array(repeating: square, count: 100), visibleFrame: screen)
@@ -103,7 +103,7 @@ private func rowCounts(_ layout: PanelLayout) -> [Int] {
         #expect(layout.contentSize.width <= screen.width * 0.9)
         let one = PanelLayout(windowSizes: Array(sizes.prefix(9)), preferredPictureHeight: 100, visibleFrame: screen)
         #expect(rowCounts(one) == [9])
-        #expect(one.contentSize == CGSize(width: firstNine + 28, height: 164))
+        #expect(one.contentSize == CGSize(width: firstNine + 28, height: 166))
         #expect(one.tiles.first?.frame.minX == 14 && one.tiles.last?.frame.maxX == one.contentSize.width - 14)
     }
 }

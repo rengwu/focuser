@@ -10,8 +10,8 @@ public struct PanelTile: Sendable {
 
 public struct PanelLayout: Sendable {
     public static let tileInset = 8.0
-    public static let captionHeight = 20.0
-    public static let iconSize = 16.0
+    public static let captionHeight = 22.0
+    public static let iconSize = 20.0
     public static let gap = 8.0
     public static let panelInset = 14.0
     public static let minimumHeight = 40

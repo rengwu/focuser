@@ -35,6 +35,45 @@ import FocuserCore
     }
 }
 
+/// Cache display-sized rasters so the tile's image views never decode a full-size app icon.
+@MainActor private struct TileIcons {
+    let caption: NSImage
+    let placeholder: NSImage
+    static let placeholderSize: CGFloat = 48
+
+    init?(source: NSImage, scale: CGFloat) {
+        guard source.size.width > 0, source.size.height > 0,
+              let caption = Self.rasterize(source, side: PanelLayout.iconSize, scale: scale),
+              let placeholder = Self.rasterize(source, side: Self.placeholderSize, scale: scale) else { return nil }
+        self.caption = caption
+        self.placeholder = placeholder
+    }
+
+    private static func rasterize(_ source: NSImage, side: CGFloat, scale: CGFloat) -> NSImage? {
+        let pixels = Int(ceil(side * scale))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let bitmap = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0,
+                                     space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        bitmap.clear(CGRect(x: 0, y: 0, width: pixels, height: pixels))
+        let fit = side / max(source.size.width, source.size.height)
+        let width = source.size.width * fit, height = source.size.height * fit
+        bitmap.scaleBy(x: scale, y: scale)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: bitmap, flipped: false)
+        source.draw(in: NSRect(x: (side-width)/2, y: (side-height)/2, width: width, height: height),
+                    from: .zero, operation: .copy, fraction: 1)
+        NSGraphicsContext.restoreGraphicsState()
+        guard let image = bitmap.makeImage() else { return nil }
+        let size = NSSize(width: side, height: side)
+        let representation = NSBitmapImageRep(cgImage: image)
+        representation.size = size
+        let result = NSImage(size: size)
+        result.cacheMode = .never
+        result.addRepresentation(representation)
+        return result
+    }
+}
+
 @MainActor private final class Tile: FlippedView {
     let key: WindowKey
     let icon = NSImageView(), placeholder = NSImageView(), well = NSView()
@@ -52,7 +91,7 @@ import FocuserCore
         preview.autoresizingMask = [.width,.height]
         well.addSubview(preview)
         well.layer?.backgroundColor = NSColor.secondaryLabelColor.withAlphaComponent(0.09).cgColor
-        title.lineBreakMode = .byTruncatingMiddle
+        title.lineBreakMode = .byTruncatingTail
         title.maximumNumberOfLines = 1
         title.font = .systemFont(ofSize: 12)
         placeholder.imageScaling = .scaleProportionallyUpOrDown
@@ -60,21 +99,26 @@ import FocuserCore
         setAccessibilityElement(true); setAccessibilityRole(.button)
     }
     required init?(coder: NSCoder) { nil }
-    func configure(_ target: Target, geometry g: PanelTile, glass: Bool, appIcon: NSImage?) {
+    func configure(_ target: Target, geometry g: PanelTile, glass: Bool, icons: TileIcons?) {
         glassCaption = glass
         updateCaptionColors()
         frame = g.frame
         let caption = g.caption.offsetBy(dx: -frame.minX, dy: -frame.minY)
         let picture = g.picture.offsetBy(dx: -frame.minX, dy: -frame.minY)
         let name = target.app.localizedName ?? ""
-        title.stringValue = target.title.isEmpty ? name : target.title
+        title.stringValue = tileCaption(appName: name, windowTitle: target.title)
         setAccessibilityLabel([target.title,name].filter { !$0.isEmpty }.joined(separator: ", "))
-        icon.image = appIcon; placeholder.image = appIcon
-        icon.frame = NSRect(x: caption.minX, y: caption.midY - 8, width: 16, height: 16)
-        title.frame = NSRect(x: caption.minX + 20, y: caption.minY, width: max(0,caption.width - 20), height: 20)
+        icon.image = icons?.caption; placeholder.image = icons?.placeholder
+        let iconSize = PanelLayout.iconSize
+        icon.frame = NSRect(x: caption.minX, y: caption.midY - iconSize / 2,
+                            width: iconSize, height: iconSize)
+        let titleX = icon.frame.maxX + 4
+        let titleHeight = title.fittingSize.height
+        title.frame = NSRect(x: titleX, y: caption.midY - titleHeight / 2,
+                             width: max(0, caption.maxX - titleX), height: titleHeight)
         well.frame = picture
         preview.frame = well.bounds
-        let side = min(48, picture.height * 0.65, picture.width * 0.7)
+        let side = min(TileIcons.placeholderSize, picture.height * 0.65, picture.width * 0.7)
         placeholder.frame = NSRect(x: picture.midX-side/2, y: picture.midY-side/2, width: side, height: side)
     }
     override func viewDidChangeEffectiveAppearance() {
@@ -115,7 +159,7 @@ import FocuserCore
     private let window = NSPanel(contentRect: .zero, styleMask: [.borderless,.nonactivatingPanel], backing: .buffered, defer: true)
     private let scroll = NSScrollView(), document = FlippedView()
     private var tiles: [WindowKey: Tile] = [:]
-    private var appIcons: [NSRunningApplication: NSImage] = [:]
+    private var appIcons: [NSRunningApplication: TileIcons] = [:]
     private var iconScale: CGFloat = 0
     private var previousPoint = NSPoint.zero
     private var selected: WindowKey?
@@ -199,34 +243,11 @@ import FocuserCore
                                scroll.bottomAnchor.constraint(equalTo: base.bottomAnchor)]
         NSLayoutConstraint.activate(viewportConstraints)
     }
-    /// Rasterize at the largest icon size used by a tile. Passing a multi-size
-    /// application icon to a layer-backed image view can decode its 1024 px artwork.
-    private func icon(for app: NSRunningApplication) -> NSImage? {
+    private func icons(for app: NSRunningApplication) -> TileIcons? {
         if let cached = appIcons[app] { return cached }
-        guard let source = app.icon, source.size.width > 0, source.size.height > 0 else { return nil }
-        let side: CGFloat = 48
-        let pixels = Int(ceil(side * iconScale))
-        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
-              let bitmap = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0,
-                                     space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        bitmap.clear(CGRect(x: 0, y: 0, width: pixels, height: pixels))
-        let fit = side / max(source.size.width, source.size.height)
-        let width = source.size.width * fit, height = source.size.height * fit
-        bitmap.scaleBy(x: iconScale, y: iconScale)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(cgContext: bitmap, flipped: false)
-        source.draw(in: NSRect(x: (side-width)/2, y: (side-height)/2, width: width, height: height),
-                    from: .zero, operation: .copy, fraction: 1)
-        NSGraphicsContext.restoreGraphicsState()
-        guard let image = bitmap.makeImage() else { return nil }
-        let size = NSSize(width: side, height: side)
-        let representation = NSBitmapImageRep(cgImage: image)
-        representation.size = size
-        let result = NSImage(size: size)
-        result.cacheMode = .never
-        result.addRepresentation(representation)
-        appIcons[app] = result
-        return result
+        guard let source = app.icon, let icons = TileIcons(source: source, scale: iconScale) else { return nil }
+        appIcons[app] = icons
+        return icons
     }
     #if FOCUSER_TESTING
     private(set) var frameStages: [Double] = []
@@ -265,7 +286,7 @@ import FocuserCore
                     previousPoint = point; onPointer?(key,click)
                 }
             }
-            tile.configure(target, geometry: g, glass: backdrop == "glass", appIcon: icon(for: target.app))
+            tile.configure(target, geometry: g, glass: backdrop == "glass", icons: icons(for: target.app))
             tile.setPicture(cached(target.key))
         }
         #if FOCUSER_TESTING
