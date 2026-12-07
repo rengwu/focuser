@@ -6,7 +6,7 @@
 
 Native Swift and AppKit. Switch between individual windows, not just apps.
 
-There's no release yet. [Build Focuser from source](#build).
+[Download for macOS](https://github.com/rengwu/focuser/releases/latest/download/Focuser.zip)
 
 <br clear="right">
 
@@ -25,17 +25,18 @@ There's no release yet. [Build Focuser from source](#build).
 
 ## Install
 
-1. [Build Focuser](#build), then move **build/Focuser.app** into **Applications** and open it.
-2. In setup, allow **Accessibility** so Focuser can focus the exact window you choose.
-3. Allow **Screen Recording** for window pictures. Without it, Focuser shows app icons.
+1. [Download Focuser.zip](https://github.com/rengwu/focuser/releases/latest/download/Focuser.zip) and unzip it.
+2. Move **Focuser** into **Applications** and open it.
+3. In setup, allow **Accessibility** so Focuser can focus the exact window you choose.
+   Allow **Screen Recording** for window pictures; without it, Focuser shows app icons.
 
 While Focuser runs, ⌘Tab opens Focuser instead of the macOS app switcher. Change the
 shortcut, or revisit permissions, from **Settings…** in the menu bar.
 
 Requires macOS 27 or later on Apple Silicon. The app is ad-hoc signed, not notarized.
+If macOS blocks it, use **System Settings → Privacy & Security → Open Anyway**.
 
-To update, rebuild, quit Focuser from its menu, and replace the app in Applications.
-Your settings are kept.
+To update, quit Focuser from its menu and replace the app in Applications. Your settings are kept.
 
 ## Build
 
