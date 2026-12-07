@@ -1,0 +1,62 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 9.793834
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "pictureFadeCPU": {
+      "numbers": {
+        "cacheHits": 10,
+        "hiddenModelKeys": 0,
+        "peakFadingTiles": 10,
+        "percentOfOneCore": 0.4020365273796444,
+        "remainingFades": 0,
+        "seconds": 10.006429083,
+        "updates": 10,
+        "visibleModelKeysAtEnd": 10
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "warmPictureFadeFrame": {
+      "numbers": {
+        "p50Ms": 4.804541999999998,
+        "p95Ms": 8.352541000000002,
+        "preparedWithoutFade": 10,
+        "samples": 10
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "diagnostics": {
+    "idleGateWaitMs": 411409.275666,
+    "originalFocusAtExit": 1
+  },
+  "termination": "completed"
+}

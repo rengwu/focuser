@@ -164,7 +164,17 @@ import FocuserCore
         placeholder.image = icon
     }
 
-    func setPicture(_ image: CGImage?) {
+    func setPicture(_ image: CGImage?, animate: Bool = false) {
+        if animate, image != nil, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            // Transition the whole well so the first capture also fades out the placeholder.
+            let fade = CATransition()
+            fade.type = .fade
+            fade.duration = 0.2
+            fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            layer?.add(fade, forKey: kCATransition)
+        } else {
+            layer?.removeAnimation(forKey: kCATransition)
+        }
         preview.image = image.map {
             let bitmap = NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height))
             bitmap.cacheMode = .never
@@ -289,7 +299,7 @@ import FocuserCore
             tiles[order[i]].map { document.visibleRect.intersects($0.frame) } == true
         }.sorted { (abs($0-index), $0) < (abs($1-index), $1) }.map { order[$0] }
     }
-    func setPicture(_ key: WindowKey, _ image: CGImage?) { tiles[key]?.well?.setPicture(image) }
+    func setPicture(_ key: WindowKey, _ image: CGImage?) { tiles[key]?.well?.setPicture(image, animate: isVisible) }
     var onPointer: ((WindowKey, Bool) -> Void)?
     init() {
         window.isReleasedWhenClosed = false
@@ -364,6 +374,7 @@ import FocuserCore
     }
     #if FOCUSER_TESTING
     private(set) var frameStages: [Double] = []
+    private(set) var preparedPictureFades = 0
     #endif
     func prepare(_ targets: [Target], screen: NSScreen, settings: Settings, cached: (WindowKey) -> CGImage?, held: () -> Bool) -> Bool {
         guard !targets.isEmpty else { return false }
@@ -410,6 +421,7 @@ import FocuserCore
             tile.well?.setPicture(cached(target.key))
         }
         #if FOCUSER_TESTING
+        preparedPictureFades = pictureFadeCounts().attached
         frameStages = [Double(tilesStarted - started) / 1e6, elapsed(tilesStarted), 0]
         #endif
         return true
@@ -479,6 +491,17 @@ import FocuserCore
         let images = tiles.values.compactMap { $0.icon.image }
         let maxPixels = images.flatMap(\.representations).map { max($0.pixelsWide, $0.pixelsHigh) }.max() ?? 0
         return [Double(images.count), Double(Set(images.map(ObjectIdentifier.init)).count), Double(maxPixels)]
+    }
+    func pictureFadeCounts() -> (attached: Int, running: Int) {
+        let time = CACurrentMediaTime()
+        var attached = 0, running = 0
+        for tile in tiles.values {
+            guard let layer = tile.well?.layer, let fade = layer.animation(forKey: kCATransition) else { continue }
+            attached += 1
+            // A quiet layer can retain the model key after the timed effect has ended.
+            if fade.beginTime == 0 || layer.convertTime(time, from: nil) < fade.beginTime + fade.duration { running += 1 }
+        }
+        return (attached, running)
     }
     var pictureCount: Int { tiles.values.filter { $0.well?.hasPicture == true }.count }
     var selectedWindow: WindowKey? { selected }

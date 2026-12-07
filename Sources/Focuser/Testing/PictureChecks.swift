@@ -21,6 +21,58 @@ extension SelfTest {
         guard keys.count == values.count else { throw TestIssue.missingSignal }
         return Dictionary(uniqueKeysWithValues: zip(keys, values))
     }
+    func pictureFadeChecks() throws {
+        try fixtureCount(10)
+        guard try worker.ask("grants")[1] == 1,
+              try worker.ask("render-style glass light pictures 128") == [1],
+              try worker.ask("preferences-keep-open-on") == [1] else { throw TestIssue.preflight }
+        try wait { try worker.ask("preferences-keep-open-ready") == [1] }
+        _ = try worker.ask("clear-pictures")
+        let seed = try hold()
+        try wait(5) { try pictureMetrics()["allFreshMs"]! >= 0 }
+        try dismiss(seed)
+
+        report.phase = "warmPictureFadeFrame"; try save()
+        var frames: [Double] = [], prepared = 0
+        for _ in 0..<10 {
+            let open = try hold()
+            let metrics = try pictureMetrics()
+            let fades = try worker.ask("picture-fades")
+            frames.append(try worker.ask("picture-frame")[0] - Double(Settings.defaultPanelDelay))
+            if metrics["cacheHitsAtReveal"] == 10, fades[1] == 0 { prepared += 1 }
+            try dismiss(open)
+        }
+        let p50 = percentile(frames, 50), p95 = percentile(frames, 95)
+        try record("warmPictureFadeFrame", prepared == frames.count && p50 >= 0 && p50 <= 16 && p95 <= 50,
+                   ["samples": Double(frames.count), "preparedWithoutFade": Double(prepared), "p50Ms": p50, "p95Ms": p95])
+
+        report.phase = "pictureFadeCPU"; try save()
+        try pause(2.1) // All ten cached pictures are eligible for refresh.
+        guard let first = processUsage(worker.pid) else { throw TestIssue.childUnavailable }
+        let start = now()
+        let open = try hold()
+        try end()
+        var peakFades = 0.0
+        try wait(5) {
+            peakFades = max(peakFades, try worker.ask("picture-fades")[0])
+            return try pictureMetrics()["published"] == 10
+        }
+        let metrics = try pictureMetrics()
+        try pause(max(0, 10 - elapsed(start) / 1000))
+        guard let last = processUsage(worker.pid) else { throw TestIssue.childUnavailable }
+        let usage = idleUsage(first, last, seconds: elapsed(start) / 1000)
+        let remaining = try worker.ask("picture-fades")
+        try press(.escape); _ = try completed(open.samples)
+        let hiddenKeys = try worker.ask("picture-fades")[2]
+        let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        try record("pictureFadeCPU", metrics["cacheHitsAtReveal"] == 10 && metrics["published"] == 10 &&
+                   (reduced ? peakFades == 0 : peakFades > 0) && remaining[0] == 0 && hiddenKeys == 0,
+                   ["cacheHits": metrics["cacheHitsAtReveal"]!, "updates": metrics["published"]!,
+                    "peakFadingTiles": peakFades, "remainingFades": remaining[0], "visibleModelKeysAtEnd": remaining[2],
+                    "hiddenModelKeys": hiddenKeys, "seconds": usage["wallSeconds"]!,
+                    "percentOfOneCore": usage["percentOfOneCore"]!])
+    }
+
     func indicatorExercise() throws {
         guard let indicatorID, try worker.ask("grants")[1] == 1 else { throw TestIssue.preflight }
         let url = reportURL.deletingLastPathComponent().appendingPathComponent("indicator-\(indicatorID.uuidString).txt")

@@ -287,6 +287,9 @@ final class BlockedMainControl: @unchecked Sendable {
         case "list-stalled": listingDelay.set(1_250); return [1]
         case "list-late": listingDelay.set(220); return [1]
         case "timeouts": return [Double(timeouts)]
+        case "picture-fades":
+            let counts = app.panel.pictureFadeCounts()
+            return [Double(counts.running), Double(app.panel.preparedPictureFades), Double(counts.attached)]
         case "picture-frame": return [current.panelMs]
         case "pictures": return pictures.metrics(cacheBytes: app.pictures.cacheBytes)
         case "clear-pictures": app.pictures.clear(); pictures.resetCaptureHistory(); return [1]
