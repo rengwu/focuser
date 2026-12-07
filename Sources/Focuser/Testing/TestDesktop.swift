@@ -97,12 +97,12 @@ func toggleMissionControl() throws {
     guard p.terminationStatus == 0 else { throw TestIssue.missingSignal }
 }
 
-func tapEnabled(_ pid: pid_t) -> Bool? {
+func tapEnabled(_ pid: pid_t, event: CGEventType = .keyDown) -> Bool? {
     var taps = [CGEventTapInformation](repeating: .init(), count: 128)
     var count: UInt32 = 0
     guard CGGetEventTapList(128, &taps, &count) == .success, count <= 128 else { return nil }
     return taps.prefix(Int(count)).first {
-        $0.tappingProcess == pid && $0.options == .defaultTap && $0.eventsOfInterest & (1 << CGEventType.keyDown.rawValue) != 0
+        $0.tappingProcess == pid && $0.options == .defaultTap && $0.eventsOfInterest & (1 << event.rawValue) != 0
     }?.enabled
 }
 

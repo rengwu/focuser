@@ -134,16 +134,7 @@ extension SelfTest {
         try preferenceAction("close-button")
         try focus()
         let outside = try functionSession()
-        let recipient = CGWindowID(focusedID())
-        guard let row = visibleRows().first(where: { $0[kCGWindowNumber as String] as? CGWindowID == recipient }),
-              let bounds = row[kCGWindowBounds as String] as? NSDictionary, let rect = CGRect(dictionaryRepresentation: bounds),
-              let point = [12.0,32.0,60.0].flatMap({ x in [0.2,0.5,0.8].map { CGPoint(x: rect.minX+x,y: rect.minY+rect.height*$0) } })
-                .first(where: { topSurface(at: $0) == recipient }) else { throw TestIssue.panelUnavailable }
-        let clicks = try fixture.ask("events")[4]
-        try gate.pointer(point, click: true, panel: recipient); pointerMoved = true
-        let ended = try completed(outside.samples)
-        try wait { try fixture.ask("events")[4] > clicks }
-        try record("functionOutsideClick", ended.canceled && !ended.requested && focusedID() == Int(recipient), ["fixtureReceivedClick":1])
+        try verifyOutsideClick(outside, name: "functionOutsideClick", releaseModifier: false)
 
         try checkPlacement()
         try recordShortcut(.tab, modifiers: [.option])

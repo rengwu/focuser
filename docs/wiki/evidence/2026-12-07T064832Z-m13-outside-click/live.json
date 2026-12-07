@@ -1,0 +1,84 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "functionOutsideClick": {
+      "numbers": {
+        "fixtureDowns": 0,
+        "fixtureUps": 0,
+        "originalFocus": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "heldOutsideClick": {
+      "numbers": {
+        "fixtureDowns": 0,
+        "fixtureUps": 0,
+        "originalFocus": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 14.792667
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "idleClick": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "insideTileClick": {
+      "numbers": {},
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "latchedOutsideClick": {
+      "numbers": {
+        "fixtureDowns": 0,
+        "fixtureUps": 0,
+        "originalFocus": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "diagnostics": {
+    "functionOutsideClickCanceled": 1,
+    "functionOutsideClickTapAfterUp": 0,
+    "functionOutsideClickTapAtDown": 1,
+    "heldOutsideClickCanceled": 1,
+    "heldOutsideClickTapAfterUp": 0,
+    "heldOutsideClickTapAtDown": 1,
+    "idleGateWaitMs": 20018.453167,
+    "latchedOutsideClickCanceled": 1,
+    "latchedOutsideClickTapAfterUp": 0,
+    "latchedOutsideClickTapAtDown": 1,
+    "originalFocusAtExit": 1
+  },
+  "termination": "completed"
+}

@@ -278,7 +278,8 @@ import FocuserCore
     #endif
     private var viewportConstraints: [NSLayoutConstraint] = []
     private(set) var layout: PanelLayout?
-    func contains(_ screenPoint: NSPoint) -> Bool { window.isVisible && window.frame.contains(screenPoint) }
+    var visibleFrame: NSRect? { window.isVisible ? window.frame : nil }
+    var onFrameChange: (() -> Void)?
     var isVisible: Bool { window.isVisible }
     var onScroll: (() -> Void)?
     private var order: [WindowKey] = []
@@ -304,9 +305,11 @@ import FocuserCore
         scroll.documentView = document
         scroll.contentView.postsBoundsChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
+        NotificationCenter.default.addObserver(self, selector: #selector(frameMoved), name: NSWindow.didMoveNotification, object: window)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(motionPreferenceChanged),
             name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
     }
+    @objc private func frameMoved() { if window.isVisible { onFrameChange?() } }
     @objc private func motionPreferenceChanged() {
         if let selected { tiles[selected]?.setMarqueeActive(isVisible) }
     }
@@ -419,6 +422,7 @@ import FocuserCore
         let displayStarted = now()
         #endif
         window.orderFrontRegardless()
+        onFrameChange?()
         if let selected { tiles[selected]?.setMarqueeActive(window.isVisible) }
         window.displayIfNeeded()
         #if FOCUSER_TESTING

@@ -8,7 +8,6 @@ import FocuserCore
     private(set) var sessionPanels: [SwitchPanel] = []
     private var screens: [NSScreen] = []
     private var cursorDisplay: CGDirectDisplayID?
-    private var clickMonitors: [Any] = []
     let pictures = WindowPictures()
     private let reader = InventoryReader()
     private let queue = DispatchQueue(label: "Focuser.windows", qos: .userInteractive)
@@ -125,6 +124,7 @@ import FocuserCore
     }
 
     private func bind(_ surface: SwitchPanel) {
+        surface.onFrameChange = { [weak self] in self?.updatePanelFrames() }
         surface.onScroll = { [weak self] in self?.prioritizePictures() }
         surface.onPointer = { [weak self] key, clicked in
             guard let self, let id = session, tap?.isActive(id) == true, tap?.screenshotInProgress(id) == false else { return }
@@ -163,7 +163,6 @@ import FocuserCore
         }
         guard let id = session, listed, tap?.isActive(id) == true else { return }
         let oldReference = screen?.displayNumber
-        tap?.panelVisible(false, for: id)
         dismissPanel()
         setDisplays(focused: origin?.window.flatMap { targets[$0]?.displayID } ?? oldReference)
         // Refresh membership and filtering with the new display topology on the next invocation.
@@ -200,15 +199,12 @@ import FocuserCore
         }
     }
 
-    private func watchOutsideClicks() {
-        let mask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
-        func check(_ event: NSEvent) {
-            guard let id = session, tap?.screenshotInProgress(id) == false, let p = event.cgEvent?.location, let primary = NSScreen.screens.first else { return }
-            let point = NSPoint(x: p.x, y: primary.frame.maxY - p.y)
-            if !sessionPanels.contains(where: { $0.contains(point) }) { interrupt() }
+    private func updatePanelFrames() {
+        guard let id = session, let primary = NSScreen.screens.first else { return }
+        let frames = sessionPanels.compactMap(\.visibleFrame).map { frame in
+            CGRect(x: frame.minX, y: primary.frame.maxY - frame.maxY, width: frame.width, height: frame.height)
         }
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: check) { clickMonitors.append(global) }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { check($0); return $0 }) { clickMonitors.append(local) }
+        tap?.setPanelFrames(frames, for: id)
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -351,7 +347,6 @@ import FocuserCore
         began = uptime
         cursorDisplay = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) }?.displayNumber
         if settings.shortcut.staysOpen {
-            watchOutsideClicks()
             // An unanswered inventory must not leave a lone shortcut latched indefinitely.
             DispatchQueue.main.asyncAfter(deadline: .init(uptimeNanoseconds: uptime + 1_000_000_000)) { [weak self] in
                 guard let self, permit === work, session == id, !listed, pendingRelease == nil else { return }
@@ -455,10 +450,6 @@ import FocuserCore
                 failedPresentation(id)
                 return
             }
-            if surface === panel && (tap.trigger.staysOpen || tap.keepPanelOpen) {
-                tap.panelVisible(true, for: id)
-                if clickMonitors.isEmpty { watchOutsideClicks() }
-            }
             if enabled {
                 let scale = display.backingScaleFactor
                 for (key, tile) in zip(selection.order, layout.tiles) {
@@ -508,10 +499,10 @@ import FocuserCore
         worker?.pictures.dismiss()
         #endif
         sessionPanels.forEach { $0.close() }
+        if let id = session { tap?.setPanelFrames([], for: id) }
     }
     private func clearSession() {
         dismissPanel()
-        clickMonitors.forEach(NSEvent.removeMonitor); clickMonitors.removeAll()
         sessionPanels.removeAll(); screens.removeAll(); screen = nil
         session = nil; pendingRelease = nil; listed = false; listedAt = nil; origin = nil
         targets.removeAll(keepingCapacity: true)

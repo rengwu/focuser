@@ -40,13 +40,13 @@ import Carbon
     private var plainArrow = (count: 0, at: UInt64(0))
     private let tag = ProcessInfo.processInfo.environment["FOCUSER_TEST_TAG"].flatMap(Int64.init)
     private var openedSettingsPID = 0
-    private var clicks = 0
+    private var clicks = 0, clickUps = 0
     private var recipient = 0
     let accessory = CommandLine.arguments.contains("--accessory")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
-        _ = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .leftMouseDown]) { event in
+        _ = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .leftMouseDown, .leftMouseUp]) { event in
             MainActor.assumeIsolated {
                 // Record counts, receipt time and fixture recipient only. Never inspect text.
                 if event.type == .keyUp {
@@ -64,7 +64,8 @@ import Carbon
                         if event.keyCode == 124 { self.plainArrow = (self.plainArrow.count + 1, self.receivedAt) }
                     }
                     self.recipient = NSApp.keyWindow?.windowNumber ?? 0
-                } else { self.clicks += 1 }
+                } else if event.type == .leftMouseUp { self.clickUps += 1 }
+                else { self.clicks += 1 }
             }
             return event
         }
@@ -264,7 +265,7 @@ import Carbon
         case "close": w?.close()
         case "plain-space": return [spacesDown, spacesUp]
         case "plain": return [plainTab.count, Int(plainTab.at), plainArrow.count, Int(plainArrow.at)]
-        case "events": return [received, Int(receivedAt), recipient, windows.reduce(0) { $0 + (($1.contentView as? FixtureContent)?.clicks ?? 0) }, clicks]
+        case "events": return [received, Int(receivedAt), recipient, windows.reduce(0) { $0 + (($1.contentView as? FixtureContent)?.clicks ?? 0) }, clicks, clickUps]
         default: return [0]
         }
         return [1]
