@@ -122,7 +122,7 @@ Source: the user's submitted grill forms ("App icon direction — round 6", "Iri
 
 ## Open questions
 
-- **Liquid Glass panel (shelved 2026-12-07).** The attempt to match the system ⌘Tab look is saved on local branch `shelf/m16-liquid-glass` (`43c1a85`, not pushed). Findings: public NSGlassEffectView frosts in an inactive window; the private `_setForceMainAppearance:` makes Clear glass clear, but no tested blur level suited the user. Glass and Blurred stay as committed.
+- **Liquid Glass panel (shelved 2026-12-07).** The attempt to match the system ⌘Tab look is saved on branch `shelf/m16-liquid-glass` (`43c1a85`, pushed to GitHub). Findings: public NSGlassEffectView frosts in an inactive window; the private `_setForceMainAppearance:` makes Clear glass clear, but no tested blur level suited the user. Glass and Blurred stay as committed.
 
 None at present.
 
