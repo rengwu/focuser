@@ -169,7 +169,7 @@ import FocuserCore
             // Transition the whole well so the first capture also fades out the placeholder.
             let fade = CATransition()
             fade.type = .fade
-            fade.duration = 0.2
+            fade.duration = hasPicture ? 0.2 : 0.025
             fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             layer?.add(fade, forKey: kCATransition)
         } else {
