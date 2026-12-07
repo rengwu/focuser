@@ -1,25 +1,31 @@
 ---
 title: App icon
 section: Design
-updated: 2026-11-27
+updated: 2026-12-07
 ---
 # App icon
 
-Deferred by the user on 2026-11-27 ([DEC-024](decisions.md#round-3-2026-11-27)). Until it resumes, Focuser has no custom app icon and the menu bar uses an SF Symbol.
+The app icon is the **Iris**: an eye whose pupil is a window, on a warm off-white tile ([DEC-039](decisions.md#icon-2026-12-07)).
 
-The first round offered four directions in the glow-and-glass feel the user chose for Apparate, following jstack icon-design. None was chosen; they are kept here for when the work resumes.
+![Iris, light](attachments/2026-12-07-icon/iris-light.png) ![Iris, dark](attachments/2026-12-07-icon/iris-dark.png)
 
-| Direction | Idea |
-| --- | --- |
-| A · Spotlight | One window lit and ringed among dim ones, on a dusk tile. |
-| B · Lens | A glass lens enlarging one window in a grid, on graphite. |
-| C · Brackets | Amber focus brackets around one window, on deep navy. |
-| D · Panel | The switcher itself, the middle window raised and ringed, on violet. |
+## Source and build
 
-![A · Spotlight](attachments/2026-11-27-icon-round-3/spotlight.png)
+- `Icon/Focuser.icon` is an Icon Composer document: an off-white gradient fill and one non-glass layer, `Assets/iris.png`. macOS supplies the shape, edge lighting and dark appearance.
+- `Icon/iris.svg` is the editable artwork. Icon Composer's SVG renderer drops its blur and texture filters, so the layer is a 1024 px PNG rendered from the SVG with transparency (rendered on black and on white, then matted).
+- `build.sh` compiles the document with `actool` into `Assets.car` and a fallback `Focuser.icns`; `Info.plist` names the icon `Focuser`.
+- Preview a change with Icon Composer's `ictool`: `ictool Icon/Focuser.icon --export-image --output-file out.png --platform macOS --rendition Default --width 512 --height 512 --scale 1`.
 
-![B · Lens](attachments/2026-11-27-icon-round-3/lens.png)
+## Menu bar icon
 
-![C · Brackets](attachments/2026-11-27-icon-round-3/brackets.png)
+An eye outline with an outlined window as its pupil ([DEC-040](decisions.md#icon-2026-12-07)), drawn as an 18 pt template image in `Sources/Focuser/MenuBarIcon.swift`, so macOS tints it for light and dark menu bars. Checked live in the menu bar on 2026-12-07:
 
-![D · Panel](attachments/2026-11-27-icon-round-3/panel.png)
+![Menu bar](attachments/2026-12-07-icon/menubar.png)
+
+## How it was chosen
+
+Resumed on 2026-12-07 with jstack icon-design. Five rounds were rejected: glass and squircle directions, a tactile set the user supplied, glass orbs from a Launchpad video the user supplied, Liquid Glass documents made in Icon Composer, and object/mascot directions after [icon.museum](https://icon.museum/). Round 6 offered eight directions with more crafted lighting; the user picked only Iris, then chose "Refined blue" from four refinements (richer fibres, a gold ring around the pupil, a window reflected in the cornea, a larger window pupil).
+
+![Round 6](attachments/2026-12-07-icon/round6-sheet.png)
+
+The four directions offered on 2026-11-27, before the icon was deferred, remain in `docs/wiki/attachments/2026-11-27-icon-round-3/`.

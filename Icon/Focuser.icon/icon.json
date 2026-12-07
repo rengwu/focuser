@@ -1,0 +1,8 @@
+{
+  "fill" : { "linear-gradient" : [ "srgb:0.98431,0.97647,0.96078,1.0", "srgb:0.87843,0.85098,0.80784,1.0" ], "orientation" : { "start" : { "x" : 0.5, "y" : 0 }, "stop" : { "x" : 0.5, "y" : 1 } } },
+  "groups" : [
+    { "layers" : [ { "image-name" : "iris.png", "name" : "iris", "glass" : false } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 }, "translucency" : { "enabled" : false, "value" : 0 } }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}

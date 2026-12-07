@@ -4,6 +4,8 @@
 <key>CFBundleIdentifier</key><string>local.focuser</string>
 <key>CFBundleExecutable</key><string>Focuser</string>
 <key>CFBundleName</key><string>Focuser</string>
+<key>CFBundleIconFile</key><string>Focuser</string>
+<key>CFBundleIconName</key><string>Focuser</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>

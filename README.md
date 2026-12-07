@@ -39,7 +39,7 @@ Your settings are kept.
 
 ## Build
 
-Requires Xcode Command Line Tools with Swift 6.4 or later and the macOS 27 SDK.
+Requires Xcode with Swift 6.4 or later and the macOS 27 SDK. The build compiles the app icon with `actool`, which comes with Xcode.
 
 ```sh
 swift test    # tests

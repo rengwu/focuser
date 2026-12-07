@@ -27,7 +27,7 @@ Claude and Codex researched the topic independently, at the user's request, and 
 
 ## Design
 
-- [App icon](design-icon.md) — deferred; the four first directions.
+- [App icon](design-icon.md) — the Iris: an eye whose pupil is a window.
 
 ## Build
 

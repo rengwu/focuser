@@ -10,9 +10,7 @@ import AppKit
         steps = PermissionSteps(defaults, services: services)
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
-        let image = NSImage(systemSymbolName: "macwindow.on.rectangle", accessibilityDescription: "Focuser")
-        image?.isTemplate = true
-        item.button?.image = image; item.button?.setAccessibilityLabel("Focuser")
+        item.button?.image = MenuBarIcon.make(); item.button?.setAccessibilityLabel("Focuser")
         let menu = NSMenu(title: "Focuser")
         menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
         menu.addItem(.separator())

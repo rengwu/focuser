@@ -13,6 +13,9 @@ bin="$(swift build "${args[@]}" --show-bin-path)"
 bundle="build/Focuser.app"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 cp LICENSE "$bundle/Contents/Resources/LICENSE"
+xcrun actool "$PWD/Icon/Focuser.icon" --compile "$PWD/$bundle/Contents/Resources" --platform macosx \
+  --minimum-deployment-target 27.0 --target-device mac --app-icon Focuser \
+  --output-partial-info-plist "$PWD/build/.icon-info.plist" --output-format human-readable-text >/dev/null
 install -m 755 "$bin/Focuser" "$bundle/Contents/MacOS/Focuser.new"
 mv -f "$bundle/Contents/MacOS/Focuser.new" "$bundle/Contents/MacOS/Focuser"
 cp Info.plist "$bundle/Contents/Info.plist"

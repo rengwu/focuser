@@ -1,7 +1,7 @@
 ---
 title: Decisions
 section: Planning
-updated: 2026-11-27
+updated: 2026-12-07
 ---
 # Decisions
 
@@ -107,12 +107,23 @@ Source: the user's submitted grill form ("Panel rows: balancing wrapped windows"
 | DEC-038 | With window pictures off, the panel follows macOS ⌘Tab. Each window is a large app icon, with no picture well and no second small icon, and a one-line caption below it. Every caption is always shown. Unselected captions truncate at the tail. When the selected caption is too long, it scrolls as a looping marquee. | The user's choice of option B in the round-11 visual spikes, with their note: "all items' text should be shown at all times. truncate when unselected. when selected and its too long, marquee it and loop it." |
 | DEC-041 | While the panel is shown, in any session type, a click anywhere outside it cancels the session. No window is chosen, and the click is consumed (with its mouse-up), so the clicked window doesn't come forward either. The screenshot-tool exception from M10 stays. | The user's request: "the panel will be closed/cancelled and no window is switched to". Claude reads "no window is switched to" as also covering the clicked window. |
 
+## Icon — 2026-12-07
+
+Source: the user's submitted grill forms ("App icon direction — round 6", "Iris icon — refine" and "Menu bar icon"), and their answer to whether to add the icon to the build.
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| DEC-039 | The app icon is the Iris, "Refined blue": an eye whose pupil is a window, on an off-white tile, built as an Icon Composer document and compiled into the app by `build.sh`. Replaces the deferral in [DEC-024](#round-3-2026-11-27). See [App icon](design-icon.md). | User ticked only Iris in round 6, chose "Refined blue", then chose "Add and wire it in". |
+| DEC-040 | The menu bar icon is an eye whose pupil is an outlined window with a title bar ("Eye + window"), drawn in code as a template image. Replaces the `macwindow.on.rectangle` SF Symbol stand-in. | User's choice in the "Menu bar icon" form, over an almond eye with a solid pupil, an iris ring and a solid disc. |
+
 ## Corrections
 
 - **2026-11-27, DEC-001.** The round-1 form said that if Focuser "quits, crashes or hangs, the system's ⌘Tab works again on the next press". The [spike](spikes/2026-11-27-switching.md) measured it: a quit or `kill -9` gives the system ⌘Tab back at once, and a busy main thread doesn't delay typing, because the tap has its own thread. But while the *whole process* is stopped, macOS holds keyboard input for about 5.5 s until it disables the tap; then typing and the system ⌘Tab work again, and the first held key arrives late. The build keeps the tap callback light on its own thread and adds an in-process watchdog that turns the tap off if that thread stops responding; a process stopped by a debugger can still cause the pause. A genuine crash, as opposed to `kill -9`, is untested ([DEC-034](#round-8-2026-12-03)). The decision stands; this corrects its basis.
 
 ## Open questions
 
-- **App icon.** Deferred by the user ([DEC-024](#round-3-2026-11-27)); the four first directions are kept for when it resumes.
+- **Liquid Glass panel (shelved 2026-12-07).** The attempt to match the system ⌘Tab look is saved on local branch `shelf/m16-liquid-glass` (`43c1a85`, not pushed). Findings: public NSGlassEffectView frosts in an inactive window; the private `_setForceMainAppearance:` makes Clear glass clear, but no tested blur level suited the user. Glass and Blurred stay as committed.
+
+None at present.
 
 Settled since round 1: the settings tabs, slider ranges and how apps are left out (round 2); a second display is available for testing (2560 × 1440, used in the spike).
