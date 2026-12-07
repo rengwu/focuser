@@ -1,0 +1,129 @@
+{
+  "rim": {
+    "glass-clear-dark-icons": {
+      "bottomShiftPt": 35.53563420889801,
+      "modulation": 0.3961566121894025,
+      "topShiftAt11Pt": 10.149124689960946,
+      "topShiftPt": 35.503781563316764
+    },
+    "glass-clear-dark-pictures": {
+      "bottomShiftPt": 35.71160327049966,
+      "modulation": 0.39784019304268264,
+      "topShiftAt11Pt": 10.339017280911344,
+      "topShiftPt": 35.49736903540968
+    },
+    "glass-clear-light-icons": {
+      "bottomShiftPt": 35.52610385100411,
+      "modulation": 0.3749516369694215,
+      "topShiftAt11Pt": 10.15282569204451,
+      "topShiftPt": 35.51445284899905
+    },
+    "glass-clear-light-pictures": {
+      "bottomShiftPt": 35.715968973256466,
+      "modulation": 0.3766760878779697,
+      "topShiftAt11Pt": 10.350234086715291,
+      "topShiftPt": 35.47318387435492
+    },
+    "glass-regular-dark-icons": {
+      "bottomShiftPt": 18.16596003834111,
+      "modulation": 0.312174320341008,
+      "topShiftAt11Pt": 5.462494672165853,
+      "topShiftPt": 19.1151476172607
+    },
+    "glass-regular-dark-pictures": {
+      "bottomShiftPt": 18.193300484634353,
+      "modulation": 0.3072177774801854,
+      "topShiftAt11Pt": 5.510842007411329,
+      "topShiftPt": 18.98031355851653
+    },
+    "glass-regular-light-icons": {
+      "bottomShiftPt": 18.368527365717707,
+      "modulation": 0.2947713361455959,
+      "topShiftAt11Pt": 5.367708858884098,
+      "topShiftPt": 19.195645089985476
+    },
+    "glass-regular-light-pictures": {
+      "bottomShiftPt": 18.40122085112607,
+      "modulation": 0.29536101921185515,
+      "topShiftAt11Pt": 5.430866016338481,
+      "topShiftPt": 19.07670239805501
+    },
+    "native-light": {
+      "bottomShiftPt": 16.578013793971394,
+      "modulation": 0.7466028700529123,
+      "topShiftAt11Pt": 0.5039528677705077,
+      "topShiftPt": 16.59383234911427
+    }
+  },
+  "signedCapture": {
+    "cases": {
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 3,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "glassComparison": {
+        "numbers": {
+          "allowedWindowsPerCapture": 2,
+          "blurred-dark-icons": 4.912802774865897,
+          "blurred-dark-pictures": 4.924440556413145,
+          "blurred-light-icons": 7.348884871531584,
+          "blurred-light-pictures": 7.3190265864641875,
+          "captures": 12,
+          "capturesBelow4.5": 4,
+          "glass-clear-dark-icons": 3.5648279559256695,
+          "glass-clear-dark-pictures": 3.290012598863139,
+          "glass-clear-light-icons": 7.731427641926916,
+          "glass-clear-light-pictures": 7.95200305992337,
+          "glass-regular-dark-icons": 4.315847378055966,
+          "glass-regular-dark-pictures": 4.236123086785125,
+          "glass-regular-light-icons": 10.823671576987037,
+          "glass-regular-light-pictures": 11.240073640136098
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "guard": {
+        "numbers": {
+          "accessibility": 1,
+          "postAccess": 1,
+          "screenRecording": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "identical": {
+        "numbers": {
+          "expected": 2,
+          "extra": 0,
+          "missing": 0,
+          "precondition": 1,
+          "waitMs": 14.834708
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "liveAppearance-glass-clear": {
+        "numbers": {},
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "liveAppearance-glass-regular": {
+        "numbers": {},
+        "outcome": "Passed",
+        "reason": "observed"
+      }
+    },
+    "diagnostics": {
+      "idleGateWaitMs": 111110.718,
+      "livePanelBackingScale": 2,
+      "livePanelOnBuiltIn": 1,
+      "originalFocusAtExit": 1
+    },
+    "termination": "completed"
+  }
+}

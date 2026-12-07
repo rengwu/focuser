@@ -1,0 +1,545 @@
+{
+  "allEightKeyAndForcedRGBPairsIdentical": true,
+  "cleanup": {
+    "numbers": {
+      "postedKeyCount": 4,
+      "remainingCount": 0,
+      "repairCount": 0
+    },
+    "outcome": "Passed",
+    "reason": "hidReleaseVerified"
+  },
+  "diagnostics": {
+    "idleGateWaitMs": 147149.589208,
+    "livePanelBackingScale": 2,
+    "livePanelOnBuiltIn": 1,
+    "originalFocusAtExit": 1
+  },
+  "fixturePngSHA256": {
+    "glass-clear-baseline-dark-icons.png": "244fe21eb7ad443c0af8ddfbaa452aac643d8bc16c4ef9da70fa79fb00a0f368",
+    "glass-clear-baseline-light-icons.png": "2651880e2c8031c7b2d103393e8d15d15277ae97d83c9d7bd89367f100328aad",
+    "glass-clear-forced-dark-icons.png": "d16678db940400f14611edfda6a65e943f289f4c3b6b26c746424c92461ff386",
+    "glass-clear-forced-light-icons.png": "eb7729954aa2d6bc20c93550dd0c215fd352cc4795bde7776e8cc9eabf95490f",
+    "glass-clear-key-dark-icons.png": "d16678db940400f14611edfda6a65e943f289f4c3b6b26c746424c92461ff386",
+    "glass-clear-key-light-icons.png": "eb7729954aa2d6bc20c93550dd0c215fd352cc4795bde7776e8cc9eabf95490f",
+    "glass-regular-baseline-dark-icons.png": "024a9bd10fb319c47f05845d2a7b6a49004061eca479595084306e602313ef2a",
+    "glass-regular-baseline-light-icons.png": "2ca39da94a77e979997e66a80ea28262f87819f4b7595e01c659e66152fd90ac",
+    "glass-regular-forced-dark-icons.png": "a87d097edcdb8c033888b0b23754ddd4c271fe31a53168d0a3b606800c6b9649",
+    "glass-regular-forced-light-icons.png": "36c57d801a5b09773db5d20b8c3e301228c962853d949ceb86cdf9d6375a9a19",
+    "glass-regular-key-dark-icons.png": "a87d097edcdb8c033888b0b23754ddd4c271fe31a53168d0a3b606800c6b9649",
+    "glass-regular-key-light-icons.png": "36c57d801a5b09773db5d20b8c3e301228c962853d949ceb86cdf9d6375a9a19",
+    "references/glass-clear-baseline-dark-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-clear-baseline-dark-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-clear-baseline-dark-icons-stripes.png": "7f6323c8a12a6f9fa2ff31db19157faba345cea200bd945a69a6f20c364394e7",
+    "references/glass-clear-baseline-light-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-clear-baseline-light-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-clear-baseline-light-icons-stripes.png": "071c3e9ee7396f964c12fdc9fda473c7f21e5b56e641796f240ecbc3c2dbcf82",
+    "references/glass-clear-forced-dark-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-clear-forced-dark-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-clear-forced-dark-icons-stripes.png": "6544d70d8329e5d9deb6ed8d6d7cfaa52c8ad3675724835b823cbcdf25405186",
+    "references/glass-clear-forced-light-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-clear-forced-light-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-clear-forced-light-icons-stripes.png": "f442dcc4722e772f1825a9db53592415f366a713e0e26ad73f9850af0b52bf13",
+    "references/glass-clear-key-dark-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-clear-key-dark-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-clear-key-dark-icons-stripes.png": "6544d70d8329e5d9deb6ed8d6d7cfaa52c8ad3675724835b823cbcdf25405186",
+    "references/glass-clear-key-light-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-clear-key-light-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-clear-key-light-icons-stripes.png": "f442dcc4722e772f1825a9db53592415f366a713e0e26ad73f9850af0b52bf13",
+    "references/glass-regular-baseline-dark-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-regular-baseline-dark-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-regular-baseline-dark-icons-stripes.png": "5b3da27e446420b82376eec26b161e2c750f1a62415633fb9edf2f7f2b49bdca",
+    "references/glass-regular-baseline-light-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-regular-baseline-light-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-regular-baseline-light-icons-stripes.png": "8f2e5d8ea8c5403865eef76dd92b4db029deb1190bb68c6a38c74a089b3c914c",
+    "references/glass-regular-forced-dark-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-regular-forced-dark-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-regular-forced-dark-icons-stripes.png": "f6ba9945c31bc622efce260e43994ebe7b4a0eebc3acc89e22bc458c90da84c7",
+    "references/glass-regular-forced-light-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-regular-forced-light-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-regular-forced-light-icons-stripes.png": "d64c4688b7d21cb49707c6c8f19e8c4dd4272c21a50b84dd437b9f474abb10ab",
+    "references/glass-regular-key-dark-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-regular-key-dark-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-regular-key-dark-icons-stripes.png": "f6ba9945c31bc622efce260e43994ebe7b4a0eebc3acc89e22bc458c90da84c7",
+    "references/glass-regular-key-light-icons-background.png": "c97d0c602e9a717a6f062944944eb8b006adf9f2d8d249b2b1f4d80e02fe704d",
+    "references/glass-regular-key-light-icons-stripes-background.png": "a4cd1c34fbae8324d152765de0bd3dd070d1e1ac2a7e236fd5f8f17e8132330c",
+    "references/glass-regular-key-light-icons-stripes.png": "d64c4688b7d21cb49707c6c8f19e8c4dd4272c21a50b84dd437b9f474abb10ab"
+  },
+  "identity": {
+    "compiler": "Apple Swift 6.4.2",
+    "configuration": "release arm64 FOCUSER_BUILD_TESTING=1 FOCUSER_TESTING",
+    "host": "macOS 27.0 (26A5368g) arm64",
+    "revision": "b33260411015482db1109bdbb71bb1efe97b508c",
+    "sdk": "27.2",
+    "testBundleCDHash": "8774fed9a895c5168796e17847baa2f80eab8660",
+    "testSourceSHA256": "5d446b394569c9ff3995c3a641c313e619fcc72fbdfe784e321298d55660b70a"
+  },
+  "observations": 40,
+  "referenceNativeLight": {
+    "bottomShiftPt": 16.578013793971394,
+    "modulation": 0.7466028700529123,
+    "modulationAt22Pt": 0.7327351095938291,
+    "shiftAt22Pt": -0.08995095784435245,
+    "topShiftAt11Pt": 0.5039528677705077,
+    "topShiftPt": 16.59383234911427
+  },
+  "samples": {
+    "glass-clear-baseline-dark-icons": {
+      "afterProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "beforeProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "bottomShiftPt": 35.53563420889801,
+      "minimumCaptionContrast": 3.5648279559256695,
+      "modulation": 0.3961566121894025,
+      "modulationAt22Pt": 0.4269058369622054,
+      "route": {
+        "fixtureKeyDowns": 1,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 0
+      },
+      "shiftAt22Pt": 2.028697456584599,
+      "topShiftAt11Pt": 10.149124689960946,
+      "topShiftPt": 35.503781563316764
+    },
+    "glass-clear-baseline-light-icons": {
+      "afterProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "beforeProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "bottomShiftPt": 35.52610385100411,
+      "minimumCaptionContrast": 7.731427641926916,
+      "modulation": 0.3749516369694215,
+      "modulationAt22Pt": 0.4041987937573697,
+      "route": {
+        "fixtureKeyDowns": 1,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 0
+      },
+      "shiftAt22Pt": 2.0422803769904676,
+      "topShiftAt11Pt": 10.15282569204451,
+      "topShiftPt": 35.51445284899905
+    },
+    "glass-clear-forced-dark-icons": {
+      "afterProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "beforeProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "bottomShiftPt": 35.44797129245828,
+      "minimumCaptionContrast": 2.1271750094499873,
+      "modulation": 0.895513346279034,
+      "modulationAt22Pt": 0.9502902753921717,
+      "route": {
+        "fixtureKeyDowns": 1,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 0
+      },
+      "shiftAt22Pt": -0.001006473418912159,
+      "topShiftAt11Pt": 6.038467637037837,
+      "topShiftPt": 35.4440554174056
+    },
+    "glass-clear-forced-light-icons": {
+      "afterProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "beforeProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "bottomShiftPt": 35.44797129245828,
+      "minimumCaptionContrast": 5.851739388429495,
+      "modulation": 0.895513346279034,
+      "modulationAt22Pt": 0.9502902753921717,
+      "route": {
+        "fixtureKeyDowns": 1,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 0
+      },
+      "shiftAt22Pt": -0.001006473418912159,
+      "topShiftAt11Pt": 6.038467637037837,
+      "topShiftPt": 35.4440554174056
+    },
+    "glass-clear-key-dark-icons": {
+      "afterProbe": {
+        "canBecomeKey": 1,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 1,
+        "frontFixture": 1,
+        "panelKey": 1,
+        "systemFocusedElementFixture": 0,
+        "systemFocusedElementFocuser": 1,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 1
+      },
+      "beforeProbe": {
+        "canBecomeKey": 1,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 1,
+        "frontFixture": 1,
+        "panelKey": 1,
+        "systemFocusedElementFixture": 0,
+        "systemFocusedElementFocuser": 1,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 1
+      },
+      "bottomShiftPt": 35.44797129245828,
+      "minimumCaptionContrast": 2.1271750094499873,
+      "modulation": 0.895513346279034,
+      "modulationAt22Pt": 0.9502902753921717,
+      "route": {
+        "fixtureKeyDowns": 0,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 1
+      },
+      "shiftAt22Pt": -0.001006473418912159,
+      "topShiftAt11Pt": 6.038467637037837,
+      "topShiftPt": 35.4440554174056
+    },
+    "glass-clear-key-light-icons": {
+      "afterProbe": {
+        "canBecomeKey": 1,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 1,
+        "frontFixture": 1,
+        "panelKey": 1,
+        "systemFocusedElementFixture": 0,
+        "systemFocusedElementFocuser": 1,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 1
+      },
+      "beforeProbe": {
+        "canBecomeKey": 1,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 1,
+        "frontFixture": 1,
+        "panelKey": 1,
+        "systemFocusedElementFixture": 0,
+        "systemFocusedElementFocuser": 1,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 1
+      },
+      "bottomShiftPt": 35.44797129245828,
+      "minimumCaptionContrast": 5.851739388429495,
+      "modulation": 0.895513346279034,
+      "modulationAt22Pt": 0.9502902753921717,
+      "route": {
+        "fixtureKeyDowns": 0,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 1
+      },
+      "shiftAt22Pt": -0.001006473418912159,
+      "topShiftAt11Pt": 6.038467637037837,
+      "topShiftPt": 35.4440554174056
+    },
+    "glass-regular-baseline-dark-icons": {
+      "afterProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "beforeProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "bottomShiftPt": 18.16596003834111,
+      "minimumCaptionContrast": 4.315847378055966,
+      "modulation": 0.312174320341008,
+      "modulationAt22Pt": 0.3222624917378084,
+      "route": {
+        "fixtureKeyDowns": 1,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 0
+      },
+      "shiftAt22Pt": 0.939518371961713,
+      "topShiftAt11Pt": 5.462494672165853,
+      "topShiftPt": 19.1151476172607
+    },
+    "glass-regular-baseline-light-icons": {
+      "afterProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "beforeProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "bottomShiftPt": 18.368527365717707,
+      "minimumCaptionContrast": 10.823671576987037,
+      "modulation": 0.2947713361455959,
+      "modulationAt22Pt": 0.3110035250389298,
+      "route": {
+        "fixtureKeyDowns": 1,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 0
+      },
+      "shiftAt22Pt": 1.067095792035808,
+      "topShiftAt11Pt": 5.367708858884098,
+      "topShiftPt": 19.195645089985476
+    },
+    "glass-regular-forced-dark-icons": {
+      "afterProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "beforeProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "bottomShiftPt": 10.998530438215143,
+      "minimumCaptionContrast": 4.030596573986516,
+      "modulation": 0.2567995156607786,
+      "modulationAt22Pt": 0.29831249510046287,
+      "route": {
+        "fixtureKeyDowns": 1,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 0
+      },
+      "shiftAt22Pt": -0.08025285153681165,
+      "topShiftAt11Pt": 2.2971321760110914,
+      "topShiftPt": 10.814397919227194
+    },
+    "glass-regular-forced-light-icons": {
+      "afterProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "beforeProbe": {
+        "canBecomeKey": 0,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 0,
+        "frontFixture": 1,
+        "panelKey": 0,
+        "systemFocusedElementFixture": 1,
+        "systemFocusedElementFocuser": 0,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 0
+      },
+      "bottomShiftPt": 9.917639498376497,
+      "minimumCaptionContrast": 12.562528241513716,
+      "modulation": 0.26016287006818667,
+      "modulationAt22Pt": 0.33455156201932057,
+      "route": {
+        "fixtureKeyDowns": 1,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 0
+      },
+      "shiftAt22Pt": -0.029501618606007054,
+      "topShiftAt11Pt": 2.010005760917037,
+      "topShiftPt": 12.980736603798125
+    },
+    "glass-regular-key-dark-icons": {
+      "afterProbe": {
+        "canBecomeKey": 1,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 1,
+        "frontFixture": 1,
+        "panelKey": 1,
+        "systemFocusedElementFixture": 0,
+        "systemFocusedElementFocuser": 1,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 1
+      },
+      "beforeProbe": {
+        "canBecomeKey": 1,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 1,
+        "frontFixture": 1,
+        "panelKey": 1,
+        "systemFocusedElementFixture": 0,
+        "systemFocusedElementFocuser": 1,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 1
+      },
+      "bottomShiftPt": 10.998530438215143,
+      "minimumCaptionContrast": 4.030596573986516,
+      "modulation": 0.2567995156607786,
+      "modulationAt22Pt": 0.29831249510046287,
+      "route": {
+        "fixtureKeyDowns": 0,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 1
+      },
+      "shiftAt22Pt": -0.08025285153681165,
+      "topShiftAt11Pt": 2.2971321760110914,
+      "topShiftPt": 10.814397919227194
+    },
+    "glass-regular-key-light-icons": {
+      "afterProbe": {
+        "canBecomeKey": 1,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 1,
+        "frontFixture": 1,
+        "panelKey": 1,
+        "systemFocusedElementFixture": 0,
+        "systemFocusedElementFocuser": 1,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 1
+      },
+      "beforeProbe": {
+        "canBecomeKey": 1,
+        "fixtureKeySame": 1,
+        "focusedWindowSame": 1,
+        "focuserActive": 1,
+        "frontFixture": 1,
+        "panelKey": 1,
+        "systemFocusedElementFixture": 0,
+        "systemFocusedElementFocuser": 1,
+        "systemFocusedElementKnown": 1,
+        "workerKeyIsPanel": 1
+      },
+      "bottomShiftPt": 9.917639498376497,
+      "minimumCaptionContrast": 12.562528241513716,
+      "modulation": 0.26016287006818667,
+      "modulationAt22Pt": 0.33455156201932057,
+      "route": {
+        "fixtureKeyDowns": 0,
+        "fixtureRecipientSame": 1,
+        "panelAppKeyDowns": 1
+      },
+      "shiftAt22Pt": -0.029501618606007054,
+      "topShiftAt11Pt": 2.010005760917037,
+      "topShiftPt": 12.980736603798125
+    }
+  },
+  "termination": "completed"
+}

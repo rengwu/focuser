@@ -896,7 +896,13 @@ struct SwitchState {
         }
         if pictureOnly {
             report.cases = report.cases.filter { $0.key == "guard" }
-            try fixtures(); try startWorker()
+            try fixtures()
+            if CommandLine.arguments.contains("--native-panel") {
+                try captureNativePanel()
+                report.termination = "completed"
+                return
+            }
+            try startWorker()
             if CommandLine.arguments.contains("--picture-fade") { try pictureFadeChecks() }
             else if CommandLine.arguments.contains("--outside-click") { try outsideClickChecks() }
             else if CommandLine.arguments.contains("--icon-panel") { try iconPanelChecks() }
@@ -1030,7 +1036,7 @@ struct SwitchState {
     _ = NSApplication.shared
     let root = (0..<2).reduce(Bundle.main.bundleURL) { p, _ in p.deletingLastPathComponent() }
     let test = SelfTest(root.appendingPathComponent("local/m3/selftest-\(id.uuidString).json"))
-    test.pictureOnly = ["--picture-fade","--outside-click","--icon-panel","--hold-panel","--balanced-rows","--glass-comparison","--measure-switching","--measure-retention","--clean-install","--settings","--pictures","--pictures-memory-first","--picture-display-memory","--panel-level","--panel-renders","--indicator"].contains(where: CommandLine.arguments.contains)
+    test.pictureOnly = ["--native-panel","--picture-fade","--outside-click","--icon-panel","--hold-panel","--balanced-rows","--glass-comparison","--measure-switching","--measure-retention","--clean-install","--settings","--pictures","--pictures-memory-first","--picture-display-memory","--panel-level","--panel-renders","--indicator"].contains(where: CommandLine.arguments.contains)
     if CommandLine.arguments.contains("--indicator") { test.indicatorID = id }
     let cleanupModes = ["focus-loss", "custodian-crash","coordinator-crash","interruption"]
     test.cleanupExercise = cleanupModes.first { CommandLine.arguments.contains("--cleanup-" + $0) }

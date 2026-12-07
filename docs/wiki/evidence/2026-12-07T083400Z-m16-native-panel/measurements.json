@@ -1,0 +1,146 @@
+{
+  "focuser": {
+    "cases": {
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 3,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "glassComparison": {
+        "numbers": {
+          "allowedWindowsPerCapture": 2,
+          "blurred-dark-icons": 4.912802774865897,
+          "blurred-dark-pictures": 4.924440556413145,
+          "blurred-light-icons": 7.348884871531584,
+          "blurred-light-pictures": 7.3190265864641875,
+          "captures": 8,
+          "capturesBelow4.5": 2,
+          "glass-dark-icons": 3.490460129533876,
+          "glass-dark-pictures": 3.2342210266775657,
+          "glass-light-icons": 7.057040256106185,
+          "glass-light-pictures": 7.220660785392055
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "guard": {
+        "numbers": {
+          "accessibility": 1,
+          "postAccess": 1,
+          "screenRecording": 1
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "identical": {
+        "numbers": {
+          "expected": 2,
+          "extra": 0,
+          "missing": 0,
+          "precondition": 1,
+          "waitMs": 9.342292
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "liveAppearance": {
+        "numbers": {},
+        "outcome": "Passed",
+        "reason": "observed"
+      }
+    },
+    "diagnostics": {
+      "idleGateWaitMs": 0.38875,
+      "livePanelBackingScale": 2,
+      "livePanelOnBuiltIn": 1,
+      "originalFocusAtExit": 1
+    },
+    "termination": "completed"
+  },
+  "native": {
+    "dark": {
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 4,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "nativeCalibration": {
+        "numbers": {
+          "repeats": 2,
+          "surfaceLayer": 20
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "nativePanel": {
+        "numbers": {
+          "cropMarginPt": 8,
+          "displayScale": 2,
+          "surfaceHeightPt": 1117,
+          "surfaceWidthPt": 1728
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "originalFocusAtExit": 1
+    },
+    "light": {
+      "cleanup": {
+        "numbers": {
+          "postedKeyCount": 4,
+          "remainingCount": 0,
+          "repairCount": 0
+        },
+        "outcome": "Passed",
+        "reason": "hidReleaseVerified"
+      },
+      "nativeCalibration": {
+        "numbers": {
+          "repeats": 2,
+          "surfaceLayer": 20
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "nativePanel": {
+        "numbers": {
+          "cropMarginPt": 8,
+          "displayScale": 2,
+          "surfaceHeightPt": 1117,
+          "surfaceWidthPt": 1728
+        },
+        "outcome": "Passed",
+        "reason": "observed"
+      },
+      "originalFocusAtExit": 1
+    },
+    "measurement": {
+      "outerDiagonalInsetPt": 17.25,
+      "scale": 2,
+      "selectedMinusUnselectedSRGB8BitMedianDark": [
+        65,
+        65,
+        65
+      ],
+      "selectedMinusUnselectedSRGB8BitMedianLight": [
+        -57,
+        -57,
+        -57
+      ],
+      "selectionDiagonalInsetPt": 10,
+      "selectionHeightPt": 120,
+      "selectionPaddingPt": 28,
+      "selectionWidthPt": 120,
+      "visibleHeightPt": 176.5,
+      "visibleWidthPt": 1379
+    }
+  }
+}

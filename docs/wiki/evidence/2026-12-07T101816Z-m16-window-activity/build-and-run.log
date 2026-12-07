@@ -1,0 +1,19 @@
+Building for production...
+[1 / 7]
+[2 / 5] Focuser-product
+[3 / 6] Focuser-product
+[5 / 6] Focuser-product
+[6 / 6] Focuser-product
+Build complete! (28.06 sec)
+build/Focuser.app: replacing existing signature
+Executable=local/m16/window-activity/source/build/Focuser.app/Contents/MacOS/Focuser
+designated => identifier "local.focuser"
+Building for production...
+[1 / 4]
+Build complete! (0.27 sec)
+build/FocuserFixture.app: replacing existing signature
+Build 1 CDHash=8774fed9a895c5168796e17847baa2f80eab8660
+Build 1 CDHash=8774fed9a895c5168796e17847baa2f80eab8660
+local/m3/selftest-71332D29-A7E4-4E05-BDEE-A0837F2B3E01.json
+{'Passed': 40}
+Termination: completed

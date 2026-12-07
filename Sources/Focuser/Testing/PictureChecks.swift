@@ -256,14 +256,14 @@ extension SelfTest {
                     "afterReleaseFrameMs":reopenedFrame, "afterReleaseMainMs":reopenedMain, "beforeBytes":initial, "idleAfterBytes":final,"sampledPeakBytes":peak,
                     "heavyCasesFirst": heavyFirst ? 1 : 0, "cacheAtIdleBytes": try pictureMetrics()["cacheBytes"]!])
     }
-    func prepareRenderFixtures() throws -> Int {
+    func prepareRenderFixtures(compactTitles: Bool = false) throws -> Int {
         let display = NSScreen.screens.firstIndex { screen in
             screen.displayNumber.map { CGDisplayIsBuiltin($0) != 0 } == true
         } ?? 0
         guard try fixture.ask("resize 3") == [1], try fixture.ask("render-display \(display)") == [1]
         else { throw TestIssue.fixtureUnavailable }
         try focus(0, requireAll: true)
-        _ = try fixture.ask("illustrate")
+        guard try fixture.ask(compactTitles ? "illustrate-compact" : "illustrate") == [1] else { throw TestIssue.fixtureUnavailable }
         return display
     }
     func balancedRowChecks() throws {

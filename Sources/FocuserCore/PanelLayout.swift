@@ -11,12 +11,13 @@ public struct PanelTile: Sendable {
 
 public struct PanelLayout: Sendable {
     public static let tileInset = 8.0
+    public static let selectionInset = 4.0
     public static let captionHeight = 22.0
     public static let iconSize = 20.0
     public static let largeIconSize = 64.0
     public static let iconTileSize = CGSize(width: 96, height: 100)
     public static let gap = 8.0
-    public static let panelInset = 14.0
+    public static let panelInset = 28.0
     public static let minimumHeight = 40
 
     /// In the display coordinate system. Size is the viewport; content may scroll at the floor.
@@ -104,7 +105,7 @@ public struct PanelLayout: Sendable {
                 if showPictures {
                     caption = CGRect(x: x + Self.tileInset, y: y + Self.tileInset, width: inner, height: Self.captionHeight)
                     icon = CGRect(x: caption.minX, y: caption.midY - Self.iconSize / 2, width: Self.iconSize, height: Self.iconSize)
-                    picture = CGRect(x: caption.minX, y: caption.maxY, width: inner, height: Double(height))
+                    picture = CGRect(x: caption.minX, y: caption.maxY + Self.selectionInset, width: inner, height: Double(height))
                 } else {
                     icon = CGRect(x: frame.midX - Self.largeIconSize / 2, y: y + Self.tileInset,
                                   width: Self.largeIconSize, height: Self.largeIconSize)

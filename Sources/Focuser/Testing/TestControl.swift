@@ -185,12 +185,6 @@ final class BlockedMainControl: @unchecked Sendable {
     private func command(_ op: String, _ app: Switcher) -> [Double] {
         if op.hasPrefix("preferences-") { return settingsCommand(String(op.dropFirst("preferences-".count)), app) }
         if preferencesOnly { return [] }
-        if op.hasPrefix("glass-strength ") {
-            let name = String(op.dropFirst("glass-strength ".count))
-            guard let strength = ["subtle": 0.24, "medium": 0.46, "strong": 0.68][name] else { return [] }
-            app.panel.setGlassStrength(strength)
-            return [1]
-        }
         if op.hasPrefix("render-style ") {
             let parts = op.split(separator: " ")
             guard parts.count == 5, let material = PanelMaterial(rawValue: String(parts[1])),
@@ -200,7 +194,7 @@ final class BlockedMainControl: @unchecked Sendable {
             defaults.set(material.rawValue, forKey: Settings.Key.panelMaterial.rawValue)
             defaults.set(height, forKey: Settings.Key.pictureHeight.rawValue)
             defaults.set(parts[3] == "pictures", forKey: Settings.Key.showPictures.rawValue)
-            app.panel.appearance(dark: parts[2] == "dark")
+            NSApp.appearance = NSAppearance(named: parts[2] == "dark" ? .darkAqua : .aqua)
             let root = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
             let folder = root.appendingPathComponent("local/m3/renders-\(run.uuidString)")
             do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) } catch { return [] }
@@ -208,6 +202,14 @@ final class BlockedMainControl: @unchecked Sendable {
             return [1]
         }
         switch op {
+        case "render-glass-regular", "render-glass-clear":
+            guard renderURL != nil else { return [] }
+            return [app.panel.setRenderGlassStyle(op == "render-glass-regular" ? .regular : .clear) ? 1 : 0]
+        case "app-appearance-dark", "app-appearance-light":
+            guard renderURL != nil, app.panel.isVisible else { return [] }
+            NSApp.appearance = NSAppearance(named: op == "app-appearance-dark" ? .darkAqua : .aqua)
+            return [1]
+        case "panel-appearance": return app.panel.testAppearance
         case "row-geometry":
             guard let layout = app.panel.layout else { return [] }
             return layout.tiles.flatMap { [Double($0.row), Double($0.frame.midX)] }

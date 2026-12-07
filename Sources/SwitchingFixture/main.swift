@@ -7,12 +7,65 @@ import Carbon
 }
 
 @MainActor private final class FixtureBackdrop: NSView {
-    var solidColor: NSColor?
+    enum Pattern: String { case gradient, white, black, schedule, stripes }
+    var pattern = Pattern.gradient
     override var isOpaque: Bool { true }
     override func draw(_ dirtyRect: NSRect) {
-        if let solidColor { solidColor.setFill(); bounds.fill(); return }
-        let colors: [NSColor] = [.systemTeal,.systemIndigo,.systemPink,.systemOrange,.systemYellow]
-        NSGradient(colors: colors)?.draw(in: bounds, angle: 17)
+        switch pattern {
+        case .white, .black:
+            (pattern == .white ? NSColor.white : .black).setFill()
+            bounds.fill()
+        case .schedule: drawSchedule(in: dirtyRect)
+        case .stripes: drawStripes()
+        case .gradient:
+            let colors: [NSColor] = [.systemTeal,.systemIndigo,.systemPink,.systemOrange,.systemYellow]
+            NSGradient(colors: colors)?.draw(in: bounds, angle: 17)
+        }
+    }
+    private func drawStripes() {
+        NSColor(white: 0.86, alpha: 1).setFill()
+        bounds.fill()
+        NSColor(white: 0.14, alpha: 1).setFill()
+        let period: CGFloat = 160
+        for x in stride(from: -ceil(bounds.height / period) * period, to: bounds.width + period, by: period) {
+            let band = NSBezierPath()
+            band.move(to: NSPoint(x: x, y: 0))
+            band.line(to: NSPoint(x: x + period / 2, y: 0))
+            band.line(to: NSPoint(x: x + period / 2 + bounds.height, y: bounds.height))
+            band.line(to: NSPoint(x: x + bounds.height, y: bounds.height))
+            band.close()
+            band.fill()
+        }
+    }
+    // A fictional timetable puts fine lettering, strong boundaries and several
+    // colours behind either panel size. Its pixels are identical in both appearances.
+    private func drawSchedule(in rect: NSRect) {
+        NSColor(white: 0.96, alpha: 1).setFill()
+        rect.fill()
+        let events = [
+            ("Design review", "Studio A", NSColor(srgbRed: 0.21, green: 0.41, blue: 0.62, alpha: 1)),
+            ("Print workshop", "Room 12", NSColor(srgbRed: 0.88, green: 0.67, blue: 0.37, alpha: 1)),
+            ("Open studio", "Atrium", NSColor(srgbRed: 0.36, green: 0.65, blue: 0.58, alpha: 1)),
+            ("Book exchange", "Library", NSColor(srgbRed: 0.76, green: 0.48, blue: 0.55, alpha: 1)),
+            ("Sound check", "Main hall", NSColor(srgbRed: 0.43, green: 0.39, blue: 0.63, alpha: 1))
+        ]
+        let columnWidth: CGFloat = 168, rowHeight: CGFloat = 54
+        for row in Int(rect.minY / rowHeight)...Int(rect.maxY / rowHeight) {
+            for column in Int(rect.minX / columnWidth)...Int(rect.maxX / columnWidth) {
+                let index = (row + column * 2) % events.count
+                let (title, room, fill) = events[index]
+                let x = CGFloat(column) * columnWidth, y = CGFloat(row) * rowHeight
+                let cell = NSRect(x: x + 2, y: y + 2, width: columnWidth - 4, height: rowHeight - 4)
+                fill.setFill()
+                NSBezierPath(roundedRect: cell, xRadius: 4, yRadius: 4).fill()
+                let ink: NSColor = index == 0 || index == 4 ? .white : NSColor(white: 0.12, alpha: 1)
+                (title as NSString).draw(at: NSPoint(x: x + 11, y: y + 26),
+                    withAttributes: [.font: NSFont.systemFont(ofSize: 15, weight: .semibold), .foregroundColor: ink])
+                let detail = "\(9 + row % 9):00   \(room)"
+                (detail as NSString).draw(at: NSPoint(x: x + 11, y: y + 9),
+                    withAttributes: [.font: NSFont.systemFont(ofSize: 12), .foregroundColor: ink])
+            }
+        }
     }
 }
 
@@ -147,7 +200,7 @@ import Carbon
                 window.setFrameOrigin(NSPoint(x: frame.minX + 100 + offset, y: frame.midY + offset))
             }
         case "backdrop":
-            guard parts.count == 4, let top = Int(parts[1]), top > 0, ["gradient","white","black"].contains(parts[2]),
+            guard parts.count == 4, let top = Int(parts[1]), top > 0, let pattern = FixtureBackdrop.Pattern(rawValue: parts[2]),
                   let panelLayer = Int(parts[3]), (0...NSWindow.Level.statusBar.rawValue).contains(panelLayer),
                   let screen = windows.first?.screen else { return [] }
             let panel = NSWindow(contentRect: screen.frame, styleMask: [.borderless],
@@ -159,13 +212,17 @@ import Carbon
             panel.level = NSWindow.Level(rawValue: max(NSWindow.Level.normal.rawValue, panelLayer - 1))
             panel.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary,.ignoresCycle]
             let background = FixtureBackdrop(frame: NSRect(origin: .zero,size: screen.frame.size))
-            if parts[2] == "white" { background.solidColor = .white }
-            if parts[2] == "black" { background.solidColor = .black }
+            background.pattern = pattern
             panel.contentView = background
             panel.setFrame(screen.frame, display: false)
             panel.order(.below, relativeTo: top); panel.displayIfNeeded()
             backdrop = panel
             return [panel.windowNumber]
+        case "stripe-probe":
+            guard let view = backdrop?.contentView as? FixtureBackdrop else { return [0] }
+            view.pattern = .stripes
+            view.needsDisplay = true
+            view.displayIfNeeded()
         case "hide-backdrop": backdrop?.orderOut(nil); backdrop = nil
         case "row-shapes":
             // Width/height percentages estimated from the ten-window example.
@@ -179,8 +236,8 @@ import Carbon
             for (i, window) in windows.enumerated() {
                 window.title = "Project notes for the spring planning meeting — session \(i + 1)"
             }
-        case "illustrate":
-            let names = ["Weekly schedule","Travel notes","Quarterly budget","Meeting notes"]
+        case "illustrate", "illustrate-compact":
+            let names = op == "illustrate-compact" ? ["Schedule", "Travel notes", "Budget"] : ["Weekly schedule","Travel notes","Quarterly budget","Meeting notes"]
             let colors: [NSColor] = [.systemBlue,.systemTeal,.systemOrange,.systemPurple]
             for (i, window) in windows.enumerated() {
                 window.title = names[i % names.count]

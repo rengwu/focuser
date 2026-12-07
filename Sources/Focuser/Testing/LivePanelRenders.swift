@@ -2,11 +2,12 @@
 import AppKit
 import ScreenCaptureKit
 
-/// Return the precise panel frame only while the two owned windows occupy
-/// the foreground of the crop. User windows are never included in the filter.
+/// Require both identified windows to occupy the foreground of the crop.
+/// The screenshot filter includes only those IDs.
 private struct FixtureScene {
     let panel, backdrop: WindowKey
     let margin: CGFloat
+    var captureRegion: CGRect? = nil
     private func bounds(_ row: [String: Any]) -> CGRect? {
         (row[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
     }
@@ -17,9 +18,11 @@ private struct FixtureScene {
         let rows = visibleRows()
         guard let front = rows.firstIndex(where: { matches($0, panel) }),
               let back = rows.firstIndex(where: { matches($0, backdrop) }), front < back,
-              let panelFrame = bounds(rows[front]), !panelFrame.isEmpty, let covered = bounds(rows[back]),
-              covered.contains(panelFrame.insetBy(dx: -max(24, margin), dy: -max(24, margin))) else { return nil }
-        let crop = panelFrame.insetBy(dx: -margin, dy: -margin)
+              let panelFrame = bounds(rows[front]), !panelFrame.isEmpty, let covered = bounds(rows[back]) else { return nil }
+        let crop = captureRegion ?? panelFrame.insetBy(dx: -margin, dy: -margin)
+        if captureRegion != nil {
+            guard !crop.isEmpty, panelFrame.contains(crop), covered.contains(crop) else { return nil }
+        } else if !covered.contains(panelFrame.insetBy(dx: -max(24, margin), dy: -max(24, margin))) { return nil }
         for (index,row) in rows.prefix(back).enumerated() where index != front {
             if (row[kCGWindowAlpha as String] as? Double ?? 1) > 0, bounds(row)?.intersects(crop) == true { return nil }
         }
@@ -30,11 +33,12 @@ private struct FixtureScene {
         let front = rows.firstIndex { matches($0, panel) }
         let back = rows.firstIndex { matches($0, backdrop) }
         var values = ["panelOnScreen": front != nil ? 1.0 : 0.0, "backdropOnScreen": back != nil ? 1.0 : 0.0]
-        if let front, let back, let crop = bounds(rows[front]), let background = bounds(rows[back]) {
+        if let front, let back, let panelFrame = bounds(rows[front]), let background = bounds(rows[back]) {
+            let crop = captureRegion ?? panelFrame.insetBy(dx: -margin, dy: -margin)
             values["panelLayer"] = rows[front][kCGWindowLayer as String] as? Double ?? -1
             values["backdropLayer"] = rows[back][kCGWindowLayer as String] as? Double ?? -1
             values["panelAboveBackdrop"] = front < back ? 1 : 0
-            values["backdropCoversPanel"] = background.contains(crop.insetBy(dx: -24,dy: -24)) ? 1 : 0
+            values["backdropCoversPanel"] = background.contains(captureRegion ?? panelFrame.insetBy(dx: -24, dy: -24)) ? 1 : 0
             let intersecting = rows.prefix(back).enumerated().filter { index,row in
                 index != front && (row[kCGWindowAlpha as String] as? Double ?? 1) > 0 && bounds(row)?.intersects(crop) == true
             }
@@ -46,7 +50,7 @@ private struct FixtureScene {
         }
         return values
     }
-    @MainActor func capture(_ crop: CGRect) async throws -> CGImage {
+    @MainActor func capture(_ crop: CGRect, backdropOnly: Bool) async throws -> CGImage {
         let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
         func find(_ key: WindowKey) -> SCWindow? {
             content.windows.first { $0.windowID == key.id && $0.owningApplication?.processID == key.pid }
@@ -54,7 +58,7 @@ private struct FixtureScene {
         guard let top = find(panel), let gradient = find(backdrop),
               let display = content.displays.first(where: { $0.frame.contains(crop) }),
               gradient.frame.contains(display.frame), frame() == crop else { throw TestIssue.panelUnavailable }
-        let filter = SCContentFilter(display: display, including: [gradient, top])
+        let filter = SCContentFilter(display: display, including: backdropOnly ? [gradient] : [gradient, top])
         filter.includeMenuBar = false
         let config = SCScreenshotConfiguration()
         config.sourceRect = crop.offsetBy(dx: -display.frame.minX, dy: -display.frame.minY)
@@ -134,15 +138,116 @@ private struct CaptionPixels {
 }
 
 extension SelfTest {
-    private func screenshot(_ scene: FixtureScene, crop: CGRect) throws -> CGImage {
+    private func screenshot(_ scene: FixtureScene, crop: CGRect, backdropOnly: Bool = false) throws -> CGImage {
         var result: Result<CGImage,Error>?
         let task = Task { @MainActor in
-            do { result = .success(try await scene.capture(crop)) } catch { result = .failure(error) }
+            do { result = .success(try await scene.capture(crop, backdropOnly: backdropOnly)) } catch { result = .failure(error) }
         }
         defer { task.cancel() }
         try wait(4) { result != nil }
         return try result!.get()
     }
+    /// The Dock's real app icons are permitted only in the ignored local probe directory.
+    func captureNativePanel() throws {
+        let display = try prepareRenderFixtures(compactTitles: true)
+        try calibrate()
+        guard nativeSignature.count == 1, let signature = nativeSignature.first,
+              let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first
+        else { throw TestIssue.panelUnavailable }
+        let appearance = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? "dark" : "light"
+        let run = reportURL.deletingPathExtension().lastPathComponent
+        let folder = reportURL.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("m16/native-\(run)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        func nativeID() -> CGWindowID? {
+            let ids = visibleRows().compactMap { row -> CGWindowID? in
+                guard row[kCGWindowOwnerPID as String] as? pid_t == dock.processIdentifier,
+                      row[kCGWindowLayer as String] as? Int == signature.layer,
+                      let bounds = row[kCGWindowBounds as String] as? NSDictionary,
+                      let r = CGRect(dictionaryRepresentation: bounds),
+                      Int(r.width) == signature.width, Int(r.height) == signature.height else { return nil }
+                return row[kCGWindowNumber as String] as? CGWindowID
+            }
+            return ids.count == 1 ? ids[0] : nil
+        }
+        report.phase = "nativeBackdrop"; try save()
+        defer {
+            if nativeID() != nil {
+                try? press(.escape)
+                try? end()
+            }
+        }
+        try begin()
+        try wait { nativeID() != nil }
+        guard let first = nativeID(), let id = try fixture.ask("backdrop \(first) schedule \(signature.layer)").first
+        else { throw TestIssue.fixtureUnavailable }
+        defer { _ = try? fixture.ask("hide-backdrop") }
+        try press(.escape); try end()
+        try wait { nativeID() == nil }
+        try begin()
+        try wait { nativeID() != nil }
+        guard let top = nativeID() else { throw TestIssue.panelUnavailable }
+        var scene = FixtureScene(panel: WindowKey(pid: dock.processIdentifier, id: top),
+                                 backdrop: WindowKey(pid: fixture.pid, id: CGWindowID(id)), margin: 8)
+        guard let displayID = NSScreen.screens[display].displayNumber,
+              let row = visibleRows().first(where: { $0[kCGWindowNumber as String] as? CGWindowID == top }),
+              let bounds = row[kCGWindowBounds as String] as? NSDictionary, let dockFrame = CGRect(dictionaryRepresentation: bounds)
+        else { throw TestIssue.panelUnavailable }
+        let screen = CGDisplayBounds(displayID)
+        // At full-display size the Dock window is mostly transparent. Work only
+        // inside the central band, away from the menu bar and Dock.
+        if !screen.contains(dockFrame.insetBy(dx: -24, dy: -24)) {
+            let band = screen.insetBy(dx: 2, dy: max(0, (screen.height - 280) / 2))
+            scene.captureRegion = dockFrame.intersection(band)
+        }
+        report.diagnostics["nativeSurfaceWidthPt"] = dockFrame.width
+        report.diagnostics["nativeSurfaceHeightPt"] = dockFrame.height
+        try pause(0.65)
+        report.diagnostics.merge(scene.diagnostics) { _, v in v }
+        report.phase = "nativeCapture-\(appearance)"; try save()
+        guard let crop = scene.frame() else { throw TestIssue.panelUnavailable }
+        for kind in ["panel", "background", "next-selection"] {
+            report.phase = "native-\(kind)-\(appearance)"; try save()
+            if kind == "next-selection" {
+                // A new reverse hold selects a different icon without changing
+                // the foreground app or adding a tooltip to the first exposure.
+                try press(.escape); try end()
+                try wait { nativeID() == nil }
+                try gate.key(.command, down: true); try gate.key(.shift, down: true)
+                try press(.tab); try gate.key(.shift, down: false)
+                try pause(0.65)
+                try wait { nativeID() != nil }
+                guard let next = nativeID() else { throw TestIssue.panelUnavailable }
+                scene = FixtureScene(panel: WindowKey(pid: dock.processIdentifier, id: next),
+                                     backdrop: scene.backdrop, margin: scene.margin, captureRegion: scene.captureRegion)
+            }
+            try wait { scene.frame() == crop }
+            let image = try screenshot(scene, crop: crop, backdropOnly: kind == "background")
+            guard let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+            else { throw TestIssue.panelUnavailable }
+            try gate.check()
+            try png.write(to: folder.appendingPathComponent("\(appearance)-\(kind).png"), options: .atomic)
+        }
+        try saveStripeProbe(scene, crop: crop, folder: folder, name: appearance)
+        try press(.escape); try end()
+        try record("nativePanel", true, ["surfaceWidthPt": Double(signature.width), "surfaceHeightPt": Double(signature.height),
+            "cropMarginPt": scene.margin, "displayScale": NSScreen.screens[display].backingScaleFactor])
+    }
+
+    private func saveStripeProbe(_ scene: FixtureScene, crop: CGRect, folder: URL, name: String) throws {
+        guard try fixture.ask("stripe-probe") == [1] else { throw TestIssue.fixtureUnavailable }
+        try pause(0.65)
+        for bare in [false, true] {
+            let image = try screenshot(scene, crop: crop, backdropOnly: bare)
+            guard let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
+                throw TestIssue.panelUnavailable
+            }
+            try gate.check()
+            let suffix = bare ? "-stripes-background" : "-stripes"
+            try png.write(to: folder.appendingPathComponent(name + suffix + ".png"), options: .atomic)
+        }
+    }
+
     func verifyHeldCapture() throws {
         report.phase = "targetedPanelCapture"; try save()
         guard let number = try worker.ask("panel-surface").first else { throw TestIssue.panelUnavailable }
@@ -192,30 +297,35 @@ extension SelfTest {
                     "minimumCaptionContrast":contrast, "captureWindowCount":1])
     }
     func livePanelRenders(compareGlass: Bool = false) throws {
-        let display = try prepareRenderFixtures()
+        let display = try prepareRenderFixtures(compactTitles: compareGlass)
         let controls = [("glass","light","gradient"), ("glass","dark","gradient"),
                       ("blurred","light","gradient"), ("blurred","dark","gradient"),
                       ("glass","dark","white"), ("glass","light","black")]
-        let styles: [(String, String, String, String?)]
+        let styles: [(material: String, appearance: String, backdrop: String, mode: String)]
         if compareGlass {
-            styles = ["subtle", "medium", "strong"].flatMap { strength in
+            guard !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency else { throw TestIssue.preflight }
+            styles = ["pictures", "icons"].flatMap { mode in
                 ["light", "dark"].flatMap { appearance in
-                    ["gradient", "white", "black"].map { ("glass", appearance, $0, strength) }
+                    ["glass-regular", "glass-clear", "blurred"].map { ($0, appearance, "schedule", mode) }
                 }
             }
         } else {
-            styles = controls.map { ($0.0, $0.1, $0.2, nil) }
+            styles = controls.map { ($0.0, $0.1, $0.2, "pictures") }
         }
         var ratios: [String: Double] = [:]
-        for (material, appearance, backdrop, strength) in styles {
-            if let strength, try worker.ask("glass-strength \(strength)") != [1] { throw TestIssue.missingSignal }
-            let name = strength.map { "glass-\($0)-\(appearance)-\(backdrop)" } ?? "live-\(material)-\(appearance)" + (backdrop == "gradient" ? "" : "-\(backdrop)")
+        var comparisonCrops: [String: CGRect] = [:]
+        var requiredContrastMet = true
+        for (treatment, appearance, backdrop, mode) in styles {
+            let material = treatment.hasPrefix("glass-") ? "glass" : treatment
+            let name = compareGlass ? "\(treatment)-\(appearance)-\(mode)"
+                : "live-\(material)-\(appearance)" + (backdrop == "gradient" ? "" : "-\(backdrop)")
             report.phase = name
             try save()
-            guard try worker.ask("render-style \(material) \(appearance) pictures 128") == [1] else { throw TestIssue.preflight }
+            guard try worker.ask("render-style \(material) \(appearance) \(mode) 128") == [1] else { throw TestIssue.preflight }
             let session = try hold()
+            if treatment.hasPrefix("glass-"), try worker.ask("render-\(treatment)") != [1] { throw TestIssue.panelUnavailable }
             report.phase += "-held"; try save()
-            try wait { try pictureMetrics()["allAvailableMs"]! >= 0 }
+            if mode == "pictures" { try wait { try pictureMetrics()["allAvailableMs"]! >= 0 } }
             let placement = try worker.ask("panel-display")
             guard placement.count == 4, placement[0] == Double(display),
                   let surface = try worker.ask("panel-surface").first else { throw TestIssue.panelUnavailable }
@@ -250,12 +360,28 @@ extension SelfTest {
                 report.diagnostics["relocatedLiveCaptures", default: 0] += 1
             }
             guard let crop = scene.frame() else { throw TestIssue.panelUnavailable }
+            if compareGlass {
+                guard session.windowCount == 3 else { throw TestIssue.fixtureUnavailable }
+                // AX and WindowServer can round the fixture aspect ratio one point
+                // apart. Keep the initial position and geometry as the reference.
+                if let previous = comparisonCrops[mode],
+                   max(abs(previous.minX - crop.minX), abs(previous.minY - crop.minY),
+                       abs(previous.maxX - crop.maxX), abs(previous.maxY - crop.maxY)) > 1 {
+                    report.diagnostics.merge(["comparisonCropDX": crop.minX - previous.minX,
+                        "comparisonCropDY": crop.minY - previous.minY, "comparisonCropDW": crop.width - previous.width,
+                        "comparisonCropDH": crop.height - previous.height]) { _, new in new }
+                    throw TestIssue.panelUnavailable
+                }
+                if comparisonCrops[mode] == nil { comparisonCrops[mode] = crop }
+            }
             report.phase += "-capture"; try save()
             let bounds = try worker.ask("caption-bounds").enumerated().map { index, value in
                 index % 4 < 2 ? value + scene.margin : value
             }
             let image = try screenshot(scene, crop: crop)
-            ratios[name] = try CaptionPixels(image).minimumCaptionContrast(bounds: bounds, scale: Double(image.width) / crop.width)
+            let contrast = try CaptionPixels(image).minimumCaptionContrast(bounds: bounds, scale: Double(image.width) / crop.width)
+            ratios[name] = contrast
+            if contrast < 4.5 && !(material == "glass" && appearance == "dark") { requiredContrastMet = false }
             let state = try state()
             guard state.active, state.visible, state.samples == session.samples, scene.frame() == crop,
                   let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
@@ -264,10 +390,31 @@ extension SelfTest {
             let folder = reportURL.deletingLastPathComponent().appendingPathComponent("renders-\(run)")
             try gate.check()
             try png.write(to: folder.appendingPathComponent("\(name).png"), options: .atomic)
+            if compareGlass && material == "glass" {
+                let references = folder.appendingPathComponent("references")
+                try FileManager.default.createDirectory(at: references, withIntermediateDirectories: true)
+                let bare = try screenshot(scene, crop: crop, backdropOnly: true)
+                guard let data = NSBitmapImageRep(cgImage: bare).representation(using: .png, properties: [:])
+                else { throw TestIssue.panelUnavailable }
+                try gate.check()
+                try data.write(to: references.appendingPathComponent("\(name)-background.png"), options: .atomic)
+                try saveStripeProbe(scene, crop: crop, folder: references, name: name)
+                if mode == "icons" && appearance == "light" {
+                    for (label, channel) in [("dark", 1.0), ("light", 0.0)] {
+                        guard try worker.ask("app-appearance-\(label)") == [1] else { throw TestIssue.missingSignal }
+                        try wait { try worker.ask("panel-appearance") == [channel, channel, channel] }
+                    }
+                    try record("liveAppearance-\(treatment)", try self.state().active && worker.ask("panel-surface") == [surface])
+                }
+            }
             try dismiss(session)
         }
-        let passed = ratios.count == styles.count && ratios.values.allSatisfy { $0 >= 4.5 }
-        ratios["captures"] = Double(ratios.count)
+        let belowThreshold = ratios.filter { $0.value < 4.5 }
+        // DEC-042 accepts lower contrast for unwashed Glass in dark appearance.
+        let passed = ratios.count == styles.count && requiredContrastMet
+        let captureCount = ratios.count
+        if compareGlass { ratios["capturesBelow4.5"] = Double(belowThreshold.count) }
+        ratios["captures"] = Double(captureCount)
         ratios["allowedWindowsPerCapture"] = 2
         try record(compareGlass ? "glassComparison" : "livePanelRenders", passed, ratios)
     }

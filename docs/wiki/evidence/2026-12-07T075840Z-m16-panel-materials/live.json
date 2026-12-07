@@ -1,0 +1,73 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "glassComparison": {
+      "numbers": {
+        "A-glass-dark-icons": 7.034816137646691,
+        "A-glass-dark-pictures": 7.379784080166604,
+        "A-glass-light-icons": 11.6126887151895,
+        "A-glass-light-pictures": 11.394107267795475,
+        "B-glass-dark-icons": 3.950004230507979,
+        "B-glass-dark-pictures": 4.250958262766989,
+        "B-glass-light-icons": 10.251093549772774,
+        "B-glass-light-pictures": 9.861728691246999,
+        "C-glass-dark-icons": 3.5018035255777407,
+        "C-glass-dark-pictures": 3.326908507693724,
+        "C-glass-light-icons": 7.815234947025925,
+        "C-glass-light-pictures": 7.261600302572555,
+        "D-glass-dark-icons": 4.991464897194555,
+        "D-glass-dark-pictures": 5.307379853222804,
+        "D-glass-light-icons": 10.729761713599983,
+        "D-glass-light-pictures": 10.413597337920192,
+        "E-blurred-dark-icons": 4.855960804012374,
+        "E-blurred-dark-pictures": 4.882483641517329,
+        "E-blurred-light-icons": 6.6380323620303345,
+        "E-blurred-light-pictures": 6.634408561032078,
+        "F-blurred-dark-icons": 4.855960804012374,
+        "F-blurred-dark-pictures": 4.882483641517329,
+        "F-blurred-light-icons": 6.6380323620303345,
+        "F-blurred-light-pictures": 6.634408561032078,
+        "allowedWindowsPerCapture": 2,
+        "captures": 24,
+        "capturesBelow4.5": 4
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "identical": {
+      "numbers": {
+        "expected": 2,
+        "extra": 0,
+        "missing": 0,
+        "precondition": 1,
+        "waitMs": 13.701334
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "diagnostics": {
+    "idleGateWaitMs": 0.246084,
+    "livePanelBackingScale": 2,
+    "livePanelOnBuiltIn": 1,
+    "originalFocusAtExit": 1
+  },
+  "termination": "completed"
+}
