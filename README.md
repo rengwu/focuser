@@ -1,42 +1,52 @@
 # Focuser
 
+<img alt="Focuser icon" src="docs/assets/icon.png" width="34%" align="right">
+
 **A fast, lightweight window switcher for macOS.**
 
-Native Swift and AppKit. Hold ⌘Tab to see individual windows and release ⌘ to focus the one you choose.
+Native Swift and AppKit. Switch between individual windows, not just apps.
 
-There is no release yet. [Build Focuser from source](#build).
+There's no release yet. [Build Focuser from source](#build).
 
-![Focuser showing three fixture windows in the Glass panel](docs/wiki/evidence/2026-11-27T151700Z-m7/demo.png)
+<br clear="right">
 
 ## Features
 
-- Tap ⌘Tab to switch back to the previous window. Hold ⌘ and use Tab, ⇧Tab or the arrow keys to choose another. Click a tile to focus it, or press Escape to cancel.
-- See windows on the current desktop of each display. Limit the list to the active display or leave out individual apps. Focuser’s Settings and setup windows appear alongside other ordinary windows.
-- Cached window pictures appear as soon as the panel opens. Focuser refreshes visible pictures, starting with the selection. Picture captions show the app name and window title, for example `Finder - Downloads`. With pictures off, each window has a large app icon and its title underneath. Long titles scroll when selected, or end in an ellipsis with Reduce Motion.
-- Record a shortcut with ⌘, ⌥ or ⌃, or use a lone F1–F20 key to open the panel. Press Return or click a tile to choose. Put the panel on the active display, the cursor’s display or every display.
-- Choose Glass or Blurred, and adjust picture size and panel delay in Settings. To take a screenshot with the panel visible, turn on **Keep panel open until a window is chosen** in Settings → Appearance.
-- Launch at login or hide the menu bar icon. Reopen the app to get back to Settings. Window pictures stay in memory. Focuser runs locally without telemetry.
+- **⌘Tab** switches back to your previous window. Hold **⌘** and press **Tab**, **⇧Tab** or the arrow keys to pick another, or click it.
+- Shows every window on the current desktop of each display, with live pictures or large app icons
+- Captions read *App - Window title*; long titles scroll when selected
+- Record any shortcut with ⌘, ⌥ or ⌃, or use a lone function key
+- Show the panel on the active display, the display with the cursor, or every display
+- Limit the list to the active display, or leave out apps you never switch to
+- Glass or Blurred panel, with adjustable picture size and delay
+- Click outside the panel to cancel without switching
+- **Keep panel open until a window is chosen**, for screenshots of the panel
+- Runs locally, with no telemetry
 
 ## Install
 
-1. Build Focuser with the commands below. It requires macOS 27 or later on Apple Silicon.
-2. Move `build/Focuser.app` to **Applications** and open it.
-3. In setup, allow **Accessibility** to switch to the exact window you choose. Allow **Screen Recording** for pictures. Answer the capture confirmation while Focuser is running. With Screen Recording off, the switcher shows icons.
-4. Choose **Done**. While Focuser runs, its default ⌘Tab shortcut takes over the macOS app switcher. Open **Settings…** from the menu bar to change it. The **Permissions** tab lets you revisit either grant.
+1. [Build Focuser](#build), then move **build/Focuser.app** into **Applications** and open it.
+2. In setup, allow **Accessibility** so Focuser can focus the exact window you choose.
+3. Allow **Screen Recording** for window pictures. Without it, Focuser shows app icons.
 
-## Update
+While Focuser runs, ⌘Tab opens Focuser instead of the macOS app switcher. Change the
+shortcut, or revisit permissions, from **Settings…** in the menu bar.
 
-Pull the latest source and run `./build.sh`. Quit Focuser from its menu, replace the app in Applications, and reopen it. Your settings are kept.
+Requires macOS 27 or later on Apple Silicon. The app is ad-hoc signed, not notarized.
+
+To update, rebuild, quit Focuser from its menu, and replace the app in Applications.
+Your settings are kept.
 
 ## Build
 
-Use Swift 6.4 and the macOS 27 SDK on Apple Silicon.
+Requires Xcode Command Line Tools with Swift 6.4 or later and the macOS 27 SDK.
 
 ```sh
-swift test
-./build.sh
+swift test    # tests
+./build.sh    # build/Focuser.app and build/Focuser.zip
 ```
 
-The build writes `build/Focuser.app` and `build/Focuser.zip` and prints the archive’s SHA-256.
+The shipped app excludes verification drivers. Native checks use a separate build;
+see the [verification setup](docs/wiki/verification/setup.md).
 
-Design decisions, feature descriptions and verification are in [the project wiki](docs/wiki/index.md).
+Design decisions and verification are in [the project wiki](docs/wiki/index.md).
