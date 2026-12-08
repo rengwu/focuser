@@ -112,6 +112,10 @@ import Carbon
         case "count":
             guard (1...30).contains(index) else { return [0] }
             while windows.count < index { _ = newWindow() }
+        case "new-key":
+            let window = newWindow()
+            window.makeKeyAndOrderFront(nil)
+            return [window.windowNumber, window.isKeyWindow ? 1 : 0]
         case "stack-fixtures":
             guard palette == nil, alert == nil, let screen = windows.first?.screen else { return [] }
             let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 260, height: 140),

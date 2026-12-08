@@ -45,14 +45,44 @@ import FocuserCore
     }
     #expect(choices == [11, 10])
 }
-@Test func dockActivationAndClosedWindows() {
-    var history = Recency<Int>()
-    _ = history.reconcile([1, 2, 3])
-    history.focused(3)
-    history.focused(1)
-    #expect(history.reconcile([1, 2, 3]) == [1, 3, 2])
-    #expect(history.reconcile([2, 1, 4]) == [1, 2, 4])
+@Test func discoverBeforeChangingFocus() {
+    var history = Recency(onScreen: ["A", "B"])
+    history.observe(onScreen: ["N", "A", "B"], focused: "B")
+    #expect(history.order == ["B", "A", "N"])
 }
+
+@Test func unfocusedNewcomersKeepStackingOrder() {
+    var history = Recency<Int>()
+    history.observe(onScreen: [5, 6], focused: nil)
+    #expect(history.order == [5, 6])
+    history.observe(onScreen: [6, 3, 2, 3, 5], focused: nil)
+    #expect(history.order == [5, 3, 2, 6])
+}
+
+@Test func focusedNewcomerGoesFirst() {
+    var history = Recency(onScreen: [1, 2])
+    history.observe(onScreen: [3, 1, 2], focused: 3)
+    #expect(history.order == [3, 1, 2])
+}
+
+@Test func seedAndPreserveOffscreenWindowsUntilClosed() {
+    var history = Recency(onScreen: [3, 1], existing: [4, 1, 2, 3])
+    #expect(history.order == [3, 1, 4, 2])
+    history.focused(1)
+    #expect(history.reconcile([2, 3]) == [3, 2])
+    history.prune(existing: [1, 2, 3, 4])
+    #expect(history.reconcile([4, 1, 2, 3]) == [1, 3, 4, 2])
+    history.prune(existing: [1, 2, 3])
+    #expect(history.order == [1, 3, 2])
+    #expect(history.reconcile([4, 1, 2, 3]) == [1, 4, 3, 2])
+}
+
+@Test func listingIncludesUnrankedAdmittedWindowsInStackingOrder() {
+    let history = Recency(onScreen: [1, 2, 3])
+    #expect(history.listedOrder([5, 3, 4, 1, 5]) == [1, 3, 5, 4])
+    #expect(history.order == [1, 2, 3])
+}
+
 @Test func wrappedRowsHoverAndIndependentSessions() {
     var keys = KeySession()
     _ = keys.key(.tab, down: true, held: true, shift: false, extra: false)

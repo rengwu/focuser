@@ -1,0 +1,21 @@
+Base 3a5d625d1a527c4e9b7eef26ed4b9f222ce5c87b
+Reviewed source manifest SHA-256 09b10c8718944641933669c7bef4a705f91c3d6d324af9412505f375c6e44a9e
+Changed entries from identity.txt:
+cadf292a12e4151158fb790f450b4a62e19e56dd1c61aa1311ee68261a55fe9a  Sources/Focuser/Accessibility.swift
+8db5d2c797ea7b3743a947ebfd9da583fc78e00f1b00752cc99f566d92f2b9cf  Sources/Focuser/Switcher.swift
+0344e5dcf75f7ccf368a679a229d2e0f79ba916e4adcb7a07645a96835ab0fea  Sources/FocuserCore/Selection.swift
+4c63fc46b7452f3475354c29833ee202f12db36a0e3e037918dc19bb8bd640db  Tests/FocuserCoreTests/SessionTests.swift
+
+swift test
+✔ Test listingIncludesUnrankedAdmittedWindowsInStackingOrder() passed after 0.003 seconds.
+✔ Test run with 50 tests in 0 suites passed after 0.043 seconds.
+
+swift test -c release
+✔ Test listingIncludesUnrankedAdmittedWindowsInStackingOrder() passed after 0.001 seconds.
+✔ Test run with 50 tests in 0 suites passed after 0.009 seconds.
+
+./build.sh
+Build complete! (191.14 sec)
+d5a283d57e48540be4dd256c56cbcbb4404abcd9097a32902cd8d79dd97b9140  build/Focuser.zip
+codesign --verify --deep --strict -R='identifier "local.focuser"' build/Focuser.app
+Exit 0

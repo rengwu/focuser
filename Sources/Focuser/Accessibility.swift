@@ -45,14 +45,23 @@ private struct ObserverHandle: @unchecked Sendable {
     let value: AXObserver?
 }
 
+struct FocusObservation: Sendable {
+    let focus: ForegroundWindow
+    let sampledAt: UInt64
+    let onScreen: [WindowKey]
+    let existing: [WindowKey]?
+    let isRetry: Bool
+}
+
 @MainActor final class FocusTracker {
     var onOwnerChange: ((pid_t?) -> Void)?
-    var onFocus: ((ForegroundWindow, UInt64) -> Void)?
+    var onFocus: ((FocusObservation) -> Void)?
     private let queue = DispatchQueue(label: "Focuser.recency", qos: .userInitiated)
     private var observer: AXObserver?
     private var observedPID: pid_t?
     private var notification: NSObjectProtocol?
     private var generation: UInt64 = 0
+    private var focusEvent: UInt64 = 0
     private var reading = false
     private var readAgain = false
 
@@ -109,18 +118,37 @@ private struct ObserverHandle: @unchecked Sendable {
         }
     }
     private func readFocus() {
+        focusEvent &+= 1
+        sampleFocus(retry: 0, until: now() + 500_000_000)
+    }
+
+    private func sampleFocus(retry: Int, until deadline: UInt64) {
         guard let pid = observedPID else { return }
         if reading { readAgain = true; return }
         reading = true
-        let token = generation
+        let token = generation, event = focusEvent
         queue.async { [self] in
             let sampledAt = now()
             let key = focusedKey(pid)
+            let existing = retry == 0 ? WindowKey.quartzStack(onScreenOnly: false) : nil
+            let onScreen = retry == 0 ? WindowKey.quartzStack(onScreenOnly: true) ?? [] : []
+            let sample = FocusObservation(focus: ForegroundWindow(owner: pid, window: key), sampledAt: sampledAt,
+                                          onScreen: onScreen, existing: existing, isRetry: retry > 0)
             DispatchQueue.main.async { [self] in
                 guard generation == token else { return }
                 reading = false
-                if readAgain { readAgain = false; readFocus() }
-                else if frontPID() == pid { onFocus?(ForegroundWindow(owner: pid, window: key), sampledAt) }
+                if readAgain { readAgain = false; readFocus(); return }
+                guard frontPID() == pid else { return }
+                onFocus?(sample)
+                // WindowServer can publish a new window before AX exposes its exact ID.
+                // A fresh notification or an owner change invalidates this chain of rereads.
+                if key == nil, pid != getpid(), retry < 5, now() < deadline {
+                    let nextRead = min(now() + 100_000_000, deadline)
+                    DispatchQueue.main.asyncAfter(deadline: .init(uptimeNanoseconds: nextRead)) { [weak self] in
+                        guard let self, generation == token, focusEvent == event, frontPID() == pid else { return }
+                        sampleFocus(retry: retry + 1, until: deadline)
+                    }
+                }
             }
         }
     }

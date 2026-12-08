@@ -1,7 +1,7 @@
 ---
 title: Briefs
 section: Build
-updated: 2026-12-07
+updated: 2026-12-09
 ---
 # Briefs
 
@@ -23,3 +23,4 @@ Claude (orchestrator) writes a brief before each piece of work; Codex (implement
 - [M12 brief — Icon panel when pictures are off](m12-icon-panel.md) — a macOS ⌘Tab-style row of large app icons with captions; the selected caption scrolls when it's too long. [Verification](../verification/runs/2026-12-06T195100Z-m12-icon-panel.md).
 - [M13 brief — Click outside cancels](m13-outside-click.md) — any click outside a visible panel cancels the session and is consumed. [Verification](../verification/runs/2026-12-07T064832Z-m13-outside-click.md).
 - [M14 — Crossfade picture updates](../verification/runs/2026-12-07T071300Z-m14-picture-fade.md) — M15b sets the visible placeholder-to-picture fade to 50 ms. A refreshed picture fades in over 200 ms.
+- [M17 brief — Recency for new and returning windows](m17-recency-new-windows.md) — a window that opens without focus goes behind the focused window instead of the back; windows that leave the screen keep their place; the 0.3 s ID gap is read again ([DEC-043](../decisions.md#requests-2026-12-09)). [Verification](../verification/runs/2026-12-08T200132Z-m17-recency.md).

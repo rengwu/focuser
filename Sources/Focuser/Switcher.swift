@@ -13,6 +13,8 @@ import FocuserCore
     private let queue = DispatchQueue(label: "Focuser.windows", qos: .userInteractive)
     private let tracker = FocusTracker()
     private var recency = Recency<WindowKey>()
+    private var recencySeeded = false
+    private var recencySampledAt: UInt64 = 0
     private var defaults = UserDefaults.standard
     private var settings = Settings()
     private(set) var preferences: Preferences?
@@ -64,9 +66,13 @@ import FocuserCore
             guard let self, let origin, owner != origin.owner, !screenshotOwnsFocus(owner) else { return }
             interrupt()
         }
-        tracker.onFocus = { [weak self] focus, sampledAt in
+        tracker.onFocus = { [weak self] observation in
+            let focus = observation.focus, sampledAt = observation.sampledAt
             guard let self, !screenshotOwnsFocus(focus.owner) else { return }
-            if let key = focus.window { recency.focused(key) }
+            updateRecency(observation.onScreen, focus: focus.window, at: sampledAt, existing: observation.existing,
+                          isRetry: observation.isRetry)
+            // Resolving an earlier notification's window ID only updates history.
+            guard !observation.isRetry else { return }
             lastObserved = (focus, sampledAt)
             if let origin, sampledAt >= originReadAt, focus != origin { interrupt() }
         }
@@ -114,7 +120,17 @@ import FocuserCore
         tokens.append(distributed.addObserver(forName: .init("com.apple.accessibility.api"), object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.configure(); self?.preferences?.steps.refresh() }
         })
-        configure()
+        // Seed once, before either the focus tracker or the first key-down can mutate history.
+        queue.async { [weak self] in
+            let onScreen = WindowKey.quartzStack(onScreenOnly: true) ?? []
+            let existing = WindowKey.quartzStack(onScreenOnly: false) ?? []
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                recency = Recency(onScreen: onScreen, existing: existing)
+                recencySeeded = true
+                configure()
+            }
+        }
         #if FOCUSER_TESTING
         worker?.listen(self, listingQueue: queue, reader: reader)
         if let idleRun { measureIdle(idleRun) }
@@ -243,6 +259,7 @@ import FocuserCore
             worker?.blockedMain.use(nil)
             #endif
         }
+        guard recencySeeded else { return }
         guard granted else { tracker.stop(); return }
         guard tap == nil else { return }
         let generation = nonce
@@ -266,7 +283,12 @@ import FocuserCore
                 if let ms = injectedDelay?.take(), ms > 0 { Thread.sleep(forTimeInterval: Double(ms)/1000) }
                 #endif
                 let start = now()
-                let inventory = inventoryReader.read(excluded: excluded)
+                let inventory = inventoryReader.read(excluded: excluded) { [weak self] stack, focus in
+                    // Learn from the press even if the session ends before AX admission finishes.
+                    DispatchQueue.main.async { [weak self] in
+                        self?.updateRecency(stack, focus: focus, at: start)
+                    }
+                }
                 work.publish(FinishedListing(inventory: inventory, completed: now(), started: start))
                 DispatchQueue.main.async { self?.acceptListing(work) }
             }
@@ -279,13 +301,6 @@ import FocuserCore
         newTap.setRecording(preferences?.settings?.shortcut.recording == true)
         tap = newTap
         tracker.start()
-        queue.async { [weak self, reader] in
-            let order = reader.read(excluded: excluded).targets.map(\.key)
-            DispatchQueue.main.async { [weak self] in
-                guard let self, nonce == generation, session == nil else { return }
-                _ = recency.reconcile(order)
-            }
-        }
         newTap.start()
     }
 
@@ -380,21 +395,39 @@ import FocuserCore
         worker?.current.inventoryCount = result.inventory.targets.count
         worker?.current.stages = result.inventory.stages
         #endif
-        completeListing(result.inventory, firstMove, id)
+        // A quick release on a busy main thread can take the result before the stack callback runs.
+        updateRecency(result.inventory.onScreen, focus: foreground.window, at: result.started)
+        completeListing(result.inventory, firstMove, id, sampledAt: result.started)
     }
 
-    private func completeListing(_ inventory: WindowInventory, _ direction: Move, _ id: UInt64) {
+    private func updateRecency(_ onScreen: [WindowKey], focus: WindowKey?, at time: UInt64,
+                               existing: [WindowKey]? = nil, isRetry: Bool = false) {
+        // AX events and shortcut listings finish on independent queues.
+        guard time > recencySampledAt else { return }
+        recencySampledAt = time
+        if let existing { recency.prune(existing: Set(existing)) }
+        recency.observe(onScreen: onScreen, focused: focus)
+        #if FOCUSER_TESTING
+        worker?.recordRecency(onScreen, focus: focus, isRetry: isRetry)
+        #endif
+    }
+
+    private func completeListing(_ inventory: WindowInventory, _ direction: Move, _ id: UInt64, sampledAt: UInt64) {
         setDisplays(focused: inventory.focusedDisplay)
-        if let key = inventory.focused { recency.focused(key) }
-        let order = recency.reconcile(inventory.targets.map(\.key))
         let display = screen?.displayNumber
+        var admitted: [WindowKey] = []
         for target in inventory.targets where settings.displayScope.includes(target.displayID, active: display) {
             #if FOCUSER_TESTING
             if let worker, !worker.owns(target.key.pid), !(target.key.pid == getpid() && OwnWindows.shared.state(target.key.id) != nil) { continue }
             #endif
             targets[target.key] = target
+            admitted.append(target.key)
         }
-        selection = Selection(order: order.filter { targets[$0] != nil }, current: inventory.focused, direction: direction)
+        // A newer focus sample can finish during AX admission. Apply older discoveries
+        // only to this frozen list.
+        var sessionHistory = recency
+        if sampledAt < recencySampledAt { sessionHistory.observe(onScreen: inventory.onScreen, focused: nil) }
+        selection = Selection(order: sessionHistory.listedOrder(admitted), current: inventory.focused, direction: direction)
         pictures.prune(Set(targets.keys))
         listed = true
         for direction in pendingMoves { move(direction) }
@@ -563,9 +596,11 @@ import FocuserCore
             #if FOCUSER_TESTING
             let latency = elapsed(uptime)
             #endif
+            let verifiedAt = now()
+            let onScreen = result.verified ? WindowKey.quartzStack(onScreenOnly: true) ?? [] : []
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                if result.verified && permission.active { recency.focused(target.key) }
+                if result.verified && permission.active { updateRecency(onScreen, focus: target.key, at: verifiedAt) }
                 #if FOCUSER_TESTING
                 if var sample = measurement {
                     sample.failure = result.reason.rawValue

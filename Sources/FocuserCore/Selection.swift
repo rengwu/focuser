@@ -43,17 +43,43 @@ public struct Selection<ID: Hashable> {
 }
 
 public struct Recency<ID: Hashable> {
-    private var recent: [ID] = []
-    public init() {}
-    public mutating func focused(_ window: ID) {
-        recent.removeAll { $0 == window }
-        recent.insert(window, at: 0)
+    public private(set) var order: [ID]
+
+    public init(onScreen: [ID] = [], existing: [ID] = []) {
+        var known = Set<ID>()
+        order = (onScreen + existing).filter { known.insert($0).inserted }
     }
+
+    public mutating func focused(_ window: ID) {
+        guard order.first != window else { return }
+        order.removeAll { $0 == window }
+        order.insert(window, at: 0)
+    }
+
+    /// Discover against the previous front, then apply the focus that triggered the read.
+    public mutating func observe(onScreen: [ID], focused window: ID?) {
+        var known = Set(order)
+        let newcomers = onScreen.filter { known.insert($0).inserted }
+        order.insert(contentsOf: newcomers, at: order.isEmpty ? 0 : 1)
+        if let window { focused(window) }
+    }
+
+    public mutating func prune(existing: Set<ID>) {
+        order.removeAll { !existing.contains($0) }
+    }
+
+    /// Admitted windows missing from the history follow the ranked windows in stacking order.
+    public func listedOrder(_ admitted: [ID]) -> [ID] {
+        var remaining = Set(admitted)
+        var listed = order.filter { remaining.remove($0) != nil }
+        if !remaining.isEmpty {
+            listed.append(contentsOf: admitted.filter { remaining.remove($0) != nil })
+        }
+        return listed
+    }
+
     public mutating func reconcile(_ stacking: [ID]) -> [ID] {
-        let present = Set(stacking)
-        recent.removeAll { !present.contains($0) }
-        var known = Set(recent)
-        recent.append(contentsOf: stacking.filter { known.insert($0).inserted })
-        return recent
+        observe(onScreen: stacking, focused: nil)
+        return order.filter(Set(stacking).contains)
     }
 }

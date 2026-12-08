@@ -5,6 +5,27 @@ import PrivateWindowAPI
 struct WindowKey: Hashable, Sendable {
     let pid: pid_t
     let id: CGWindowID
+
+    init(pid: pid_t, id: CGWindowID) {
+        self.pid = pid
+        self.id = id
+    }
+
+    init?(_ row: NSDictionary) {
+        guard let pid = row[kCGWindowOwnerPID as String] as? pid_t,
+              let id = row[kCGWindowNumber as String] as? CGWindowID else { return nil }
+        self.init(pid: pid, id: id)
+    }
+
+    /// The on-screen query guarantees stacking order. The full query establishes existence only.
+    static func quartzStack(onScreenOnly: Bool) -> [WindowKey]? {
+        let options: CGWindowListOption = onScreenOnly ? [.optionOnScreenOnly, .excludeDesktopElements] : .optionAll
+        guard let rows = CGWindowListCopyWindowInfo(options, 0) as? [NSDictionary] else { return nil }
+        return rows.compactMap { row in
+            if onScreenOnly && row[kCGWindowLayer as String] as? Int != 0 { return nil }
+            return WindowKey(row)
+        }
+    }
 }
 
 struct Target: @unchecked Sendable {
@@ -69,6 +90,7 @@ struct Desktops: Sendable {
 }
 
 struct WindowInventory: Sendable {
+    var onScreen: [WindowKey] = []
     var targets: [Target] = []
     var auditRows: [(key: WindowKey, label: String, reason: String)] = []
     var front: pid_t?
@@ -208,7 +230,7 @@ final class InventoryReader: @unchecked Sendable {
     func forget(_ pid: pid_t) { owners.removeValue(forKey: pid) }
 
     func read(audit: Bool = false, onlyOwner: pid_t? = nil, excluded: Set<String> = [],
-              onlyWindow: CGWindowID? = nil) -> WindowInventory {
+              onlyWindow: CGWindowID? = nil, observedStack: (([WindowKey], WindowKey?) -> Void)? = nil) -> WindowInventory {
         #if FOCUSER_TESTING
         readCount += 1
         let start = now()
@@ -229,13 +251,13 @@ final class InventoryReader: @unchecked Sendable {
         let desktops = Desktops(map)
         var groups: [pid_t: [Surface]] = [:]
         for (index,row) in rows.enumerated() {
-            guard let owner = row[kCGWindowOwnerPID as String] as? pid_t, onlyOwner == nil || onlyOwner == owner,
-                  let id = row[kCGWindowNumber as String] as? CGWindowID else { continue }
-            let key = WindowKey(pid: owner, id: id)
+            guard let key = WindowKey(row), onlyOwner == nil || onlyOwner == key.pid else { continue }
+            let owner = key.pid, id = key.id
             var facts = WindowFacts()
             facts.ownerPID = owner; facts.windowNumber = id
             facts.layer = row[kCGWindowLayer as String] as? Int
             facts.onScreen = row[kCGWindowIsOnscreen as String] as? Bool ?? false
+            if facts.layer == 0 && facts.onScreen == true { inventory.onScreen.append(key) }
             if !audit && inventory.focused != key && (facts.layer != 0 || facts.onScreen != true) { continue }
             facts.bounds = (row[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
             facts.alpha = row[kCGWindowAlpha as String] as? Double
@@ -246,6 +268,7 @@ final class InventoryReader: @unchecked Sendable {
             groups[owner, default: []].append(Surface(index: index, key: key, facts: facts, display: display,
                 title: row[kCGWindowName as String] as? String ?? "", ownerName: row[kCGWindowOwnerName as String] as? String ?? ""))
         }
+        observedStack?(inventory.onScreen, inventory.focused)
         let batches = groups.map { pid, surfaces in
             let owner = owners[pid] ?? WindowOwner(pid)
             owners[pid] = owner

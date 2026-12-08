@@ -110,6 +110,17 @@ final class BlockedMainControl: @unchecked Sendable {
     var installed = false, timeouts = 0, watchdogs = 0
     var current = TestSample(), latest = TestSample(), count = 0
     var moveMs: [Double] = []
+    // Active only between the two recency fixture commands. IDs stay in the private pipe.
+    private var recencyReads: [CGWindowID: Int]?
+    func recordRecency(_ onScreen: [WindowKey], focus: WindowKey?, isRetry: Bool) {
+        guard recencyReads != nil else { return }
+        for key in onScreen where owns(key.pid) && recencyReads?[key.id] == nil {
+            recencyReads?[key.id] = 1
+        }
+        if let focus, owns(focus.pid), (recencyReads?[focus.id] ?? 0) <= 1 {
+            recencyReads?[focus.id] = isRetry ? 3 : 2
+        }
+    }
     let pictures = PictureTrace()
     let listingDelay = ListingDelay()
     let requestGate = FocusRequestGate()
@@ -183,6 +194,11 @@ final class BlockedMainControl: @unchecked Sendable {
         }
     }
     private func command(_ op: String, _ app: Switcher) -> [Double] {
+        if op == "trace-recency" { recencyReads = [:]; return [1] }
+        if op.hasPrefix("recency-read "), let id = CGWindowID(op.dropFirst("recency-read ".count)) {
+            defer { recencyReads = nil }
+            return [Double(recencyReads?[id] ?? 0)]
+        }
         if op.hasPrefix("preferences-") { return settingsCommand(String(op.dropFirst("preferences-".count)), app) }
         if preferencesOnly { return [] }
         if op.hasPrefix("glass-strength ") {

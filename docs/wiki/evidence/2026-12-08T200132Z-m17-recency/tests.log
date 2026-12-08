@@ -1,0 +1,161 @@
+Building for debugging...
+[Using on-disk description]
+[5 / 25] PrivateWindowAPI
+Sources/PrivateWindowAPI/PrivateWindowAPI.c:94:58: warning: 'GetProcessForPID' is deprecated: first deprecated in macOS 10.9 [-Wdeprecated-declarations]
+   94 |     if (!front || (makeKey && !postRecord) || !window || GetProcessForPID(pid, &process) != noErr) return false;
+      |                                                          ^
+In module 'ApplicationServices' imported from Sources/PrivateWindowAPI/include/PrivateWindowAPI.h:2:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/Headers/Processes.h:762:1: note: 'GetProcessForPID' has been explicitly marked deprecated here
+  762 | GetProcessForPID(
+      | ^
+1 warning generated.
+[8 / 26] PrivateWindowAPI
+[9 / 26] FocuserCore
+[12 / 15] Focuser-product
+[13 / 27]
+[24 / 27] Focuser-product
+[25 / 27] Focuser-product
+[27 / 29] Focuser-product
+Build complete! (3.43 sec)
+Test Suite 'All tests' started at 2026-12-09 04:01:00.942.
+Test Suite 'All tests' passed at 2026-12-09 04:01:00.950.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.009) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test aSingleVeryWideWindowKeepsItsOwnRow() started.
+◇ Test mainRecordRepresentsASharedDesktopOrThePrimaryDisplay() started.
+◇ Test defaultsAndPersistentRoundTrip() started.
+◇ Test secureInputCancelsAtTheBoundaryAndYieldsNewKeys() started.
+◇ Test unreadOwnerBundleRemainsUnknown() started.
+◇ Test shrinkToLargestWholePointAndPreserveFloorOverflow() started.
+◇ Test layoutTimingFor100Windows() started.
+◇ Test ownOrdinaryWindowRequiresExactRegisteredNumberAndNormalLayer() started.
+◇ Test nearestTileInAdjacentRowAndStableTie() started.
+◇ Test shortcutMigrationAndInvalidStoredData() started.
+◇ Test oversizeInvalidAndOverflowingPicturesDoNotSurvive() started.
+◇ Test revealDelayUsesConfiguredValueAndCallbackClock() started.
+◇ Test displayPlacementAndReferenceDisplay() started.
+◇ Test cancelBeforeRevealAndReleasePassThrough() started.
+◇ Test captionPairsAppAndWindowWithoutRepeatingTheAppName() started.
+◇ Test outsidePressCancelsHeldLatchedAndLoneSessions() started.
+◇ Test pictureCacheChargesRowsAndEvictsLeastRecentlyStored() started.
+◇ Test unassignedKeysAreSwallowedForTheWholeSession() started.
+◇ Test screenshotClicksPassAndPairingSurvivesTheNextSession() started.
+◇ Test screenshotChordsAndToolControlsKeepBothKeyEdges() started.
+◇ Test pendingFunctionSessionHandsTypingBackUntilPresented() started.
+◇ Test holdForwardReverseAndRelease() started.
+◇ Test iconCaptionUsesWindowTitleWithAppNameFallback() started.
+◇ Test iconTilesHaveFixedGeometryAndOneRowWhenTheyFit() started.
+◇ Test suppressedKeyUpsFollowTheirOwnPhysicalKeysAfterCancel() started.
+◇ Test seedAndPreserveOffscreenWindowsUntilClosed() started.
+◇ Test quickTapsAlternateExactWindows() started.
+◇ Test modifierLatchesOnlyAfterTheVisibleFrame() started.
+◇ Test unbundledOwnerContinuesThroughAdmission() started.
+◇ Test centredRowsAndAspectLimits() started.
+◇ Test discoverBeforeChangingFocus() started.
+◇ Test recordedShortcutAcceptsExactPrimaryModifiersAndFunctionKeys() started.
+◇ Test functionSessionLatchesAndConsumesRepeatWithoutAdvancing() started.
+◇ Test threeRowsMinimizeSpreadBeforeFavoringTheTopRow() started.
+◇ Test iconTilesBalanceWrappedRowsAndScrollWhenNeeded() started.
+◇ Test missingFactIdentified(_:) started.
+◇ Test uncertainOrFullscreenDesktopsExplainTheirExclusions() started.
+◇ Test clampSettingsAndRejectCorruptStoredTypes() started.
+◇ Test wrappedRowsHoverAndIndependentSessions() started.
+◇ Test focusedNewcomerGoesFirst() started.
+◇ Test tenSquaresAndEstimatedWindowShapes() started.
+◇ Test unfocusedNewcomersKeepStackingOrder() started.
+◇ Test twoLiveDesktopsUseTheirDisplayIdentities() started.
+◇ Test knownRejectionIdentifiesReason(_:) started.
+◇ Test invalidNumericFactsCannotAdmit() started.
+◇ Test widthDecidesWhichRowGetsExtraWindows() started.
+◇ Test oneWindowHasPictureBelowCaptionAndCentredPanel() started.
+◇ Test lateTimerAndRepeatCannotReopenCanceledGesture() started.
+◇ Test standardWindowIsAdmitted() started.
+◇ Test case passing 1 argument fact → .ownerPID to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .windowNumber to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .layer to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .ownerRunning to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .ownerHidden to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .onScreen to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .bounds to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .alpha to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .bundleIdentifier to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument reason → .ownProcess to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .otherLayer to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument fact → .accessibilityGranted to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument reason → .ownerGone to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument fact → .exactAXMatches to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument reason → .hiddenOwner to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument fact → .desktop to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument reason → .offScreen to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .emptyBounds to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument fact → .role to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .subrole to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument reason → .transparent to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .excludedApp to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument fact → .minimized to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument fact → .fullscreen to missingFactIdentified(_:) started.
+◇ Test case passing 1 argument reason → .accessibilityDenied to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .noExactWindow to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .ambiguousWindow to knownRejectionIdentifiesReason(_:) started.
+✔ Test ownOrdinaryWindowRequiresExactRegisteredNumberAndNormalLayer() passed after 0.002 seconds.
+✔ Test secureInputCancelsAtTheBoundaryAndYieldsNewKeys() passed after 0.002 seconds.
+✔ Test revealDelayUsesConfiguredValueAndCallbackClock() passed after 0.002 seconds.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.unknownDisplay) to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.unknownDesktop) to knownRejectionIdentifiesReason(_:) started.
+✔ Test cancelBeforeRevealAndReleasePassThrough() passed after 0.002 seconds.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.nonDesktop) to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.unknownMembership) to knownRejectionIdentifiesReason(_:) started.
+✔ Test mainRecordRepresentsASharedDesktopOrThePrimaryDisplay() passed after 0.002 seconds.
+◇ Test case passing 1 argument reason → .desktop(FocuserCore.DesktopAdmission.otherDesktop) to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .otherRole to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .otherSubrole to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .fullscreen to knownRejectionIdentifiesReason(_:) started.
+◇ Test case passing 1 argument reason → .minimized to knownRejectionIdentifiesReason(_:) started.
+✔ Test captionPairsAppAndWindowWithoutRepeatingTheAppName() passed after 0.002 seconds.
+✔ Test unreadOwnerBundleRemainsUnknown() passed after 0.002 seconds.
+✔ Test pictureCacheChargesRowsAndEvictsLeastRecentlyStored() passed after 0.002 seconds.
+✔ Test oversizeInvalidAndOverflowingPicturesDoNotSurvive() passed after 0.002 seconds.
+✔ Test aSingleVeryWideWindowKeepsItsOwnRow() passed after 0.003 seconds.
+✔ Test screenshotClicksPassAndPairingSurvivesTheNextSession() passed after 0.002 seconds.
+✔ Test nearestTileInAdjacentRowAndStableTie() passed after 0.003 seconds.
+✔ Test unassignedKeysAreSwallowedForTheWholeSession() passed after 0.002 seconds.
+✔ Test holdForwardReverseAndRelease() passed after 0.002 seconds.
+✔ Test displayPlacementAndReferenceDisplay() passed after 0.002 seconds.
+✔ Test iconCaptionUsesWindowTitleWithAppNameFallback() passed after 0.002 seconds.
+✔ Test iconTilesHaveFixedGeometryAndOneRowWhenTheyFit() passed after 0.002 seconds.
+✔ Test suppressedKeyUpsFollowTheirOwnPhysicalKeysAfterCancel() passed after 0.002 seconds.
+✔ Test pendingFunctionSessionHandsTypingBackUntilPresented() passed after 0.002 seconds.
+✔ Test unbundledOwnerContinuesThroughAdmission() passed after 0.002 seconds.
+✔ Test outsidePressCancelsHeldLatchedAndLoneSessions() passed after 0.002 seconds.
+✔ Test screenshotChordsAndToolControlsKeepBothKeyEdges() passed after 0.002 seconds.
+✔ Test discoverBeforeChangingFocus() passed after 0.002 seconds.
+✔ Test quickTapsAlternateExactWindows() passed after 0.002 seconds.
+✔ Test functionSessionLatchesAndConsumesRepeatWithoutAdvancing() passed after 0.002 seconds.
+✔ Test seedAndPreserveOffscreenWindowsUntilClosed() passed after 0.002 seconds.
+✔ Test uncertainOrFullscreenDesktopsExplainTheirExclusions() passed after 0.002 seconds.
+✔ Test threeRowsMinimizeSpreadBeforeFavoringTheTopRow() passed after 0.002 seconds.
+✔ Test wrappedRowsHoverAndIndependentSessions() passed after 0.002 seconds.
+✔ Test centredRowsAndAspectLimits() passed after 0.002 seconds.
+✔ Test iconTilesBalanceWrappedRowsAndScrollWhenNeeded() passed after 0.002 seconds.
+✔ Test modifierLatchesOnlyAfterTheVisibleFrame() passed after 0.002 seconds.
+✔ Test unfocusedNewcomersKeepStackingOrder() passed after 0.002 seconds.
+✔ Test focusedNewcomerGoesFirst() passed after 0.002 seconds.
+✔ Test twoLiveDesktopsUseTheirDisplayIdentities() passed after 0.002 seconds.
+✔ Test shrinkToLargestWholePointAndPreserveFloorOverflow() passed after 0.003 seconds.
+✔ Test tenSquaresAndEstimatedWindowShapes() passed after 0.002 seconds.
+✔ Test oneWindowHasPictureBelowCaptionAndCentredPanel() passed after 0.002 seconds.
+✔ Test missingFactIdentified(_:) with 16 test cases passed after 0.002 seconds.
+✔ Test standardWindowIsAdmitted() passed after 0.002 seconds.
+✔ Test recordedShortcutAcceptsExactPrimaryModifiersAndFunctionKeys() passed after 0.003 seconds.
+✔ Test knownRejectionIdentifiesReason(_:) with 20 test cases passed after 0.002 seconds.
+✔ Test lateTimerAndRepeatCannotReopenCanceledGesture() passed after 0.002 seconds.
+✔ Test invalidNumericFactsCannotAdmit() passed after 0.002 seconds.
+✔ Test widthDecidesWhichRowGetsExtraWindows() passed after 0.002 seconds.
+✔ Test defaultsAndPersistentRoundTrip() passed after 0.010 seconds.
+✔ Test clampSettingsAndRejectCorruptStoredTypes() passed after 0.010 seconds.
+✔ Test shortcutMigrationAndInvalidStoredData() passed after 0.011 seconds.
+100-window layout, 300 iterations, mean 0.14262416666666666 ms
+✔ Test layoutTimingFor100Windows() passed after 0.043 seconds.
+✔ Test run with 49 tests in 0 suites passed after 0.044 seconds.

@@ -1,0 +1,35 @@
+{
+  "cases": {
+    "cleanup": {
+      "numbers": {
+        "postedKeyCount": 3,
+        "remainingCount": 0,
+        "repairCount": 0
+      },
+      "outcome": "Passed",
+      "reason": "hidReleaseVerified"
+    },
+    "guard": {
+      "numbers": {
+        "accessibility": 1,
+        "postAccess": 1,
+        "screenRecording": 1
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    },
+    "twoWindowListing": {
+      "numbers": {
+        "listingMs1": 9.624667,
+        "listingMs2": 16.116583,
+        "listingMs3": 2.123583,
+        "listingMs4": 8.625334,
+        "listingMs5": 9.055334
+      },
+      "outcome": "Passed",
+      "reason": "observed"
+    }
+  },
+  "originalFocusAtExit": 1,
+  "termination": "completed"
+}
