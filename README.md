@@ -1,12 +1,12 @@
-# Focuser
+# Peekaboo
 
-<img alt="Focuser icon" src="docs/assets/icon.png" width="34%" align="right">
+<img alt="Peekaboo icon" src="docs/assets/icon.png" width="34%" align="right">
 
 **A fast, lightweight window switcher for macOS.**
 
 Native Swift and AppKit. Switch between individual windows, not just apps.
 
-[Download for macOS](https://github.com/rengwu/focuser/releases/latest/download/Focuser.zip)
+[Download for macOS](https://github.com/rengwu/peekaboo/releases/latest)
 
 <br clear="right">
 
@@ -25,18 +25,21 @@ Native Swift and AppKit. Switch between individual windows, not just apps.
 
 ## Install
 
-1. [Download Focuser.zip](https://github.com/rengwu/focuser/releases/latest/download/Focuser.zip) and unzip it.
-2. Move **Focuser** into **Applications** and open it.
-3. In setup, allow **Accessibility** so Focuser can focus the exact window you choose.
-   Allow **Screen Recording** for window pictures; without it, Focuser shows app icons.
+1. Download the zip from the [latest release](https://github.com/rengwu/peekaboo/releases/latest) and unzip it.
+2. Move **Peekaboo** into **Applications** and open it.
+3. In setup, allow **Accessibility** so Peekaboo can focus the exact window you choose.
+   Allow **Screen Recording** for window pictures; without it, Peekaboo shows app icons.
 
-While Focuser runs, ⌘Tab opens Focuser instead of the macOS app switcher. Change the
+While Peekaboo runs, ⌘Tab opens Peekaboo instead of the macOS app switcher. Change the
 shortcut, or revisit permissions, from **Settings…** in the menu bar.
 
 Requires macOS 27 or later on Apple Silicon. The app is ad-hoc signed, not notarized.
 If macOS blocks it, use **System Settings → Privacy & Security → Open Anyway**.
 
-To update, quit Focuser from its menu and replace the app in Applications. Your settings are kept.
+To update, quit Peekaboo from its menu and replace the app in Applications. Your settings are kept.
+
+Peekaboo was called Focuser up to version 0.1.0. macOS treats the renamed app as a new one, so allow
+its permissions again, set up your settings again, and delete Focuser.
 
 ## Build
 
@@ -44,7 +47,7 @@ Requires Xcode with Swift 6.4 or later and the macOS 27 SDK. The build compiles 
 
 ```sh
 swift test    # tests
-./build.sh    # build/Focuser.app and build/Focuser.zip
+./build.sh    # build/Peekaboo.app and build/Peekaboo.zip
 ```
 
 The shipped app excludes verification drivers. Native checks use a separate build;

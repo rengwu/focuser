@@ -1,8 +1,8 @@
 ---
-title: Focuser
+title: Peekaboo
 updated: 2026-12-10
 ---
-# Focuser
+# Peekaboo
 
 A lean, native and fast window switcher for macOS. Planning notes, research, decisions and open questions.
 

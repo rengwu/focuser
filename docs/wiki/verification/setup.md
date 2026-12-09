@@ -5,7 +5,7 @@ updated: 2026-12-07
 ---
 # Verification setup
 
-Run these commands from the Focuser repository root on macOS 27 with Swift 6.4 and the macOS SDK. The root package builds the public `FocuserCore` library. Its Swift Testing target imports that library directly. No running Focuser instance, permissions or account is required for M1.
+Run these commands from the Peekaboo repository root on macOS 27 with Swift 6.4 and the macOS SDK. The root package builds the public `PeekabooCore` library. Its Swift Testing target imports that library directly. No running Peekaboo instance, permissions or account is required for M1.
 
 ```sh
 swift build -c release
@@ -18,7 +18,7 @@ The last line runs the frozen spike's unit tests. Running the live switcher self
 
 The final Swift Testing summary gives the outcome. The layout test also prints the mean elapsed time for 300 layouts of 100 windows. Use the release run for the optimized measurement. A run record identifies the base revision, platform, compiler, SDK, configurations and the hash of the tested manifest, sources and tests. Save test logs and that identity under `docs/wiki/evidence/<run-id>/`.
 
-Check the run record and offline reader from the same root. These paths assume the local jstack checkout is next to Focuser. The wiki builder is an ignored local copy of jstack's wiki asset.
+Check the run record and offline reader from the same root. These paths assume the local jstack checkout is next to Peekaboo. The wiki builder is an ignored local copy of jstack's wiki asset.
 
 ```sh
 node ../jstack/skills/verify-change/scripts/check-reports.mjs docs/wiki
@@ -33,27 +33,27 @@ node docs/wiki/_build.mjs --check
 
 ## M2 app and live checks
 
-The release build uses arm64, the bundle identifier `local.focuser` and the designated requirement below. The signed bundle stays at the same path between rebuilds. The production bundle contains the switcher. The testing build adds a signed fixture beside it and compiles the verification entry points into the switcher.
+The release build uses arm64, the bundle identifier `local.peekaboo` and the designated requirement below. The signed bundle stays at the same path between rebuilds. The production bundle contains the switcher. The testing build adds a signed fixture beside it and compiles the verification entry points into the switcher.
 
 ```sh
 ./build.sh
-codesign --verify --deep --strict -R='identifier "local.focuser"' build/Focuser.app
-FOCUSER_BUILD_TESTING=1 ./build.sh
+codesign --verify --deep --strict -R='identifier "local.peekaboo"' build/Peekaboo.app
+PEEKABOO_BUILD_TESTING=1 ./build.sh
 ./selftest.sh
 ```
 
-The self-test requires an unlocked idle macOS desktop, existing Accessibility and event-posting grants, a focused eligible window, and no running copy of Focuser or its fixture. Each attempt waits for 60 continuous seconds without HID keyboard, modifier, mouse, tablet or scroll events, then installs the guard and checks inactivity again. An interruption starts a fresh guarded attempt after the next idle interval. The script permits three retries and shares a 30-minute idle deadline across them. An exhausted wait records the outstanding cases as Untested. It launches through Launch Services and uses private pipes to disposable, child-owned fixture processes. A signed observer watches for untagged input and stops the run on interruption. The coordinator arms its crash custodian before posting a fixture key. At shutdown it releases pending keys and samples the HID key and modifier state for every key it posted. The cleanup case fails if the audit needs a repair or a key remains held. The custodian performs the release and writes its own numeric receipt if the coordinator exits unexpectedly. The busy-thread check posts plain Tab to the fixture with the tap alternately enabled and disabled during the same two-second main-thread blocks. It records 500 events per blocked condition, compares adjacent enabled/disabled pairs in counterbalanced order, and retains medians and p95s for every block. The point estimate and paired block-bootstrap interval describe the end-to-end difference. The in-tap measurement uses the same keyboard events. The driver opens and closes Mission Control, takes a worker through a deliberate eight-second process stop and rebuilds the testing bundle with version 2. A full-process freeze can hold the first plain fixture key until the system times the tap out. The script prints the JSON path under `local/m3` and returns nonzero when any measured case fails. Check both `termination` and individual outcomes. A later run rebuilds version 1 before testing.
+The self-test requires an unlocked idle macOS desktop, existing Accessibility and event-posting grants, a focused eligible window, and no running copy of Peekaboo or its fixture. Each attempt waits for 60 continuous seconds without HID keyboard, modifier, mouse, tablet or scroll events, then installs the guard and checks inactivity again. An interruption starts a fresh guarded attempt after the next idle interval. The script permits three retries and shares a 30-minute idle deadline across them. An exhausted wait records the outstanding cases as Untested. It launches through Launch Services and uses private pipes to disposable, child-owned fixture processes. A signed observer watches for untagged input and stops the run on interruption. The coordinator arms its crash custodian before posting a fixture key. At shutdown it releases pending keys and samples the HID key and modifier state for every key it posted. The cleanup case fails if the audit needs a repair or a key remains held. The custodian performs the release and writes its own numeric receipt if the coordinator exits unexpectedly. The busy-thread check posts plain Tab to the fixture with the tap alternately enabled and disabled during the same two-second main-thread blocks. It records 500 events per blocked condition, compares adjacent enabled/disabled pairs in counterbalanced order, and retains medians and p95s for every block. The point estimate and paired block-bootstrap interval describe the end-to-end difference. The in-tap measurement uses the same keyboard events. The driver opens and closes Mission Control, takes a worker through a deliberate eight-second process stop and rebuilds the testing bundle with version 2. A full-process freeze can hold the first plain fixture key until the system times the tap out. The script prints the JSON path under `local/m3` and returns nonzero when any measured case fails. Check both `termination` and individual outcomes. A later run rebuilds version 1 before testing.
 
 For the separate idle check, build the testing bundle, quit running copies, and launch this command. A random per-run tag keeps ordinary shortcuts available during measurement. After settling for five seconds the app samples its own process CPU time, interrupt and package wakeups, and physical footprint over five minutes. It writes `local/m2/idle-<uuid>.json` and quits.
 
 ```sh
-open -gnW build/Focuser.app --args "--measure-idle=$(uuidgen)"
+open -gnW build/Peekaboo.app --args "--measure-idle=$(uuidgen)"
 ```
 
 For a human Mission Control comparison, run `tty` in a spare terminal and substitute that terminal's device below. Launch Services attributes the Accessibility check to the signed app. Direct invocation from a terminal can inherit the terminal's TCC responsibility. The inventory requires terminal stdout. Its labels include live titles and are for inspection on that terminal only.
 
 ```sh
-open -n -g build/Focuser.app --stdout /dev/ttysNNN --stderr /dev/ttysNNN --args --inventory
+open -n -g build/Peekaboo.app --stdout /dev/ttysNNN --stderr /dev/ttysNNN --args --inventory
 ```
 
 [Feature map](../features/index.md)
@@ -84,7 +84,7 @@ Run each command separately on the idle fixture desktop. These cases turn pictur
 ./selftest.sh --indicator
 ```
 
-These modes use the same guarded desktop and signed child fixtures. Run them separately. The first records timings and memory in `local/m3/selftest-<UUID>.json` and writes the app-owned panel renders under `local/m3/renders-<UUID>/`. The default picture suite runs both render sets and the 30-window batch before measuring idle after 100 held switches. The memory-first variant measures those 100 switches on a fresh worker, then runs the same heavy cases. The display-memory mode starts a fresh worker for each of the first two displays, places ten disposable windows there, and samples launch, icons, pictures and idle. The reports include dirty bytes by category from the macOS `footprint` tool. [Memory run](runs/2026-11-27T085751Z-m3-memory-review.md) The panel-only mode repeats the eleven view renders and six on-screen captures. The live renderer places the fixture windows on the built-in display (the primary display on a desktop Mac) and verifies the panel appears there. The fixture draws an opaque full-display gradient, white or black behind the panel. Each capture includes only the panel and the fixture backdrop, cropped to the panel frame. The driver measures the rendered text against nearby background pixels in each title of the same captured frame. The six minimum caption contrast ratios are in `livePanelRenders`. The denial case overrides the testing worker’s preflight result while preserving the system grant. On macOS 27 a granted process can still raise the direct-capture confirmation. M4 setup should give the user a live Focuser process in which to answer it. An old background confirmation can remain visible after its requester exits.
+These modes use the same guarded desktop and signed child fixtures. Run them separately. The first records timings and memory in `local/m3/selftest-<UUID>.json` and writes the app-owned panel renders under `local/m3/renders-<UUID>/`. The default picture suite runs both render sets and the 30-window batch before measuring idle after 100 held switches. The memory-first variant measures those 100 switches on a fresh worker, then runs the same heavy cases. The display-memory mode starts a fresh worker for each of the first two displays, places ten disposable windows there, and samples launch, icons, pictures and idle. The reports include dirty bytes by category from the macOS `footprint` tool. [Memory run](runs/2026-11-27T085751Z-m3-memory-review.md) The panel-only mode repeats the eleven view renders and six on-screen captures. The live renderer places the fixture windows on the built-in display (the primary display on a desktop Mac) and verifies the panel appears there. The fixture draws an opaque full-display gradient, white or black behind the panel. Each capture includes only the panel and the fixture backdrop, cropped to the panel frame. The driver measures the rendered text against nearby background pixels in each title of the same captured frame. The six minimum caption contrast ratios are in `livePanelRenders`. The denial case overrides the testing worker’s preflight result while preserving the system grant. On macOS 27 a granted process can still raise the direct-capture confirmation. M4 setup should give the user a live Peekaboo process in which to answer it. An old background confirmation can remain visible after its requester exits.
 
 The panel-level test opens a floating palette and an app-modal alert in the disposable fixture. It checks the held switcher’s actual WindowServer order and bounds, then enters a fullscreen fixture Space on the second display and checks the panel there.
 
@@ -101,7 +101,7 @@ Run the hidden renderer first. It uses AppKit with activation prohibited, an iso
 
 The second command uses the existing idle-gated signed driver. Its JSON is at the printed `local/m3/selftest-<UUID>.json` path. It changes native controls, checks the next held switch and restores a left-out fixture. It presses the status item and **Settings…** through Accessibility, checks the previous fixture window regains focus after the close button and setup Done, and verifies a subsequent held switch. Both displays are needed to observe the display filter across displays.
 
-For the hidden-icon reopen check, the script stages a signed copy of the testing executable at `local/m4/FocuserPreferencesFixture.app`. Its distinct bundle identifier lets the frontmost fixture call `NSWorkspace.openApplication` and check the returned PID. The fixture keeps activation until Launch Services opens the running copy. This preferences worker uses the fixture permission provider and skips the switcher’s input tap. The driver exercises ⌘W through AppKit’s local menu dispatch, capture ownership across two windows, cancellation, late completion, retry and revocation. Inspect the eight `settings` cases, original focus at exit, and the guard and key cleanup. [Original M4 run](runs/2026-11-27T095811Z-m4-preferences.md) · [Review verification](runs/2026-11-27T133338Z-m4-preferences-review.md)
+For the hidden-icon reopen check, the script stages a signed copy of the testing executable at `local/m4/PeekabooPreferencesFixture.app`. Its distinct bundle identifier lets the frontmost fixture call `NSWorkspace.openApplication` and check the returned PID. The fixture keeps activation until Launch Services opens the running copy. This preferences worker uses the fixture permission provider and skips the switcher’s input tap. The driver exercises ⌘W through AppKit’s local menu dispatch, capture ownership across two windows, cancellation, late completion, retry and revocation. Inspect the eight `settings` cases, original focus at exit, and the guard and key cleanup. [Original M4 run](runs/2026-11-27T095811Z-m4-preferences.md) · [Review verification](runs/2026-11-27T133338Z-m4-preferences-review.md)
 
 ## M5 release preparation
 
@@ -112,7 +112,7 @@ For the hidden-icon reopen check, the script stages a signed copy of the testing
 ./build.sh
 ```
 
-Run the signed Glass comparison on an available desktop. It captures the three strengths on gradient, white and black fixture backdrops in each appearance. Each capture includes 20 pt of surrounding wallpaper. Inspect the title contrast measured against nearby pixels in the same frame. The hidden renderer exercises the native Settings tabs and setup. The production build writes the local draft archive to `build/Focuser.zip` and prints its SHA-256. Test builds preserve that archive.
+Run the signed Glass comparison on an available desktop. It captures the three strengths on gradient, white and black fixture backdrops in each appearance. Each capture includes 20 pt of surrounding wallpaper. Inspect the title contrast measured against nearby pixels in the same frame. The hidden renderer exercises the native Settings tabs and setup. The production build writes the local draft archive to `build/Peekaboo.zip` and prints its SHA-256. Test builds preserve that archive.
 
 [Glass comparison](runs/2026-11-27T135946Z-m5-glass.md) · [Release preparation](runs/2026-11-27T134831Z-m5-release.md) · [Clean-install calibration](runs/2026-11-27T135628Z-m5-clean-install.md) · [Privacy inventory](runs/2026-11-27T134831Z-m5-privacy.md)
 

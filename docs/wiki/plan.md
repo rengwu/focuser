@@ -10,7 +10,7 @@ Status: **final**, written by Claude after the [switching spike](spikes/2026-11-
 
 ## What the spike settled
 
-- A session-level event tap owned by Focuser gets ⌘Tab before the Dock on macOS 27; the system switcher never appears, and comes back at once after a quit or a force quit (`kill -9`). A genuine crash is untested ([DEC-034](decisions.md#round-8-2026-12-03)). ⌥Tab works the same way.
+- A session-level event tap owned by Peekaboo gets ⌘Tab before the Dock on macOS 27; the system switcher never appears, and comes back at once after a quit or a force quit (`kill -9`). A genuine crash is untested ([DEC-034](decisions.md#round-8-2026-12-03)). ⌥Tab works the same way.
 - Exact focus works: two Finder windows with identical titles, a window on the other display, and fixture windows with and without the make-key step (5/5 each). Make-key stays on, as DEC-002 asks.
 - Recency by focus is right after a Dock click; quick taps never show the panel or capture.
 - Grants survive a rebuild at the same path with the same requirement.
@@ -18,7 +18,7 @@ Status: **final**, written by Claude after the [switching spike](spikes/2026-11-
 - While the whole process is stopped, keyboard input is held about 5.5 s until macOS disables the tap ([correction to DEC-001](decisions.md#corrections)). A busy main thread costs nothing.
 - A brand-new window has no exact Accessibility ID for about 0.3 s, so it joins the list a moment after it appears (no guessing).
 - AppKit's "Displays have separate Spaces" flag is only reliable after the app starts; desktop membership uses the WindowServer's topology.
-- Mission Control's cards aren't exposed through accessibility, so parity is checked by Claude comparing a Mission Control screenshot with Focuser's window list.
+- Mission Control's cards aren't exposed through accessibility, so parity is checked by Claude comparing a Mission Control screenshot with Peekaboo's window list.
 
 ## How the build runs
 
@@ -38,11 +38,11 @@ Rules for every milestone: jstack `rule-lean` and `rule-plain-ui`.
 
 | Part | Role |
 | --- | --- |
-| `FocuserCore` (library, no AppKit) | The keyboard session, selection and recency; window admission rules over plain window facts; panel layout (tile sizes, wrapping, fitting the display); the picture cache policy; settings keys, defaults and ranges. |
-| `Focuser` (AppKit app) | The event tap on its own thread; the window inventory (Quartz list, Accessibility, the private ID join and desktop membership); exact focus; picture capture; the panel; settings, setup and the menu bar item. |
-| Tests | `swift test` with Swift Testing for `FocuserCore`. It works on this Mac now that Xcode is installed (the spike's 9 tests); DEC-016's "test executable" pattern came from Apparate, where only Command Line Tools were present. |
+| `PeekabooCore` (library, no AppKit) | The keyboard session, selection and recency; window admission rules over plain window facts; panel layout (tile sizes, wrapping, fitting the display); the picture cache policy; settings keys, defaults and ranges. |
+| `Peekaboo` (AppKit app) | The event tap on its own thread; the window inventory (Quartz list, Accessibility, the private ID join and desktop membership); exact focus; picture capture; the panel; settings, setup and the menu bar item. |
+| Tests | `swift test` with Swift Testing for `PeekabooCore`. It works on this Mac now that Xcode is installed (the spike's 9 tests); DEC-016's "test executable" pattern came from Apparate, where only Command Line Tools were present. |
 | Verification driver | The spike's self-test grows into a hidden testing build (as Apparate's `APPARATE_TESTING`): synthetic input, fixture windows and the Mission Control comparison. Shipped builds exclude it. |
-| `build.sh` | `build/Focuser.app`, arm64, ad hoc with `identifier "local.focuser"`, so the grants already given to the spike carry over. |
+| `build.sh` | `build/Peekaboo.app`, arm64, ad hoc with `identifier "local.peekaboo"`, so the grants already given to the spike carry over. |
 
 No third-party packages. Settings live in UserDefaults. Nothing is written to disk except settings.
 
@@ -51,7 +51,7 @@ No third-party packages. Settings live in UserDefaults. Nothing is written to di
 ### M1. Core
 
 - Package scaffold, `build.sh`, `VERSION`, `Info.plist` (accessory app, usage descriptions).
-- `FocuserCore`: the keyboard session from the spike (every key owned during a session, one clock), selection with direction and hover, recency, admission rules as a pure function of window facts with a reason per exclusion, and panel layout: tiles keep their window's shape at the chosen height, rows wrap within 90% of the display width and the whole panel shrinks to fit its height ([DEC-008](decisions.md#round-1-2026-11-27), [DEC-009](decisions.md#round-1-2026-11-27), [DEC-011](decisions.md#round-1-2026-11-27)). Up and down move to the nearest tile in the next row.
+- `PeekabooCore`: the keyboard session from the spike (every key owned during a session, one clock), selection with direction and hover, recency, admission rules as a pure function of window facts with a reason per exclusion, and panel layout: tiles keep their window's shape at the chosen height, rows wrap within 90% of the display width and the whole panel shrinks to fit its height ([DEC-008](decisions.md#round-1-2026-11-27), [DEC-009](decisions.md#round-1-2026-11-27), [DEC-011](decisions.md#round-1-2026-11-27)). Up and down move to the nearest tile in the next row.
 - Settings model: keys, defaults and ranges for every [DEC-014](decisions.md#round-1-2026-11-27) setting.
 - Tests for all of it.
 
@@ -82,7 +82,7 @@ Split on 2026-11-27 after the user's first test (round 5): the release build wit
 
 ### M6. Settings revisions
 
-From the user's first test ([DEC-028 to DEC-032](decisions.md#round-5-2026-11-27)): Focuser's own windows in the switcher, a shortcut field, where the panel appears, Active display only, and a Permissions tab ([brief](build/m6-settings-revisions.md)).
+From the user's first test ([DEC-028 to DEC-032](decisions.md#round-5-2026-11-27)): Peekaboo's own windows in the switcher, a shortcut field, where the panel appears, Active display only, and a Permissions tab ([brief](build/m6-settings-revisions.md)).
 
 ### M7. Measurement, clean install and publish
 
@@ -101,6 +101,6 @@ Done 2026-12-03, docs only ([brief](build/m8-crash-handback.md)). The release no
 
 Batched into a grill form when that milestone needs them:
 
-- **Before M3 verification:** grant Screen Recording to Focuser (only the user can).
+- **Before M3 verification:** grant Screen Recording to Peekaboo (only the user can).
 - **Before M4:** the tab grouping (with a preview), the picture-size and delay ranges, and how apps are left out.
 - **Before M5 (settled).** In round 4, the user chose a public source repository and deferred a GitHub release. [DEC-025](decisions.md#round-4-2026-11-27)

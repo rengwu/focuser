@@ -5,7 +5,7 @@ updated: 2026-12-07
 ---
 # Settings
 
-**FEAT-settings.** Open Settings from the menu bar or reopen Focuser. The toolbar has four tabs. Changes take effect immediately.
+**FEAT-settings.** Open Settings from the menu bar or reopen Peekaboo. The toolbar has four tabs. Changes take effect immediately.
 
 In General, click **Switch windows with** and press a key with ⌘, ⌥ or ⌃, including combinations of those modifiers. A lone F1–F20 also works. Shift reverses direction while switching. The recorder reserves Escape, Return and the arrows. Escape leaves the previous shortcut in place. The default is ⌘Tab. Existing ⌘Tab and ⌥Tab preferences carry over.
 

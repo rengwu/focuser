@@ -11,16 +11,20 @@ The app icon is **Peekaboo**: a puffy black window with two white oval eyes and 
 
 ## Source and build
 
-- `Icon/Focuser.icon` is an Icon Composer document. It has one non-glass layer, `Assets/peekaboo.png`, and a two-colour linear gradient fill: white down to 30 % of the height, then white to `#7444f2` at the bottom. macOS supplies the shape, edge lighting and dark appearance. In dark mode the tile turns charcoal and the window keeps its violet glow.
+- `Icon/Peekaboo.icon` is an Icon Composer document. It has one non-glass layer, `Assets/peekaboo.png`, and a two-colour linear gradient fill: white down to 30 % of the height, then white to `#7444f2` at the bottom. macOS supplies the shape, edge lighting and dark appearance. In dark mode the tile turns charcoal and the window keeps its violet glow.
 - `Icon/peekaboo.svg` is the editable layer artwork: the window, its soft violet shadow, the notch and the eyes, on a transparent canvas. Icon Composer's SVG renderer drops blur filters, so the layer is a 1024 px PNG rendered from the SVG with transparency, rendered on black and on white and then matted. Quick Look renders the SVG with its filters, but on an opaque background. So run `qlmanage -t -s 1024` once with a black and once with a white backdrop rect, then alpha = 1 − (white − black).
-- `build.sh` compiles the document with `actool` into `Assets.car` and a fallback `Focuser.icns`. `Info.plist` names the icon `Focuser`.
-- Preview a change with Icon Composer's `ictool` at `/Applications/Icon Composer.app/Contents/Executables/ictool`. The `ictool` on PATH is a different tool and rejects these flags. The command is `ictool Icon/Focuser.icon --export-image --output-file out.png --platform macOS --rendition Default --width 512 --height 512 --scale 1`. `docs/assets/icon.png`, the README image, is this export.
+- `build.sh` compiles the document with `actool` into `Assets.car` and a fallback `Peekaboo.icns`. `Info.plist` names the icon `Peekaboo`.
+- Preview a change with Icon Composer's `ictool` at `/Applications/Icon Composer.app/Contents/Executables/ictool`. The `ictool` on PATH is a different tool and rejects these flags. The command is `ictool Icon/Peekaboo.icon --export-image --output-file out.png --platform macOS --rendition Default --width 512 --height 512 --scale 1`. `docs/assets/icon.png`, the README image, is this export.
 
 ## Menu bar icon
 
-The app icon's window in one colour: a filled squircle with the two eyes cut out, and no notch ([DEC-045](decisions.md#icon-2026-12-10)). It is drawn as an 18 pt template image in `Sources/Focuser/MenuBarIcon.swift`, so macOS tints it for light and dark menu bars. The user picked "Solid" from four options (Solid, Outline, Peek, Face), with the note "no need top tab (line) indicator". It replaced the Iris eye of [DEC-040](decisions.md#icon-2026-12-07).
+The app icon's window in one colour: a filled squircle with the two eyes cut out, and no notch ([DEC-045](decisions.md#icon-2026-12-10)). It is drawn as an 18 pt template image in `Sources/Peekaboo/MenuBarIcon.swift`, so macOS tints it for light and dark menu bars. The user picked "Solid" from four options (Solid, Outline, Peek, Face), with the note "no need top tab (line) indicator". It replaced the Iris eye of [DEC-040](decisions.md#icon-2026-12-07).
 
 ![Menu bar options](attachments/2026-12-10-icon/menubar-options.png)
+
+Checked live in a dark menu bar on 2026-12-10, third from the left:
+
+![Menu bar, live](attachments/2026-12-10-icon/menubar-live.png)
 
 ## How it was chosen
 

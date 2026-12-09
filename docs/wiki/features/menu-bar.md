@@ -5,7 +5,7 @@ updated: 2026-11-27
 ---
 # Menu bar
 
-**FEAT-menu-bar.** Focuser’s menu bar item uses a template SF Symbol. Its menu contains **Settings…** (⌘,) and **Quit Focuser** (⌘Q). General settings can hide the item. Opening the running app again brings Settings to the front. [Settings](settings.md)
+**FEAT-menu-bar.** Peekaboo’s menu bar item uses a template SF Symbol. Its menu contains **Settings…** (⌘,) and **Quit Peekaboo** (⌘Q). General settings can hide the item. Opening the running app again brings Settings to the front. [Settings](settings.md)
 
 ## Verify
 

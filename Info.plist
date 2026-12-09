@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>local.focuser</string>
-<key>CFBundleExecutable</key><string>Focuser</string>
-<key>CFBundleName</key><string>Focuser</string>
-<key>CFBundleIconFile</key><string>Focuser</string>
-<key>CFBundleIconName</key><string>Focuser</string>
+<key>CFBundleIdentifier</key><string>local.peekaboo</string>
+<key>CFBundleExecutable</key><string>Peekaboo</string>
+<key>CFBundleName</key><string>Peekaboo</string>
+<key>CFBundleIconFile</key><string>Peekaboo</string>
+<key>CFBundleIconName</key><string>Peekaboo</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>

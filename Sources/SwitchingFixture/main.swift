@@ -38,7 +38,7 @@ import Carbon
     private var spacesDown = 0, spacesUp = 0
     private var plainTab = (count: 0, at: UInt64(0))
     private var plainArrow = (count: 0, at: UInt64(0))
-    private let tag = ProcessInfo.processInfo.environment["FOCUSER_TEST_TAG"].flatMap(Int64.init)
+    private let tag = ProcessInfo.processInfo.environment["PEEKABOO_TEST_TAG"].flatMap(Int64.init)
     private var openedSettingsPID = 0
     private var clicks = 0, clickUps = 0
     private var recipient = 0
@@ -210,9 +210,9 @@ import Carbon
             return (windows + [sheet].compactMap { $0 }).flatMap { w in [w.isVisible ? 1 : 0, w.isOnActiveSpace ? 1 : 0, w.isKeyWindow ? 1 : 0] }
         case "open-settings":
             let url = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
-                .appendingPathComponent("local/m4/FocuserPreferencesFixture.app")
+                .appendingPathComponent("local/m4/PeekabooPreferencesFixture.app")
             guard NSApp.isActive, let app = NSRunningApplication(processIdentifier: pid_t(index)),
-                  app.bundleIdentifier == "local.focuser.preferences-fixture", app.bundleURL?.standardizedFileURL.path == url.standardizedFileURL.path else { return [0] }
+                  app.bundleIdentifier == "local.peekaboo.preferences-fixture", app.bundleURL?.standardizedFileURL.path == url.standardizedFileURL.path else { return [0] }
             openedSettingsPID = 0
             let config = NSWorkspace.OpenConfiguration()
             config.activates = true; config.createsNewApplicationInstance = false

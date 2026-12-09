@@ -2,17 +2,17 @@
 import PackageDescription
 import Foundation
 
-let testFixtures: [Target] = ProcessInfo.processInfo.environment["FOCUSER_BUILD_TESTING"] == "1"
+let testFixtures: [Target] = ProcessInfo.processInfo.environment["PEEKABOO_BUILD_TESTING"] == "1"
     ? [.executableTarget(name: "SwitchingFixture")] : []
 
 let package = Package(
-    name: "Focuser",
+    name: "Peekaboo",
     platforms: [.macOS(.v27)],
-    products: [.library(name: "FocuserCore", targets: ["FocuserCore"])],
+    products: [.library(name: "PeekabooCore", targets: ["PeekabooCore"])],
     targets: [
-        .target(name: "FocuserCore"),
+        .target(name: "PeekabooCore"),
         .target(name: "PrivateWindowAPI"),
-        .executableTarget(name: "Focuser", dependencies: ["FocuserCore", "PrivateWindowAPI"]),
-        .testTarget(name: "FocuserCoreTests", dependencies: ["FocuserCore"])
+        .executableTarget(name: "Peekaboo", dependencies: ["PeekabooCore", "PrivateWindowAPI"]),
+        .testTarget(name: "PeekabooCoreTests", dependencies: ["PeekabooCore"])
     ] + testFixtures
 )
