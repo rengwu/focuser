@@ -124,11 +124,12 @@ Source: the user's submitted grill forms ("App icon direction — round 6", "Iri
 
 ## Icon — 2026-12-10
 
-Source: the user's submitted grill forms ("New app icon — in the manner of ktnr", "New app icon — Peekaboo, refined" and "New app icon — Polished, title bar"), after eight rejected rounds the same day.
+Source: the user's submitted grill forms ("New app icon — in the manner of ktnr", "New app icon — Peekaboo, refined" and "New app icon — Polished, title bar", "Menu bar icon — after Peekaboo"), after eight rejected rounds the same day.
 
 | ID | Decision | Basis |
 | --- | --- | --- |
 | DEC-044 | The app icon is Peekaboo: a puffy black window with two white oval eyes and a recessed notch in its title bar, on a white-to-violet tile, in the manner of ktnr's Dribbble icons. It is built as an Icon Composer document and compiled into the app by `build.sh`. Replaces [DEC-039](#icon-2026-12-07). See [App icon](design-icon.md). | User picked Peekaboo ("lets improve this further"), then Polished ("settle with polished", without the three title-bar dots), then the Notch title bar. |
+| DEC-045 | The menu bar icon is the app icon's window in one colour: a filled squircle with the two eyes cut out, without the notch, drawn in code as a template image. Replaces [DEC-040](#icon-2026-12-07). | User picked "Solid" in the "Menu bar icon — after Peekaboo" form, with the note "no need top tab (line) indicator". |
 
 ## Corrections
 

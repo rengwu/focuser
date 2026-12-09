@@ -1,28 +1,35 @@
 import AppKit
 
-/// The menu bar glyph: an eye whose pupil is a window, after the app icon. A template image, so
-/// macOS tints it for light and dark menu bars and for the highlighted state.
+/// The menu bar glyph: the app icon's window creature in one colour, a filled squircle with two
+/// eyes cut out. A template image, so macOS tints it for light and dark menu bars and for the
+/// highlighted state.
 enum MenuBarIcon {
     static func make() -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             NSColor.black.set()
-            let eye = NSBezierPath()
-            eye.move(to: NSPoint(x: 1.4, y: 9))
-            eye.curve(to: NSPoint(x: 9, y: 3.6), controlPoint1: NSPoint(x: 3.6, y: 5.2), controlPoint2: NSPoint(x: 6.1, y: 3.6))
-            eye.curve(to: NSPoint(x: 16.6, y: 9), controlPoint1: NSPoint(x: 11.9, y: 3.6), controlPoint2: NSPoint(x: 14.4, y: 5.2))
-            eye.curve(to: NSPoint(x: 9, y: 14.4), controlPoint1: NSPoint(x: 14.4, y: 12.8), controlPoint2: NSPoint(x: 11.9, y: 14.4))
-            eye.curve(to: NSPoint(x: 1.4, y: 9), controlPoint1: NSPoint(x: 6.1, y: 14.4), controlPoint2: NSPoint(x: 3.6, y: 12.8))
-            eye.close()
-            eye.lineWidth = 1.4; eye.lineJoinStyle = .round; eye.stroke()
-            let window = NSBezierPath(roundedRect: NSRect(x: 5.6, y: 6.3, width: 6.8, height: 5.4), xRadius: 1.4, yRadius: 1.4)
-            window.lineWidth = 1.2; window.stroke()
-            let titleBar = NSBezierPath()
-            titleBar.move(to: NSPoint(x: 5.8, y: 8.1)); titleBar.line(to: NSPoint(x: 12.2, y: 8.1))
-            titleBar.lineWidth = 1; titleBar.stroke()
+            let glyph = squircle(in: NSRect(x: 1.5, y: 2.4, width: 15, height: 13.4))
+            glyph.append(NSBezierPath(ovalIn: NSRect(x: 5.75, y: 7.1, width: 2.6, height: 4.0)))
+            glyph.append(NSBezierPath(ovalIn: NSRect(x: 9.65, y: 7.1, width: 2.6, height: 4.0)))
+            glyph.windingRule = .evenOdd
+            glyph.fill()
             return true
         }
         image.isTemplate = true
         image.accessibilityDescription = "Focuser"
         return image
+    }
+
+    /// A superellipse (|x/a|^n + |y/b|^n = 1), the same shape as the app icon's window.
+    private static func squircle(in rect: NSRect, exponent n: CGFloat = 4.2, steps: Int = 96) -> NSBezierPath {
+        let path = NSBezierPath()
+        let a = rect.width / 2, b = rect.height / 2
+        for step in 0..<steps {
+            let t = 2 * CGFloat.pi * CGFloat(step) / CGFloat(steps)
+            let point = NSPoint(x: rect.midX + a * copysign(pow(abs(cos(t)), 2 / n), cos(t)),
+                                y: rect.midY + b * copysign(pow(abs(sin(t)), 2 / n), sin(t)))
+            step == 0 ? path.move(to: point) : path.line(to: point)
+        }
+        path.close()
+        return path
     }
 }

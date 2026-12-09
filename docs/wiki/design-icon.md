@@ -18,9 +18,9 @@ The app icon is **Peekaboo**: a puffy black window with two white oval eyes and 
 
 ## Menu bar icon
 
-An eye outline with an outlined window as its pupil ([DEC-040](decisions.md#icon-2026-12-07)), drawn as an 18 pt template image in `Sources/Focuser/MenuBarIcon.swift`, so macOS tints it for light and dark menu bars. It dates from the Iris and no longer matches the app icon. Checked live in the menu bar on 2026-12-07:
+The app icon's window in one colour: a filled squircle with the two eyes cut out, and no notch ([DEC-045](decisions.md#icon-2026-12-10)). It is drawn as an 18 pt template image in `Sources/Focuser/MenuBarIcon.swift`, so macOS tints it for light and dark menu bars. The user picked "Solid" from four options (Solid, Outline, Peek, Face), with the note "no need top tab (line) indicator". It replaced the Iris eye of [DEC-040](decisions.md#icon-2026-12-07).
 
-![Menu bar](attachments/2026-12-07-icon/menubar.png)
+![Menu bar options](attachments/2026-12-10-icon/menubar-options.png)
 
 ## How it was chosen
 
