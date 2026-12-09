@@ -1,7 +1,7 @@
 ---
 title: Decisions
 section: Planning
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Decisions
 
@@ -121,6 +121,14 @@ Source: the user's submitted grill forms ("App icon direction — round 6", "Iri
 | --- | --- | --- |
 | DEC-039 | The app icon is the Iris, "Refined blue": an eye whose pupil is a window, on an off-white tile, built as an Icon Composer document and compiled into the app by `build.sh`. Replaces the deferral in [DEC-024](#round-3-2026-11-27). See [App icon](design-icon.md). | User ticked only Iris in round 6, chose "Refined blue", then chose "Add and wire it in". |
 | DEC-040 | The menu bar icon is an eye whose pupil is an outlined window with a title bar ("Eye + window"), drawn in code as a template image. Replaces the `macwindow.on.rectangle` SF Symbol stand-in. | User's choice in the "Menu bar icon" form, over an almond eye with a solid pupil, an iris ring and a solid disc. |
+
+## Icon — 2026-12-10
+
+Source: the user's submitted grill forms ("New app icon — in the manner of ktnr", "New app icon — Peekaboo, refined" and "New app icon — Polished, title bar"), after eight rejected rounds the same day.
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| DEC-044 | The app icon is Peekaboo: a puffy black window with two white oval eyes and a recessed notch in its title bar, on a white-to-violet tile, in the manner of ktnr's Dribbble icons. It is built as an Icon Composer document and compiled into the app by `build.sh`. Replaces [DEC-039](#icon-2026-12-07). See [App icon](design-icon.md). | User picked Peekaboo ("lets improve this further"), then Polished ("settle with polished", without the three title-bar dots), then the Notch title bar. |
 
 ## Corrections
 

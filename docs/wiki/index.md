@@ -1,6 +1,6 @@
 ---
 title: Focuser
-updated: 2026-11-27
+updated: 2026-12-10
 ---
 # Focuser
 
@@ -27,7 +27,7 @@ Claude and Codex researched the topic independently, at the user's request, and 
 
 ## Design
 
-- [App icon](design-icon.md) — the Iris: an eye whose pupil is a window.
+- [App icon](design-icon.md) — Peekaboo: a black window with two eyes, on a white-to-violet tile.
 
 ## Build
 
